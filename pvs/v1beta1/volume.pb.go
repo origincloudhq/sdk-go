@@ -256,7 +256,11 @@ type Volume struct {
 	Tags map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// How the volume is encrypted at rest; unset for a volume that isn't
 	// encrypted.
-	Encryption    *Encryption `protobuf:"bytes,17,opt,name=encryption,proto3" json:"encryption,omitempty"`
+	Encryption *Encryption `protobuf:"bytes,17,opt,name=encryption,proto3" json:"encryption,omitempty"`
+	// For a volume made by ImportVolume, the SHA-256 of its source file as
+	// it was served, before any conversion: 64 lowercase hex digits. Empty
+	// for a volume that wasn't imported, and while its import is under way.
+	SourceSha256  string `protobuf:"bytes,18,opt,name=source_sha256,json=sourceSha256,proto3" json:"source_sha256,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -401,6 +405,13 @@ func (x *Volume) GetEncryption() *Encryption {
 		return x.Encryption
 	}
 	return nil
+}
+
+func (x *Volume) GetSourceSha256() string {
+	if x != nil {
+		return x.SourceSha256
+	}
+	return ""
 }
 
 // How a volume is encrypted at rest: with a data key of its own, which the
@@ -704,6 +715,13 @@ type ImportVolumeRequest struct {
 	// The URL of the disk image, which the platform downloads over HTTP or
 	// HTTPS: it must be reachable from the platform.
 	SourceUrl string `protobuf:"bytes,3,opt,name=source_url,json=sourceUrl,proto3" json:"source_url,omitempty"`
+	// The SHA-256 the file at `source_url` must have, as it is served and
+	// before any conversion: 64 lowercase hex digits, as in a vendor's
+	// `SHA256SUMS`. A file with another digest fails the import, with both
+	// digests in the operation's error, and leaves no usable volume. Empty
+	// to take the file as served; the volume's `source_sha256` shows its
+	// digest either way.
+	SourceSha256 string `protobuf:"bytes,5,opt,name=source_sha256,json=sourceSha256,proto3" json:"source_sha256,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of importing twice.
 	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -758,6 +776,13 @@ func (x *ImportVolumeRequest) GetVolume() *Volume {
 func (x *ImportVolumeRequest) GetSourceUrl() string {
 	if x != nil {
 		return x.SourceUrl
+	}
+	return ""
+}
+
+func (x *ImportVolumeRequest) GetSourceSha256() string {
+	if x != nil {
+		return x.SourceSha256
 	}
 	return ""
 }
@@ -894,7 +919,7 @@ var File_origincloud_pvs_v1beta1_volume_proto protoreflect.FileDescriptor
 
 const file_origincloud_pvs_v1beta1_volume_proto_rawDesc = "" +
 	"\n" +
-	"$origincloud/pvs/v1beta1/volume.proto\x12\x17origincloud.pvs.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xcf\t\n" +
+	"$origincloud/pvs/v1beta1/volume.proto\x12\x17origincloud.pvs.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xfa\t\n" +
 	"\x06Volume\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1f\n" +
 	"\bsize_gib\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\asizeGib\x12R\n" +
@@ -920,7 +945,8 @@ const file_origincloud_pvs_v1beta1_volume_proto_rawDesc = "" +
 	"\x04tags\x18\x10 \x03(\v2).origincloud.pvs.v1beta1.Volume.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12I\n" +
 	"\n" +
 	"encryption\x18\x11 \x01(\v2#.origincloud.pvs.v1beta1.EncryptionB\x04\xe2A\x01\x03R\n" +
-	"encryption\x1a7\n" +
+	"encryption\x12)\n" +
+	"\rsource_sha256\x18\x12 \x01(\tB\x04\xe2A\x01\x03R\fsourceSha256\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"m\n" +
@@ -963,12 +989,13 @@ const file_origincloud_pvs_v1beta1_volume_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\x12\x1dpvs.origincloudapis.eu/VolumeR\x06parent\x12=\n" +
 	"\x06volume\x18\x02 \x01(\v2\x1f.origincloud.pvs.v1beta1.VolumeB\x04\xe2A\x01\x02R\x06volume\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xe6\x01\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x91\x02\n" +
 	"\x13ImportVolumeRequest\x12>\n" +
 	"\x06parent\x18\x01 \x01(\tB&\xe2A\x01\x02\xfaA\x1f\x12\x1dpvs.origincloudapis.eu/VolumeR\x06parent\x12=\n" +
 	"\x06volume\x18\x02 \x01(\v2\x1f.origincloud.pvs.v1beta1.VolumeB\x04\xe2A\x01\x02R\x06volume\x12#\n" +
 	"\n" +
-	"source_url\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tsourceUrl\x12+\n" +
+	"source_url\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tsourceUrl\x12)\n" +
+	"\rsource_sha256\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\fsourceSha256\x12+\n" +
 	"\n" +
 	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc4\x01\n" +
 	"\x13UpdateVolumeRequest\x12=\n" +
