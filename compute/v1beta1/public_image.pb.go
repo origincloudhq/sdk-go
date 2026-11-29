@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -56,6 +57,13 @@ type PublicImage struct {
 	ImageFamily string `protobuf:"bytes,10,opt,name=image_family,json=imageFamily,proto3" json:"image_family,omitempty"`
 	// Whether `image_family` launches this image now.
 	FamilyCurrent bool `protobuf:"varint,11,opt,name=family_current,json=familyCurrent,proto3" json:"family_current,omitempty"`
+	// When a newer build of its family replaced it, and `state` became
+	// `DEPRECATED`; unset while it hasn't been replaced.
+	DeprecateTime *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=deprecate_time,json=deprecateTime,proto3" json:"deprecate_time,omitempty"`
+	// When `state` becomes `OBSOLETE` and new launches from it are refused:
+	// its deprecation plus the platform's retention period. Unset while it
+	// hasn't been replaced.
+	ObsoleteTime  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=obsolete_time,json=obsoleteTime,proto3" json:"obsolete_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -158,6 +166,20 @@ func (x *PublicImage) GetFamilyCurrent() bool {
 		return x.FamilyCurrent
 	}
 	return false
+}
+
+func (x *PublicImage) GetDeprecateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeprecateTime
+	}
+	return nil
+}
+
+func (x *PublicImage) GetObsoleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ObsoleteTime
+	}
+	return nil
 }
 
 // A disk of a public image.
@@ -386,7 +408,7 @@ var File_origincloud_compute_v1beta1_public_image_proto protoreflect.FileDescrip
 
 const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xd5\x05\n" +
+	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xe5\x06\n" +
 	"\vPublicImage\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
 	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12'\n" +
@@ -400,7 +422,9 @@ const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"\fimage_family\x18\n" +
 	" \x01(\tB/\xe2A\x01\x03\xfaA(\n" +
 	"&compute.origincloudapis.eu/ImageFamilyR\vimageFamily\x12+\n" +
-	"\x0efamily_current\x18\v \x01(\bB\x04\xe2A\x01\x03R\rfamilyCurrent:c\xeaA`\n" +
+	"\x0efamily_current\x18\v \x01(\bB\x04\xe2A\x01\x03R\rfamilyCurrent\x12G\n" +
+	"\x0edeprecate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\rdeprecateTime\x12E\n" +
+	"\robsolete_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fobsoleteTime:c\xeaA`\n" +
 	"&compute.origincloudapis.eu/PublicImage\x12\x1bzones/{zone}/images/{image}*\fpublicImages2\vpublicImage\"W\n" +
 	"\x16PublicImageBlockDevice\x12\x1c\n" +
 	"\x06device\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06device\x12\x1f\n" +
@@ -442,22 +466,25 @@ var file_origincloud_compute_v1beta1_public_image_proto_goTypes = []any{
 	(Image_Architecture)(0),          // 5: origincloud.compute.v1beta1.Image.Architecture
 	(Image_Platform)(0),              // 6: origincloud.compute.v1beta1.Image.Platform
 	(Image_State)(0),                 // 7: origincloud.compute.v1beta1.Image.State
+	(*timestamppb.Timestamp)(nil),    // 8: google.protobuf.Timestamp
 }
 var file_origincloud_compute_v1beta1_public_image_proto_depIdxs = []int32{
 	1, // 0: origincloud.compute.v1beta1.PublicImage.block_devices:type_name -> origincloud.compute.v1beta1.PublicImageBlockDevice
 	5, // 1: origincloud.compute.v1beta1.PublicImage.architecture:type_name -> origincloud.compute.v1beta1.Image.Architecture
 	6, // 2: origincloud.compute.v1beta1.PublicImage.platform:type_name -> origincloud.compute.v1beta1.Image.Platform
 	7, // 3: origincloud.compute.v1beta1.PublicImage.state:type_name -> origincloud.compute.v1beta1.Image.State
-	0, // 4: origincloud.compute.v1beta1.ListPublicImagesResponse.public_images:type_name -> origincloud.compute.v1beta1.PublicImage
-	2, // 5: origincloud.compute.v1beta1.PublicImageService.GetPublicImage:input_type -> origincloud.compute.v1beta1.GetPublicImageRequest
-	3, // 6: origincloud.compute.v1beta1.PublicImageService.ListPublicImages:input_type -> origincloud.compute.v1beta1.ListPublicImagesRequest
-	0, // 7: origincloud.compute.v1beta1.PublicImageService.GetPublicImage:output_type -> origincloud.compute.v1beta1.PublicImage
-	4, // 8: origincloud.compute.v1beta1.PublicImageService.ListPublicImages:output_type -> origincloud.compute.v1beta1.ListPublicImagesResponse
-	7, // [7:9] is the sub-list for method output_type
-	5, // [5:7] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8, // 4: origincloud.compute.v1beta1.PublicImage.deprecate_time:type_name -> google.protobuf.Timestamp
+	8, // 5: origincloud.compute.v1beta1.PublicImage.obsolete_time:type_name -> google.protobuf.Timestamp
+	0, // 6: origincloud.compute.v1beta1.ListPublicImagesResponse.public_images:type_name -> origincloud.compute.v1beta1.PublicImage
+	2, // 7: origincloud.compute.v1beta1.PublicImageService.GetPublicImage:input_type -> origincloud.compute.v1beta1.GetPublicImageRequest
+	3, // 8: origincloud.compute.v1beta1.PublicImageService.ListPublicImages:input_type -> origincloud.compute.v1beta1.ListPublicImagesRequest
+	0, // 9: origincloud.compute.v1beta1.PublicImageService.GetPublicImage:output_type -> origincloud.compute.v1beta1.PublicImage
+	4, // 10: origincloud.compute.v1beta1.PublicImageService.ListPublicImages:output_type -> origincloud.compute.v1beta1.ListPublicImagesResponse
+	9, // [9:11] is the sub-list for method output_type
+	7, // [7:9] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_public_image_proto_init() }
