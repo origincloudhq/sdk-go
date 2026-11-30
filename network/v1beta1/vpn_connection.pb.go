@@ -216,10 +216,22 @@ type VpnConnection struct {
 	// The IPsec algorithms of an `IPSEC` connection; `MODERN` when not set.
 	// Refused on a `WIREGUARD` connection.
 	IpsecProfile VpnConnection_IpsecProfile `protobuf:"varint,6,opt,name=ipsec_profile,json=ipsecProfile,proto3,enum=origincloud.network.v1beta1.VpnConnection_IpsecProfile" json:"ipsec_profile,omitempty"`
-	// The preshared key both ends authenticate with. Always empty for now.
+	// The preshared key both ends authenticate with: 32 random bytes,
+	// base64-encoded (44 characters), as WireGuard writes a preshared key and
+	// as the far end's IPsec configuration takes it. Set only in the response
+	// that created the connection or rotated its key, and empty everywhere
+	// else: in a Get, a List, a later GetOperation of that same operation, and
+	// the response to a repeat of that request with the same `request_id`.
+	// (-- api-linter: core::0140::base64=disabled
+	//
+	//	aip.dev/not-precedent: the key is the text WireGuard's tools and
+	//	IPsec configurations take; a string keeps it that text on every
+	//	client instead of bytes each one encodes. --)
 	PreSharedKey string `protobuf:"bytes,7,opt,name=pre_shared_key,json=preSharedKey,proto3" json:"pre_shared_key,omitempty"`
 	// The gateway side's WireGuard public key for this connection, as
-	// WireGuard writes it, on a `WIREGUARD` connection. Always empty for now.
+	// WireGuard writes it, on a `WIREGUARD` connection: the far end's peer
+	// public key. Not a secret; generated with the connection and replaced
+	// when its key is rotated. Empty on an `IPSEC` connection.
 	// (-- api-linter: core::0140::base64=disabled
 	//
 	//	aip.dev/not-precedent: the key is the text WireGuard's tools print
@@ -554,7 +566,8 @@ type CreateVpnConnectionRequest struct {
 	// remote prefixes, and optionally its IPsec profile and tags.
 	VpnConnection *VpnConnection `protobuf:"bytes,2,opt,name=vpn_connection,json=vpnConnection,proto3" json:"vpn_connection,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of creating a second VPN connection.
+	// operation, without the preshared key, instead of creating a second VPN
+	// connection.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -677,6 +690,62 @@ func (x *UpdateVpnConnectionRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for RotateVpnConnectionKey.
+type RotateVpnConnectionKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The VPN connection whose key to rotate.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id returns the first request's
+	// operation, without the key, instead of rotating it again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateVpnConnectionKeyRequest) Reset() {
+	*x = RotateVpnConnectionKeyRequest{}
+	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateVpnConnectionKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateVpnConnectionKeyRequest) ProtoMessage() {}
+
+func (x *RotateVpnConnectionKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateVpnConnectionKeyRequest.ProtoReflect.Descriptor instead.
+func (*RotateVpnConnectionKeyRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_vpn_connection_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *RotateVpnConnectionKeyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RotateVpnConnectionKeyRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for DeleteVpnConnection.
 type DeleteVpnConnectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -691,7 +760,7 @@ type DeleteVpnConnectionRequest struct {
 
 func (x *DeleteVpnConnectionRequest) Reset() {
 	*x = DeleteVpnConnectionRequest{}
-	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[6]
+	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +772,7 @@ func (x *DeleteVpnConnectionRequest) String() string {
 func (*DeleteVpnConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteVpnConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[6]
+	mi := &file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +785,7 @@ func (x *DeleteVpnConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVpnConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteVpnConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_vpn_connection_proto_rawDescGZIP(), []int{6}
+	return file_origincloud_network_v1beta1_vpn_connection_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteVpnConnectionRequest) GetName() string {
@@ -800,20 +869,26 @@ const file_origincloud_network_v1beta1_vpn_connection_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x90\x01\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x93\x01\n" +
+	"\x1dRotateVpnConnectionKeyRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(network.origincloudapis.eu/VpnConnectionR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x90\x01\n" +
 	"\x1aDeleteVpnConnectionRequest\x12E\n" +
 	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(network.origincloudapis.eu/VpnConnectionR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x8a\n" +
-	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x97\f\n" +
 	"\x14VpnConnectionService\x12\xb8\x01\n" +
 	"\x10GetVpnConnection\x124.origincloud.network.v1beta1.GetVpnConnectionRequest\x1a*.origincloud.network.v1beta1.VpnConnection\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1beta1/{name=projects/*/zones/*/vpnConnections/*}\x12\xcb\x01\n" +
 	"\x12ListVpnConnections\x126.origincloud.network.v1beta1.ListVpnConnectionsRequest\x1a7.origincloud.network.v1beta1.ListVpnConnectionsResponse\"D\xdaA\x06parent\x82\xd3\xe4\x93\x025\x123/v1beta1/{parent=projects/*/zones/*}/vpnConnections\x12\x98\x02\n" +
 	"\x13CreateVpnConnection\x127.origincloud.network.v1beta1.CreateVpnConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xa8\x01\xcaAB\n" +
 	"\rVpnConnection\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x15parent,vpn_connection\x82\xd3\xe4\x93\x02E:\x0evpn_connection\"3/v1beta1/{parent=projects/*/zones/*}/vpnConnections\x12\xac\x02\n" +
 	"\x13UpdateVpnConnection\x127.origincloud.network.v1beta1.UpdateVpnConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xbc\x01\xcaAB\n" +
-	"\rVpnConnection\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x1avpn_connection,update_mask\x82\xd3\xe4\x93\x02T:\x0evpn_connection2B/v1beta1/{vpn_connection.name=projects/*/zones/*/vpnConnections/*}\x12\xff\x01\n" +
+	"\rVpnConnection\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x1avpn_connection,update_mask\x82\xd3\xe4\x93\x02T:\x0evpn_connection2B/v1beta1/{vpn_connection.name=projects/*/zones/*/vpnConnections/*}\x12\x8a\x02\n" +
+	"\x16RotateVpnConnectionKey\x12:.origincloud.network.v1beta1.RotateVpnConnectionKeyRequest\x1a\x1d.google.longrunning.Operation\"\x94\x01\xcaAB\n" +
+	"\rVpnConnection\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02B:\x01*\"=/v1beta1/{name=projects/*/zones/*/vpnConnections/*}:rotateKey\x12\xff\x01\n" +
 	"\x13DeleteVpnConnection\x127.origincloud.network.v1beta1.DeleteVpnConnectionRequest\x1a\x1d.google.longrunning.Operation\"\x8f\x01\xcaAJ\n" +
 	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1beta1/{name=projects/*/zones/*/vpnConnections/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eub\x06proto3"
 
@@ -830,46 +905,49 @@ func file_origincloud_network_v1beta1_vpn_connection_proto_rawDescGZIP() []byte 
 }
 
 var file_origincloud_network_v1beta1_vpn_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_origincloud_network_v1beta1_vpn_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_origincloud_network_v1beta1_vpn_connection_proto_goTypes = []any{
-	(VpnConnection_Type)(0),            // 0: origincloud.network.v1beta1.VpnConnection.Type
-	(VpnConnection_IpsecProfile)(0),    // 1: origincloud.network.v1beta1.VpnConnection.IpsecProfile
-	(VpnConnection_TunnelState)(0),     // 2: origincloud.network.v1beta1.VpnConnection.TunnelState
-	(*VpnConnection)(nil),              // 3: origincloud.network.v1beta1.VpnConnection
-	(*GetVpnConnectionRequest)(nil),    // 4: origincloud.network.v1beta1.GetVpnConnectionRequest
-	(*ListVpnConnectionsRequest)(nil),  // 5: origincloud.network.v1beta1.ListVpnConnectionsRequest
-	(*ListVpnConnectionsResponse)(nil), // 6: origincloud.network.v1beta1.ListVpnConnectionsResponse
-	(*CreateVpnConnectionRequest)(nil), // 7: origincloud.network.v1beta1.CreateVpnConnectionRequest
-	(*UpdateVpnConnectionRequest)(nil), // 8: origincloud.network.v1beta1.UpdateVpnConnectionRequest
-	(*DeleteVpnConnectionRequest)(nil), // 9: origincloud.network.v1beta1.DeleteVpnConnectionRequest
-	nil,                                // 10: origincloud.network.v1beta1.VpnConnection.TagsEntry
-	(*timestamppb.Timestamp)(nil),      // 11: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),      // 12: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),    // 13: google.longrunning.Operation
+	(VpnConnection_Type)(0),               // 0: origincloud.network.v1beta1.VpnConnection.Type
+	(VpnConnection_IpsecProfile)(0),       // 1: origincloud.network.v1beta1.VpnConnection.IpsecProfile
+	(VpnConnection_TunnelState)(0),        // 2: origincloud.network.v1beta1.VpnConnection.TunnelState
+	(*VpnConnection)(nil),                 // 3: origincloud.network.v1beta1.VpnConnection
+	(*GetVpnConnectionRequest)(nil),       // 4: origincloud.network.v1beta1.GetVpnConnectionRequest
+	(*ListVpnConnectionsRequest)(nil),     // 5: origincloud.network.v1beta1.ListVpnConnectionsRequest
+	(*ListVpnConnectionsResponse)(nil),    // 6: origincloud.network.v1beta1.ListVpnConnectionsResponse
+	(*CreateVpnConnectionRequest)(nil),    // 7: origincloud.network.v1beta1.CreateVpnConnectionRequest
+	(*UpdateVpnConnectionRequest)(nil),    // 8: origincloud.network.v1beta1.UpdateVpnConnectionRequest
+	(*RotateVpnConnectionKeyRequest)(nil), // 9: origincloud.network.v1beta1.RotateVpnConnectionKeyRequest
+	(*DeleteVpnConnectionRequest)(nil),    // 10: origincloud.network.v1beta1.DeleteVpnConnectionRequest
+	nil,                                   // 11: origincloud.network.v1beta1.VpnConnection.TagsEntry
+	(*timestamppb.Timestamp)(nil),         // 12: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),         // 13: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),       // 14: google.longrunning.Operation
 }
 var file_origincloud_network_v1beta1_vpn_connection_proto_depIdxs = []int32{
 	0,  // 0: origincloud.network.v1beta1.VpnConnection.type:type_name -> origincloud.network.v1beta1.VpnConnection.Type
 	1,  // 1: origincloud.network.v1beta1.VpnConnection.ipsec_profile:type_name -> origincloud.network.v1beta1.VpnConnection.IpsecProfile
 	2,  // 2: origincloud.network.v1beta1.VpnConnection.tunnel_state:type_name -> origincloud.network.v1beta1.VpnConnection.TunnelState
-	11, // 3: origincloud.network.v1beta1.VpnConnection.last_handshake_time:type_name -> google.protobuf.Timestamp
-	11, // 4: origincloud.network.v1beta1.VpnConnection.create_time:type_name -> google.protobuf.Timestamp
-	10, // 5: origincloud.network.v1beta1.VpnConnection.tags:type_name -> origincloud.network.v1beta1.VpnConnection.TagsEntry
+	12, // 3: origincloud.network.v1beta1.VpnConnection.last_handshake_time:type_name -> google.protobuf.Timestamp
+	12, // 4: origincloud.network.v1beta1.VpnConnection.create_time:type_name -> google.protobuf.Timestamp
+	11, // 5: origincloud.network.v1beta1.VpnConnection.tags:type_name -> origincloud.network.v1beta1.VpnConnection.TagsEntry
 	3,  // 6: origincloud.network.v1beta1.ListVpnConnectionsResponse.vpn_connections:type_name -> origincloud.network.v1beta1.VpnConnection
 	3,  // 7: origincloud.network.v1beta1.CreateVpnConnectionRequest.vpn_connection:type_name -> origincloud.network.v1beta1.VpnConnection
 	3,  // 8: origincloud.network.v1beta1.UpdateVpnConnectionRequest.vpn_connection:type_name -> origincloud.network.v1beta1.VpnConnection
-	12, // 9: origincloud.network.v1beta1.UpdateVpnConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13, // 9: origincloud.network.v1beta1.UpdateVpnConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
 	4,  // 10: origincloud.network.v1beta1.VpnConnectionService.GetVpnConnection:input_type -> origincloud.network.v1beta1.GetVpnConnectionRequest
 	5,  // 11: origincloud.network.v1beta1.VpnConnectionService.ListVpnConnections:input_type -> origincloud.network.v1beta1.ListVpnConnectionsRequest
 	7,  // 12: origincloud.network.v1beta1.VpnConnectionService.CreateVpnConnection:input_type -> origincloud.network.v1beta1.CreateVpnConnectionRequest
 	8,  // 13: origincloud.network.v1beta1.VpnConnectionService.UpdateVpnConnection:input_type -> origincloud.network.v1beta1.UpdateVpnConnectionRequest
-	9,  // 14: origincloud.network.v1beta1.VpnConnectionService.DeleteVpnConnection:input_type -> origincloud.network.v1beta1.DeleteVpnConnectionRequest
-	3,  // 15: origincloud.network.v1beta1.VpnConnectionService.GetVpnConnection:output_type -> origincloud.network.v1beta1.VpnConnection
-	6,  // 16: origincloud.network.v1beta1.VpnConnectionService.ListVpnConnections:output_type -> origincloud.network.v1beta1.ListVpnConnectionsResponse
-	13, // 17: origincloud.network.v1beta1.VpnConnectionService.CreateVpnConnection:output_type -> google.longrunning.Operation
-	13, // 18: origincloud.network.v1beta1.VpnConnectionService.UpdateVpnConnection:output_type -> google.longrunning.Operation
-	13, // 19: origincloud.network.v1beta1.VpnConnectionService.DeleteVpnConnection:output_type -> google.longrunning.Operation
-	15, // [15:20] is the sub-list for method output_type
-	10, // [10:15] is the sub-list for method input_type
+	9,  // 14: origincloud.network.v1beta1.VpnConnectionService.RotateVpnConnectionKey:input_type -> origincloud.network.v1beta1.RotateVpnConnectionKeyRequest
+	10, // 15: origincloud.network.v1beta1.VpnConnectionService.DeleteVpnConnection:input_type -> origincloud.network.v1beta1.DeleteVpnConnectionRequest
+	3,  // 16: origincloud.network.v1beta1.VpnConnectionService.GetVpnConnection:output_type -> origincloud.network.v1beta1.VpnConnection
+	6,  // 17: origincloud.network.v1beta1.VpnConnectionService.ListVpnConnections:output_type -> origincloud.network.v1beta1.ListVpnConnectionsResponse
+	14, // 18: origincloud.network.v1beta1.VpnConnectionService.CreateVpnConnection:output_type -> google.longrunning.Operation
+	14, // 19: origincloud.network.v1beta1.VpnConnectionService.UpdateVpnConnection:output_type -> google.longrunning.Operation
+	14, // 20: origincloud.network.v1beta1.VpnConnectionService.RotateVpnConnectionKey:output_type -> google.longrunning.Operation
+	14, // 21: origincloud.network.v1beta1.VpnConnectionService.DeleteVpnConnection:output_type -> google.longrunning.Operation
+	16, // [16:22] is the sub-list for method output_type
+	10, // [10:16] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -886,7 +964,7 @@ func file_origincloud_network_v1beta1_vpn_connection_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_vpn_connection_proto_rawDesc), len(file_origincloud_network_v1beta1_vpn_connection_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
