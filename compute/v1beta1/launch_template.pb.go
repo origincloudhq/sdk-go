@@ -847,8 +847,19 @@ type LaunchTemplateData struct {
 	// What happens when the instance's operating system shuts it down. `STOP`
 	// when left unspecified.
 	ShutdownBehavior ShutdownBehavior `protobuf:"varint,11,opt,name=shutdown_behavior,json=shutdownBehavior,proto3,enum=origincloud.compute.v1beta1.ShutdownBehavior" json:"shutdown_behavior,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Data cloud-init reads at the instance's first boot, served to it as its
+	// NoCloud `user-data`: at most 16 KiB (16384 bytes) once decoded, base64
+	// in JSON. Any format cloud-init accepts: a `#cloud-config` document, a
+	// script starting with `#!`, a MIME multipart archive, or any of them
+	// gzip-compressed; nothing but the size is checked. cloud-init merges it
+	// over the platform's own configuration, which creates `login_user` with
+	// the key pair, so a `users` list of its own replaces that user. Anyone
+	// on the instance can read it, so it is no place for a secret. It is
+	// kept with the instance and the template version, and no response
+	// returns it. Left empty, the instance gets none.
+	UserData      []byte `protobuf:"bytes,12,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LaunchTemplateData) Reset() {
@@ -956,6 +967,13 @@ func (x *LaunchTemplateData) GetShutdownBehavior() ShutdownBehavior {
 		return x.ShutdownBehavior
 	}
 	return ShutdownBehavior_SHUTDOWN_BEHAVIOR_UNSPECIFIED
+}
+
+func (x *LaunchTemplateData) GetUserData() []byte {
+	if x != nil {
+		return x.UserData
+	}
+	return nil
 }
 
 // A disk on the machine an instance runs on.
@@ -1296,7 +1314,7 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"l\n" +
 	"\"DeleteLaunchTemplateVersionRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
-	")compute.origincloudapis.eu/LaunchTemplateR\x04name\"\xd5\a\n" +
+	")compute.origincloudapis.eu/LaunchTemplateR\x04name\"\xf9\a\n" +
 	"\x12LaunchTemplateData\x12U\n" +
 	"\rinstance_type\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\finstanceType\x12?\n" +
@@ -1317,7 +1335,8 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\vlocal_disks\x18\n" +
 	" \x03(\v2&.origincloud.compute.v1beta1.LocalDiskB\x04\xe2A\x01\x01R\n" +
 	"localDisks\x12`\n" +
-	"\x11shutdown_behavior\x18\v \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x1a7\n" +
+	"\x11shutdown_behavior\x18\v \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\"\n" +
+	"\tuser_data\x18\f \x01(\fB\x05\xe2A\x02\x01\x04R\buserData\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
