@@ -360,3 +360,79 @@ func (c *InstanceClient) StopInstance(ctx context.Context, req *StopInstanceRequ
 	}
 	return core.NewOperation[*Instance](c.service, out), nil
 }
+
+// GetInstanceUserData returns an instance's user data: what cloud-init in the guest reads at
+// its first boot, as the launch or the last `SetInstanceUserData` gave
+// it, and empty for an instance without any. Needs
+// `compute.instance.get_user_data` on the instance; no other method
+// shows user data, and `compute.instance.get` doesn't include it.
+func (c *InstanceClient) GetInstanceUserData(ctx context.Context, req *GetInstanceUserDataRequest) (*InstanceUserData, error) {
+	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/zones/*/instances/*/userData")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*GetInstanceUserDataRequest)
+		req.Name = n1
+	}
+	query, err := core.Query(req, "name")
+	if err != nil {
+		return nil, err
+	}
+	out := new(InstanceUserData)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SetInstanceUserData replaces an instance's user data, or removes it when `user_data` is
+// empty. Only a `STOPPED` instance's user data changes; any other state
+// is refused with `FAILED_PRECONDITION`. The guest is served the new
+// user data from its next start, but cloud-init runs most of it, such as
+// a script, `packages` and `runcmd`, only once per instance, at its first
+// boot. Needs `compute.instance.set_user_data` on the instance and, for
+// an instance that runs as a service account,
+// `iam.service_account.act_as` on the organization as well: user data
+// runs as root, which can use the account's credentials. The operation
+// is done once the change is recorded, and resolves to the instance,
+// which doesn't show its user data.
+//
+// It answers with an operation to wait on, whose result is the Instance.
+func (c *InstanceClient) SetInstanceUserData(ctx context.Context, req *SetInstanceUserDataRequest) (*core.Operation[*Instance], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*SetInstanceUserDataRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/zones/*/instances/*/userData")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*SetInstanceUserDataRequest)
+		req.Name = n1
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":set",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewOperation[*Instance](c.service, out), nil
+}

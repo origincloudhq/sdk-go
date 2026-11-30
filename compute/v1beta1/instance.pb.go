@@ -1267,6 +1267,10 @@ func (x *UpdateInstanceRequest) GetRequestId() string {
 }
 
 // The request for DeleteInstance.
+//
+// (-- api-linter: core::0135::force-field=disabled
+//
+//	aip.dev/not-precedent: an instance's only child is its user data, which is part of it and goes with it. --)
 type DeleteInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The instance to terminate.
@@ -1378,6 +1382,181 @@ func (x *StartInstanceRequest) GetRequestId() string {
 	return ""
 }
 
+// An instance's user data: the configuration cloud-init in the guest reads
+// at its first boot, served to the guest by the instance metadata service.
+// Anyone on the instance can read it, so it is no place for a secret.
+type InstanceUserData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The user data's resource name,
+	// `projects/{project}/zones/{zone}/instances/{instance}/userData`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The user data, at most 16384 bytes; empty for an instance without
+	// any.
+	UserData      []byte `protobuf:"bytes,2,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstanceUserData) Reset() {
+	*x = InstanceUserData{}
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstanceUserData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstanceUserData) ProtoMessage() {}
+
+func (x *InstanceUserData) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstanceUserData.ProtoReflect.Descriptor instead.
+func (*InstanceUserData) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *InstanceUserData) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *InstanceUserData) GetUserData() []byte {
+	if x != nil {
+		return x.UserData
+	}
+	return nil
+}
+
+// The request for GetInstanceUserData.
+type GetInstanceUserDataRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The user data to return,
+	// `projects/{project}/zones/{zone}/instances/{instance}/userData`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetInstanceUserDataRequest) Reset() {
+	*x = GetInstanceUserDataRequest{}
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetInstanceUserDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetInstanceUserDataRequest) ProtoMessage() {}
+
+func (x *GetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetInstanceUserDataRequest.ProtoReflect.Descriptor instead.
+func (*GetInstanceUserDataRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetInstanceUserDataRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for SetInstanceUserData.
+type SetInstanceUserDataRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The user data to replace,
+	// `projects/{project}/zones/{zone}/instances/{instance}/userData`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The new user data, at most 16384 bytes once decoded; larger is refused
+	// with `INVALID_ARGUMENT`. Empty removes the instance's user data. Any
+	// format cloud-init accepts, such as `#cloud-config`, a `#!` script, MIME
+	// multipart or gzip; nothing but its size is checked.
+	UserData []byte `protobuf:"bytes,2,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	// A UUID; a repeat with the same id returns the first request's
+	// operation instead of changing the user data again.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetInstanceUserDataRequest) Reset() {
+	*x = SetInstanceUserDataRequest{}
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetInstanceUserDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetInstanceUserDataRequest) ProtoMessage() {}
+
+func (x *SetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetInstanceUserDataRequest.ProtoReflect.Descriptor instead.
+func (*SetInstanceUserDataRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SetInstanceUserDataRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetInstanceUserDataRequest) GetUserData() []byte {
+	if x != nil {
+		return x.UserData
+	}
+	return nil
+}
+
+func (x *SetInstanceUserDataRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for StopInstance.
 type StopInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1392,7 +1571,7 @@ type StopInstanceRequest struct {
 
 func (x *StopInstanceRequest) Reset() {
 	*x = StopInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1404,7 +1583,7 @@ func (x *StopInstanceRequest) String() string {
 func (*StopInstanceRequest) ProtoMessage() {}
 
 func (x *StopInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1417,7 +1596,7 @@ func (x *StopInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopInstanceRequest.ProtoReflect.Descriptor instead.
 func (*StopInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{13}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *StopInstanceRequest) GetName() string {
@@ -1572,12 +1751,25 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
 	"#compute.origincloudapis.eu/InstanceR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x84\x01\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xe6\x01\n" +
+	"\x10InstanceUserData\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12!\n" +
+	"\tuser_data\x18\x02 \x01(\fB\x04\xe2A\x01\x03R\buserData:\x94\x01\xeaA\x90\x01\n" +
+	"+compute.origincloudapis.eu/InstanceUserData\x12=projects/{project}/zones/{zone}/instances/{instance}/userData*\x10instanceUserData2\x10instanceUserData\"f\n" +
+	"\x1aGetInstanceUserDataRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+compute.origincloudapis.eu/InstanceUserDataR\x04name\"\xb6\x01\n" +
+	"\x1aSetInstanceUserDataRequest\x12H\n" +
+	"\x04name\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\n" +
+	"+compute.origincloudapis.eu/InstanceUserDataR\x04name\x12!\n" +
+	"\tuser_data\x18\x02 \x01(\fB\x04\xe2A\x01\x01R\buserData\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x84\x01\n" +
 	"\x13StopInstanceRequest\x12@\n" +
 	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
 	"#compute.origincloudapis.eu/InstanceR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xe6\x0e\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb8\x12\n" +
 	"\x0fInstanceService\x12\xa4\x01\n" +
 	"\vGetInstance\x12/.origincloud.compute.v1beta1.GetInstanceRequest\x1a%.origincloud.compute.v1beta1.Instance\"=\xdaA\x04name\x82\xd3\xe4\x93\x020\x12./v1beta1/{name=projects/*/zones/*/instances/*}\x12\xb7\x01\n" +
 	"\rListInstances\x121.origincloud.compute.v1beta1.ListInstancesRequest\x1a2.origincloud.compute.v1beta1.ListInstancesResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1beta1/{parent=projects/*/zones/*}/instances\x12\xf8\x01\n" +
@@ -1592,7 +1784,10 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\rStartInstance\x121.origincloud.compute.v1beta1.StartInstanceRequest\x1a\x1d.google.longrunning.Operation\"\x86\x01\xcaA=\n" +
 	"\bInstance\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x029:\x01*\"4/v1beta1/{name=projects/*/zones/*/instances/*}:start\x12\xe7\x01\n" +
 	"\fStopInstance\x120.origincloud.compute.v1beta1.StopInstanceRequest\x1a\x1d.google.longrunning.Operation\"\x85\x01\xcaA=\n" +
-	"\bInstance\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x028:\x01*\"3/v1beta1/{name=projects/*/zones/*/instances/*}:stop\x1a\x1d\xcaA\x1acompute.origincloudapis.eub\x06proto3"
+	"\bInstance\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x028:\x01*\"3/v1beta1/{name=projects/*/zones/*/instances/*}:stop\x12\xc5\x01\n" +
+	"\x13GetInstanceUserData\x127.origincloud.compute.v1beta1.GetInstanceUserDataRequest\x1a-.origincloud.compute.v1beta1.InstanceUserData\"F\xdaA\x04name\x82\xd3\xe4\x93\x029\x127/v1beta1/{name=projects/*/zones/*/instances/*/userData}\x12\x87\x02\n" +
+	"\x13SetInstanceUserData\x127.origincloud.compute.v1beta1.SetInstanceUserDataRequest\x1a\x1d.google.longrunning.Operation\"\x97\x01\xcaA=\n" +
+	"\bInstance\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x0ename,user_data\x82\xd3\xe4\x93\x02@:\x01*\";/v1beta1/{name=projects/*/zones/*/instances/*/userData}:set\x1a\x1d\xcaA\x1acompute.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_compute_v1beta1_instance_proto_rawDescOnce sync.Once
@@ -1607,55 +1802,58 @@ func file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP() []byte {
 }
 
 var file_origincloud_compute_v1beta1_instance_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_origincloud_compute_v1beta1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_origincloud_compute_v1beta1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_origincloud_compute_v1beta1_instance_proto_goTypes = []any{
-	(Instance_State)(0),              // 0: origincloud.compute.v1beta1.Instance.State
-	(InstanceHealth_Availability)(0), // 1: origincloud.compute.v1beta1.InstanceHealth.Availability
-	(HealthCheck_Kind)(0),            // 2: origincloud.compute.v1beta1.HealthCheck.Kind
-	(HealthCheck_Category)(0),        // 3: origincloud.compute.v1beta1.HealthCheck.Category
-	(HealthCheck_Outcome)(0),         // 4: origincloud.compute.v1beta1.HealthCheck.Outcome
-	(*Instance)(nil),                 // 5: origincloud.compute.v1beta1.Instance
-	(*BootVolume)(nil),               // 6: origincloud.compute.v1beta1.BootVolume
-	(*InterfaceAddresses)(nil),       // 7: origincloud.compute.v1beta1.InterfaceAddresses
-	(*InstanceHealth)(nil),           // 8: origincloud.compute.v1beta1.InstanceHealth
-	(*HealthCheck)(nil),              // 9: origincloud.compute.v1beta1.HealthCheck
-	(*GetInstanceRequest)(nil),       // 10: origincloud.compute.v1beta1.GetInstanceRequest
-	(*ListInstancesRequest)(nil),     // 11: origincloud.compute.v1beta1.ListInstancesRequest
-	(*ListInstancesResponse)(nil),    // 12: origincloud.compute.v1beta1.ListInstancesResponse
-	(*CreateInstanceRequest)(nil),    // 13: origincloud.compute.v1beta1.CreateInstanceRequest
-	(*LaunchInstanceRequest)(nil),    // 14: origincloud.compute.v1beta1.LaunchInstanceRequest
-	(*UpdateInstanceRequest)(nil),    // 15: origincloud.compute.v1beta1.UpdateInstanceRequest
-	(*DeleteInstanceRequest)(nil),    // 16: origincloud.compute.v1beta1.DeleteInstanceRequest
-	(*StartInstanceRequest)(nil),     // 17: origincloud.compute.v1beta1.StartInstanceRequest
-	(*StopInstanceRequest)(nil),      // 18: origincloud.compute.v1beta1.StopInstanceRequest
-	nil,                              // 19: origincloud.compute.v1beta1.Instance.TagsEntry
-	(*timestamppb.Timestamp)(nil),    // 20: google.protobuf.Timestamp
-	(*LocalDisk)(nil),                // 21: origincloud.compute.v1beta1.LocalDisk
-	(ShutdownBehavior)(0),            // 22: origincloud.compute.v1beta1.ShutdownBehavior
-	(*LaunchTemplateData)(nil),       // 23: origincloud.compute.v1beta1.LaunchTemplateData
-	(*fieldmaskpb.FieldMask)(nil),    // 24: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),  // 25: google.longrunning.Operation
+	(Instance_State)(0),                // 0: origincloud.compute.v1beta1.Instance.State
+	(InstanceHealth_Availability)(0),   // 1: origincloud.compute.v1beta1.InstanceHealth.Availability
+	(HealthCheck_Kind)(0),              // 2: origincloud.compute.v1beta1.HealthCheck.Kind
+	(HealthCheck_Category)(0),          // 3: origincloud.compute.v1beta1.HealthCheck.Category
+	(HealthCheck_Outcome)(0),           // 4: origincloud.compute.v1beta1.HealthCheck.Outcome
+	(*Instance)(nil),                   // 5: origincloud.compute.v1beta1.Instance
+	(*BootVolume)(nil),                 // 6: origincloud.compute.v1beta1.BootVolume
+	(*InterfaceAddresses)(nil),         // 7: origincloud.compute.v1beta1.InterfaceAddresses
+	(*InstanceHealth)(nil),             // 8: origincloud.compute.v1beta1.InstanceHealth
+	(*HealthCheck)(nil),                // 9: origincloud.compute.v1beta1.HealthCheck
+	(*GetInstanceRequest)(nil),         // 10: origincloud.compute.v1beta1.GetInstanceRequest
+	(*ListInstancesRequest)(nil),       // 11: origincloud.compute.v1beta1.ListInstancesRequest
+	(*ListInstancesResponse)(nil),      // 12: origincloud.compute.v1beta1.ListInstancesResponse
+	(*CreateInstanceRequest)(nil),      // 13: origincloud.compute.v1beta1.CreateInstanceRequest
+	(*LaunchInstanceRequest)(nil),      // 14: origincloud.compute.v1beta1.LaunchInstanceRequest
+	(*UpdateInstanceRequest)(nil),      // 15: origincloud.compute.v1beta1.UpdateInstanceRequest
+	(*DeleteInstanceRequest)(nil),      // 16: origincloud.compute.v1beta1.DeleteInstanceRequest
+	(*StartInstanceRequest)(nil),       // 17: origincloud.compute.v1beta1.StartInstanceRequest
+	(*InstanceUserData)(nil),           // 18: origincloud.compute.v1beta1.InstanceUserData
+	(*GetInstanceUserDataRequest)(nil), // 19: origincloud.compute.v1beta1.GetInstanceUserDataRequest
+	(*SetInstanceUserDataRequest)(nil), // 20: origincloud.compute.v1beta1.SetInstanceUserDataRequest
+	(*StopInstanceRequest)(nil),        // 21: origincloud.compute.v1beta1.StopInstanceRequest
+	nil,                                // 22: origincloud.compute.v1beta1.Instance.TagsEntry
+	(*timestamppb.Timestamp)(nil),      // 23: google.protobuf.Timestamp
+	(*LocalDisk)(nil),                  // 24: origincloud.compute.v1beta1.LocalDisk
+	(ShutdownBehavior)(0),              // 25: origincloud.compute.v1beta1.ShutdownBehavior
+	(*LaunchTemplateData)(nil),         // 26: origincloud.compute.v1beta1.LaunchTemplateData
+	(*fieldmaskpb.FieldMask)(nil),      // 27: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),    // 28: google.longrunning.Operation
 }
 var file_origincloud_compute_v1beta1_instance_proto_depIdxs = []int32{
 	6,  // 0: origincloud.compute.v1beta1.Instance.boot_volume:type_name -> origincloud.compute.v1beta1.BootVolume
 	0,  // 1: origincloud.compute.v1beta1.Instance.state:type_name -> origincloud.compute.v1beta1.Instance.State
 	8,  // 2: origincloud.compute.v1beta1.Instance.health:type_name -> origincloud.compute.v1beta1.InstanceHealth
-	20, // 3: origincloud.compute.v1beta1.Instance.create_time:type_name -> google.protobuf.Timestamp
-	19, // 4: origincloud.compute.v1beta1.Instance.tags:type_name -> origincloud.compute.v1beta1.Instance.TagsEntry
+	23, // 3: origincloud.compute.v1beta1.Instance.create_time:type_name -> google.protobuf.Timestamp
+	22, // 4: origincloud.compute.v1beta1.Instance.tags:type_name -> origincloud.compute.v1beta1.Instance.TagsEntry
 	7,  // 5: origincloud.compute.v1beta1.Instance.interface_addresses:type_name -> origincloud.compute.v1beta1.InterfaceAddresses
-	21, // 6: origincloud.compute.v1beta1.Instance.local_disks:type_name -> origincloud.compute.v1beta1.LocalDisk
-	22, // 7: origincloud.compute.v1beta1.Instance.shutdown_behavior:type_name -> origincloud.compute.v1beta1.ShutdownBehavior
+	24, // 6: origincloud.compute.v1beta1.Instance.local_disks:type_name -> origincloud.compute.v1beta1.LocalDisk
+	25, // 7: origincloud.compute.v1beta1.Instance.shutdown_behavior:type_name -> origincloud.compute.v1beta1.ShutdownBehavior
 	1,  // 8: origincloud.compute.v1beta1.InstanceHealth.availability:type_name -> origincloud.compute.v1beta1.InstanceHealth.Availability
 	9,  // 9: origincloud.compute.v1beta1.InstanceHealth.checks:type_name -> origincloud.compute.v1beta1.HealthCheck
 	2,  // 10: origincloud.compute.v1beta1.HealthCheck.kind:type_name -> origincloud.compute.v1beta1.HealthCheck.Kind
 	3,  // 11: origincloud.compute.v1beta1.HealthCheck.category:type_name -> origincloud.compute.v1beta1.HealthCheck.Category
 	4,  // 12: origincloud.compute.v1beta1.HealthCheck.outcome:type_name -> origincloud.compute.v1beta1.HealthCheck.Outcome
-	20, // 13: origincloud.compute.v1beta1.HealthCheck.change_time:type_name -> google.protobuf.Timestamp
+	23, // 13: origincloud.compute.v1beta1.HealthCheck.change_time:type_name -> google.protobuf.Timestamp
 	5,  // 14: origincloud.compute.v1beta1.ListInstancesResponse.instances:type_name -> origincloud.compute.v1beta1.Instance
 	5,  // 15: origincloud.compute.v1beta1.CreateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	23, // 16: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
+	26, // 16: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
 	5,  // 17: origincloud.compute.v1beta1.UpdateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	24, // 18: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	27, // 18: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
 	10, // 19: origincloud.compute.v1beta1.InstanceService.GetInstance:input_type -> origincloud.compute.v1beta1.GetInstanceRequest
 	11, // 20: origincloud.compute.v1beta1.InstanceService.ListInstances:input_type -> origincloud.compute.v1beta1.ListInstancesRequest
 	13, // 21: origincloud.compute.v1beta1.InstanceService.CreateInstance:input_type -> origincloud.compute.v1beta1.CreateInstanceRequest
@@ -1663,17 +1861,21 @@ var file_origincloud_compute_v1beta1_instance_proto_depIdxs = []int32{
 	15, // 23: origincloud.compute.v1beta1.InstanceService.UpdateInstance:input_type -> origincloud.compute.v1beta1.UpdateInstanceRequest
 	16, // 24: origincloud.compute.v1beta1.InstanceService.DeleteInstance:input_type -> origincloud.compute.v1beta1.DeleteInstanceRequest
 	17, // 25: origincloud.compute.v1beta1.InstanceService.StartInstance:input_type -> origincloud.compute.v1beta1.StartInstanceRequest
-	18, // 26: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
-	5,  // 27: origincloud.compute.v1beta1.InstanceService.GetInstance:output_type -> origincloud.compute.v1beta1.Instance
-	12, // 28: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
-	25, // 29: origincloud.compute.v1beta1.InstanceService.CreateInstance:output_type -> google.longrunning.Operation
-	25, // 30: origincloud.compute.v1beta1.InstanceService.LaunchInstance:output_type -> google.longrunning.Operation
-	25, // 31: origincloud.compute.v1beta1.InstanceService.UpdateInstance:output_type -> google.longrunning.Operation
-	25, // 32: origincloud.compute.v1beta1.InstanceService.DeleteInstance:output_type -> google.longrunning.Operation
-	25, // 33: origincloud.compute.v1beta1.InstanceService.StartInstance:output_type -> google.longrunning.Operation
-	25, // 34: origincloud.compute.v1beta1.InstanceService.StopInstance:output_type -> google.longrunning.Operation
-	27, // [27:35] is the sub-list for method output_type
-	19, // [19:27] is the sub-list for method input_type
+	21, // 26: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
+	19, // 27: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:input_type -> origincloud.compute.v1beta1.GetInstanceUserDataRequest
+	20, // 28: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:input_type -> origincloud.compute.v1beta1.SetInstanceUserDataRequest
+	5,  // 29: origincloud.compute.v1beta1.InstanceService.GetInstance:output_type -> origincloud.compute.v1beta1.Instance
+	12, // 30: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
+	28, // 31: origincloud.compute.v1beta1.InstanceService.CreateInstance:output_type -> google.longrunning.Operation
+	28, // 32: origincloud.compute.v1beta1.InstanceService.LaunchInstance:output_type -> google.longrunning.Operation
+	28, // 33: origincloud.compute.v1beta1.InstanceService.UpdateInstance:output_type -> google.longrunning.Operation
+	28, // 34: origincloud.compute.v1beta1.InstanceService.DeleteInstance:output_type -> google.longrunning.Operation
+	28, // 35: origincloud.compute.v1beta1.InstanceService.StartInstance:output_type -> google.longrunning.Operation
+	28, // 36: origincloud.compute.v1beta1.InstanceService.StopInstance:output_type -> google.longrunning.Operation
+	18, // 37: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:output_type -> origincloud.compute.v1beta1.InstanceUserData
+	28, // 38: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:output_type -> google.longrunning.Operation
+	29, // [29:39] is the sub-list for method output_type
+	19, // [19:29] is the sub-list for method input_type
 	19, // [19:19] is the sub-list for extension type_name
 	19, // [19:19] is the sub-list for extension extendee
 	0,  // [0:19] is the sub-list for field type_name
@@ -1691,7 +1893,7 @@ func file_origincloud_compute_v1beta1_instance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_compute_v1beta1_instance_proto_rawDesc), len(file_origincloud_compute_v1beta1_instance_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   15,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
