@@ -63,7 +63,14 @@ type PublicImage struct {
 	// When `state` becomes `OBSOLETE` and new launches from it are refused:
 	// its deprecation plus the platform's retention period. Unset while it
 	// hasn't been replaced.
-	ObsoleteTime  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=obsolete_time,json=obsoleteTime,proto3" json:"obsolete_time,omitempty"`
+	ObsoleteTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=obsolete_time,json=obsoleteTime,proto3" json:"obsolete_time,omitempty"`
+	// The URL the image's disk file was downloaded from when the image was
+	// made. Empty for an image that doesn't record one.
+	SourceUri string `protobuf:"bytes,14,opt,name=source_uri,json=sourceUri,proto3" json:"source_uri,omitempty"`
+	// The SHA-256 of the file at `source_uri` as it was downloaded, before
+	// any conversion: 64 lowercase hex digits, comparable with the vendor's
+	// `SHA256SUMS`. Set with `source_uri`, and empty without it.
+	SourceSha256  string `protobuf:"bytes,15,opt,name=source_sha256,json=sourceSha256,proto3" json:"source_sha256,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -180,6 +187,20 @@ func (x *PublicImage) GetObsoleteTime() *timestamppb.Timestamp {
 		return x.ObsoleteTime
 	}
 	return nil
+}
+
+func (x *PublicImage) GetSourceUri() string {
+	if x != nil {
+		return x.SourceUri
+	}
+	return ""
+}
+
+func (x *PublicImage) GetSourceSha256() string {
+	if x != nil {
+		return x.SourceSha256
+	}
+	return ""
 }
 
 // A disk of a public image.
@@ -408,7 +429,7 @@ var File_origincloud_compute_v1beta1_public_image_proto protoreflect.FileDescrip
 
 const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xe5\x06\n" +
+	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xb5\a\n" +
 	"\vPublicImage\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
 	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12'\n" +
@@ -424,7 +445,10 @@ const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"&compute.origincloudapis.eu/ImageFamilyR\vimageFamily\x12+\n" +
 	"\x0efamily_current\x18\v \x01(\bB\x04\xe2A\x01\x03R\rfamilyCurrent\x12G\n" +
 	"\x0edeprecate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\rdeprecateTime\x12E\n" +
-	"\robsolete_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fobsoleteTime:c\xeaA`\n" +
+	"\robsolete_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fobsoleteTime\x12#\n" +
+	"\n" +
+	"source_uri\x18\x0e \x01(\tB\x04\xe2A\x01\x03R\tsourceUri\x12)\n" +
+	"\rsource_sha256\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\fsourceSha256:c\xeaA`\n" +
 	"&compute.origincloudapis.eu/PublicImage\x12\x1bzones/{zone}/images/{image}*\fpublicImages2\vpublicImage\"W\n" +
 	"\x16PublicImageBlockDevice\x12\x1c\n" +
 	"\x06device\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06device\x12\x1f\n" +
