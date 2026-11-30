@@ -47,7 +47,7 @@ type PriceList struct {
 	// `storage_host_local`, `observability_custom_metric`, `observability_api_request`,
 	// `observability_ingested_sample`, `dns_hosted_zone`, `dns_query`,
 	// `secretmanager_secret_version`, `secretmanager_access`, `kms_key_version`,
-	// `kms_request`, `network_vpn_gateway`, `network_vpn_data_processed`.
+	// `kms_request`, `network_vpn_data_processed`, `network_vpn_connection`.
 	Families      []*PriceFamily `protobuf:"bytes,4,rep,name=families,proto3" json:"families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
