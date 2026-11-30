@@ -211,7 +211,9 @@ type VpnConnection struct {
 	// is refused with `INVALID_ARGUMENT`. A prefix may not overlap the VPC's
 	// IPv4 range, another prefix of the list, or a prefix of another
 	// connection of the same VPN gateway, and may not be the default route
-	// (an all-zero address with prefix length 0).
+	// (an all-zero address with prefix length 0) or either half of it (the
+	// lower or the upper half of the IPv4 space, prefix length 1), which the
+	// VPC's internet routing holds.
 	RemotePrefixes []string `protobuf:"bytes,5,rep,name=remote_prefixes,json=remotePrefixes,proto3" json:"remote_prefixes,omitempty"`
 	// The IPsec algorithms of an `IPSEC` connection; `MODERN` when not set.
 	// Refused on a `WIREGUARD` connection.
