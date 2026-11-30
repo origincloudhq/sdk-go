@@ -123,7 +123,10 @@ func (c *VpnConnectionClient) AllVpnConnections(ctx context.Context, req *ListVp
 // customer gateway of the same project, in the zone's region. Refused
 // with `INVALID_ARGUMENT` when the customer gateway doesn't suit the
 // type, and for remote prefixes that aren't allowed. The operation is
-// done once the change is recorded.
+// done once the change is recorded. The platform generates the
+// connection's preshared key, and for `WIREGUARD` the gateway side's key
+// pair; this response's `pre_shared_key` is the only place the
+// preshared key is ever shown.
 //
 // It answers with an operation to wait on, whose result is the VpnConnection.
 func (c *VpnConnectionClient) CreateVpnConnection(ctx context.Context, req *CreateVpnConnectionRequest) (*core.Operation[*VpnConnection], error) {
@@ -191,6 +194,43 @@ func (c *VpnConnectionClient) UpdateVpnConnection(ctx context.Context, req *Upda
 		Path:       "/v1beta1/" + p1,
 		Body:       req.GetVpnConnection(),
 		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewOperation[*VpnConnection](c.service, out), nil
+}
+
+// RotateVpnConnectionKey replaces a VPN connection's preshared key with a newly generated one
+// and, on a `WIREGUARD` connection, the gateway side's key pair, so its
+// `wireguard_public_key` changes too. The response's `pre_shared_key` is
+// the only place the new key is ever shown; a caller that loses it
+// rotates again. The previous key stops working once the operation is
+// done. Needs `network.vpn_connection.rotate_key` on the connection.
+//
+// It answers with an operation to wait on, whose result is the VpnConnection.
+func (c *VpnConnectionClient) RotateVpnConnectionKey(ctx context.Context, req *RotateVpnConnectionKeyRequest) (*core.Operation[*VpnConnection], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*RotateVpnConnectionKeyRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "network")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/zones/*/vpnConnections/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*RotateVpnConnectionKeyRequest)
+		req.Name = n1
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":rotateKey",
+		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
