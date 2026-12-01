@@ -121,8 +121,9 @@ func (c *CustomerGatewayClient) AllCustomerGateways(ctx context.Context, req *Li
 
 // CreateCustomerGateway creates a customer gateway with a public IPv4 address, a WireGuard
 // public key, or both. Refused with `INVALID_ARGUMENT` for an address in
-// a private, shared, reserved or platform range, and for a key that isn't
-// a WireGuard public key. The operation is done once the change is
+// a private, shared, reserved or platform range, for a key that isn't
+// a WireGuard public key, and for a WireGuard port outside 1 to 65535 or
+// without a key and an address. The operation is done once the change is
 // recorded.
 //
 // It answers with an operation to wait on, whose result is the CustomerGateway.
