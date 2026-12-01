@@ -35,7 +35,8 @@ const (
 	// The gateway is recorded and waits for a host of its zone to serve it.
 	// Its tunnels can't carry traffic yet.
 	VpnGateway_PLACING VpnGateway_State = 1
-	// A host serves the gateway and announces its floating IP.
+	// A host serves the gateway and announces its connections' floating
+	// IPs.
 	VpnGateway_ACTIVE VpnGateway_State = 2
 	// No host of the zone can serve the gateway now. It is served as soon as
 	// one can.
@@ -91,13 +92,8 @@ type VpnGateway struct {
 	// The gateway's resource name.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The full name of the VPC the gateway serves, of the same project, in
-	// the zone's region. A VPC has at most one VPN gateway.
+	// the zone's region. A VPC may have several VPN gateways.
 	Vpc string `protobuf:"bytes,2,opt,name=vpc,proto3" json:"vpc,omitempty"`
-	// The full name of the floating IP the tunnels use as the gateway's
-	// public address, of the same project and zone. While the gateway holds
-	// it, the floating IP can be neither associated with a network interface
-	// nor deleted. It stays allocated when the gateway is deleted.
-	FloatingIp string `protobuf:"bytes,3,opt,name=floating_ip,json=floatingIp,proto3" json:"floating_ip,omitempty"`
 	// Where the gateway is in serving its tunnels.
 	State VpnGateway_State `protobuf:"varint,4,opt,name=state,proto3,enum=origincloud.network.v1beta1.VpnGateway_State" json:"state,omitempty"`
 	// When the VPN gateway was created.
@@ -154,13 +150,6 @@ func (x *VpnGateway) GetName() string {
 func (x *VpnGateway) GetVpc() string {
 	if x != nil {
 		return x.Vpc
-	}
-	return ""
-}
-
-func (x *VpnGateway) GetFloatingIp() string {
-	if x != nil {
-		return x.FloatingIp
 	}
 	return ""
 }
@@ -364,8 +353,7 @@ type CreateVpnGatewayRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The zone to create the VPN gateway in, `projects/{project}/zones/{zone}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The gateway to create: its VPC and floating IP, and optionally its
-	// tags.
+	// The gateway to create: its VPC, and optionally its tags.
 	VpnGateway *VpnGateway `protobuf:"bytes,2,opt,name=vpn_gateway,json=vpnGateway,proto3" json:"vpn_gateway,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of creating a second VPN gateway.
@@ -550,15 +538,12 @@ var File_origincloud_network_v1beta1_vpn_gateway_proto protoreflect.FileDescript
 
 const file_origincloud_network_v1beta1_vpn_gateway_proto_rawDesc = "" +
 	"\n" +
-	"-origincloud/network/v1beta1/vpn_gateway.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb8\x05\n" +
+	"-origincloud/network/v1beta1/vpn_gateway.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xf9\x04\n" +
 	"\n" +
 	"VpnGateway\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12:\n" +
 	"\x03vpc\x18\x02 \x01(\tB(\xe2A\x02\x02\x05\xfaA \n" +
-	"\x1enetwork.origincloudapis.eu/VpcR\x03vpc\x12P\n" +
-	"\vfloating_ip\x18\x03 \x01(\tB/\xe2A\x02\x02\x05\xfaA'\n" +
-	"%network.origincloudapis.eu/FloatingIpR\n" +
-	"floatingIp\x12I\n" +
+	"\x1enetwork.origincloudapis.eu/VpcR\x03vpc\x12I\n" +
 	"\x05state\x18\x04 \x01(\x0e2-.origincloud.network.v1beta1.VpnGateway.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12$\n" +
@@ -576,7 +561,7 @@ const file_origincloud_network_v1beta1_vpn_gateway_proto_rawDesc = "" +
 	"\x06ACTIVE\x10\x02\x12\x0f\n" +
 	"\vUNPLACEABLE\x10\x03:~\xeaA{\n" +
 	"%network.origincloudapis.eu/VpnGateway\x129projects/{project}/zones/{zone}/vpnGateways/{vpn_gateway}*\vvpnGateways2\n" +
-	"vpnGateway\"Z\n" +
+	"vpnGatewayJ\x04\b\x03\x10\x04R\vfloating_ip\"Z\n" +
 	"\x14GetVpnGatewayRequest\x12B\n" +
 	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%network.origincloudapis.eu/VpnGatewayR\x04name\"\xa8\x01\n" +

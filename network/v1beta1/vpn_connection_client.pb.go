@@ -16,9 +16,9 @@ import (
 // VpnConnectionClient calls VpnConnectionService.
 //
 // VPN connections: a site-to-site VPN tunnel between a VPN gateway, a VPC's
-// end, and a customer gateway, the far end in your own network. A
-// connection carries traffic between the VPC and the prefixes it names
-// behind the far end.
+// end, and a customer gateway, the far end in your own network, ended on a
+// floating IP of the connection's own. A connection carries traffic
+// between the VPC and the prefixes it names behind the far end.
 type VpnConnectionClient struct {
 	service *core.Service
 }
@@ -120,10 +120,12 @@ func (c *VpnConnectionClient) AllVpnConnections(ctx context.Context, req *ListVp
 }
 
 // CreateVpnConnection creates a VPN connection between a VPN gateway of the zone and a
-// customer gateway of the same project, in the zone's region. Refused
-// with `INVALID_ARGUMENT` when the customer gateway doesn't suit the
-// type, and for remote prefixes that aren't allowed. The operation is
-// done once the change is recorded. The platform generates the
+// customer gateway of the same project, in the zone's region, ended on a
+// floating IP of the same project and zone that has no association and
+// that no NAT gateway or other VPN connection holds. Refused with
+// `INVALID_ARGUMENT` when the customer gateway doesn't suit the type, for
+// remote prefixes that aren't allowed, and for a floating IP held
+// elsewhere. The operation is done once the change is recorded. The platform generates the
 // connection's preshared key, and for `WIREGUARD` the gateway side's key
 // pair; this response's `pre_shared_key` is the only place the
 // preshared key is ever shown.
@@ -238,8 +240,9 @@ func (c *VpnConnectionClient) RotateVpnConnectionKey(ctx context.Context, req *R
 	return core.NewOperation[*VpnConnection](c.service, out), nil
 }
 
-// DeleteVpnConnection deletes a VPN connection. Routes to its VPN gateway stay. The operation
-// is done once the change is recorded.
+// DeleteVpnConnection deletes a VPN connection. Its floating IP stays allocated, and routes to
+// its VPN gateway stay. The operation is done once the change is
+// recorded.
 //
 // It answers with an operation to wait on, which has no result.
 func (c *VpnConnectionClient) DeleteVpnConnection(ctx context.Context, req *DeleteVpnConnectionRequest) (*core.Operation[*emptypb.Empty], error) {
