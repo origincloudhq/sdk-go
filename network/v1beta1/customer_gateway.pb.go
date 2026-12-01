@@ -27,7 +27,7 @@ const (
 )
 
 // The far end of a site-to-site VPN tunnel. A different device, or the same
-// device with a new address or key, is a new customer gateway.
+// device with a new address, key or port, is a new customer gateway.
 type CustomerGateway struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The customer gateway's resource name.
@@ -58,7 +58,15 @@ type CustomerGateway struct {
 	Creator string `protobuf:"bytes,6,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows.
-	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The UDP port the device's WireGuard listens on, 1 to 65535: its
+	// `ListenPort`. Only with `wireguard_public_key` and `ip_address`; none
+	// of them can be added later. With it, the VPN gateway starts the tunnel
+	// too, also after it moves to another host. Without it, only the device
+	// starts it: after a move, the tunnel is down until the device's
+	// next handshake, about 15 seconds after it sends traffic that gets no
+	// answer, otherwise up to about 2 minutes. 0 or unset: not set.
+	WireguardPort int32 `protobuf:"varint,8,opt,name=wireguard_port,json=wireguardPort,proto3" json:"wireguard_port,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -140,6 +148,13 @@ func (x *CustomerGateway) GetTags() map[string]string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *CustomerGateway) GetWireguardPort() int32 {
+	if x != nil {
+		return x.WireguardPort
+	}
+	return 0
 }
 
 // The request for GetCustomerGateway.
@@ -316,7 +331,7 @@ type CreateCustomerGatewayRequest struct {
 	// `projects/{project}/regions/{region}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The customer gateway to create: its address, its WireGuard public key
-	// or both, and optionally its display name and tags.
+	// or both, and optionally its WireGuard port, display name and tags.
 	CustomerGateway *CustomerGateway `protobuf:"bytes,2,opt,name=customer_gateway,json=customerGateway,proto3" json:"customer_gateway,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of creating a second customer gateway.
@@ -501,7 +516,7 @@ var File_origincloud_network_v1beta1_customer_gateway_proto protoreflect.FileDes
 
 const file_origincloud_network_v1beta1_customer_gateway_proto_rawDesc = "" +
 	"\n" +
-	"2origincloud/network/v1beta1/customer_gateway.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xce\x04\n" +
+	"2origincloud/network/v1beta1/customer_gateway.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xfc\x04\n" +
 	"\x0fCustomerGateway\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12,\n" +
 	"\n" +
@@ -513,7 +528,8 @@ const file_origincloud_network_v1beta1_customer_gateway_proto_rawDesc = "" +
 	"\acreator\x18\x06 \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12P\n" +
-	"\x04tags\x18\a \x03(\v26.origincloud.network.v1beta1.CustomerGateway.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x04tags\x18\a \x03(\v26.origincloud.network.v1beta1.CustomerGateway.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12,\n" +
+	"\x0ewireguard_port\x18\b \x01(\x05B\x05\xe2A\x02\x05\x01R\rwireguardPort\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9c\x01\xeaA\x98\x01\n" +
