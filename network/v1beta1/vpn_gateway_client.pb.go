@@ -15,9 +15,9 @@ import (
 
 // VpnGatewayClient calls VpnGatewayService.
 //
-// VPN gateways: a VPC's end of its site-to-site VPN tunnels. A gateway
-// holds a floating IP, the public address the tunnels to your own network
-// use. A VPC has at most one VPN gateway.
+// VPN gateways: a VPC's end of its site-to-site VPN tunnels, in one zone.
+// A gateway holds no address: each of its VPN connections ends on a
+// floating IP of its own. A VPC may have several VPN gateways.
 type VpnGatewayClient struct {
 	service *core.Service
 }
@@ -118,10 +118,9 @@ func (c *VpnGatewayClient) AllVpnGateways(ctx context.Context, req *ListVpnGatew
 	}
 }
 
-// CreateVpnGateway creates a VPN gateway in a VPC that has none, holding a floating IP of
-// the same project and zone that has no association and that no NAT
-// gateway or other VPN gateway holds. The operation is done once the
-// change is recorded.
+// CreateVpnGateway creates a VPN gateway in a VPC, in the zone of `parent`. A VPC may have
+// several, up to the `max_vpn_gateways` quota. The operation is done once
+// the change is recorded.
 //
 // It answers with an operation to wait on, whose result is the VpnGateway.
 func (c *VpnGatewayClient) CreateVpnGateway(ctx context.Context, req *CreateVpnGatewayRequest) (*core.Operation[*VpnGateway], error) {
@@ -196,9 +195,9 @@ func (c *VpnGatewayClient) UpdateVpnGateway(ctx context.Context, req *UpdateVpnG
 	return core.NewOperation[*VpnGateway](c.service, out), nil
 }
 
-// DeleteVpnGateway deletes a VPN gateway. Its floating IP stays allocated. Refused with
-// `FAILED_PRECONDITION` while a VPN connection or a route names the
-// gateway. The operation is done once the change is recorded.
+// DeleteVpnGateway deletes a VPN gateway. Refused with `FAILED_PRECONDITION` while a VPN
+// connection or a route names the gateway. The operation is done once the
+// change is recorded.
 //
 // It answers with an operation to wait on, which has no result.
 func (c *VpnGatewayClient) DeleteVpnGateway(ctx context.Context, req *DeleteVpnGatewayRequest) (*core.Operation[*emptypb.Empty], error) {

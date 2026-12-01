@@ -210,7 +210,7 @@ type VpnConnection struct {
 	// `198.51.100.0/24`. Only IPv4 prefixes are supported so far: an IPv6 prefix
 	// is refused with `INVALID_ARGUMENT`. A prefix may not overlap the VPC's
 	// IPv4 range, another prefix of the list, or a prefix of another
-	// connection of the same VPN gateway, and may not be the default route
+	// connection of any VPN gateway of the VPC, and may not be the default route
 	// (an all-zero address with prefix length 0) or either half of it (the
 	// lower or the upper half of the IPv4 space, prefix length 1), which the
 	// VPC's internet routing holds.
@@ -241,8 +241,9 @@ type VpnConnection struct {
 	//	every client instead of bytes each one encodes. --)
 	WireguardPublicKey string `protobuf:"bytes,8,opt,name=wireguard_public_key,json=wireguardPublicKey,proto3" json:"wireguard_public_key,omitempty"`
 	// Where your device reaches the gateway on a `WIREGUARD` connection: the
-	// VPN gateway's floating IP and this connection's own UDP port, written
-	// `<address>:<port>`. Empty on an `IPSEC` connection.
+	// connection's floating IP and UDP port 51820, written `<address>:<port>`.
+	// Empty on an `IPSEC` connection, whose IKE runs on the floating IP's
+	// ports 500 and 4500.
 	WireguardEndpoint string `protobuf:"bytes,9,opt,name=wireguard_endpoint,json=wireguardEndpoint,proto3" json:"wireguard_endpoint,omitempty"`
 	// Whether the tunnel carries traffic. `DOWN` until the gateway reports
 	// otherwise.
@@ -258,7 +259,13 @@ type VpnConnection struct {
 	Creator string `protobuf:"bytes,13,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows.
-	Tags          map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The full name of the floating IP the tunnel ends on, the connection's
+	// public address, of the same project and in the VPN gateway's zone.
+	// While the connection holds it, the floating IP can be neither
+	// associated with a network interface, nor a NAT gateway's, nor
+	// released. It stays allocated when the connection is deleted.
+	FloatingIp    string `protobuf:"bytes,15,opt,name=floating_ip,json=floatingIp,proto3" json:"floating_ip,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -389,6 +396,13 @@ func (x *VpnConnection) GetTags() map[string]string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *VpnConnection) GetFloatingIp() string {
+	if x != nil {
+		return x.FloatingIp
+	}
+	return ""
 }
 
 // The request for GetVpnConnection.
@@ -564,8 +578,8 @@ type CreateVpnConnectionRequest struct {
 	// The zone to create the VPN connection in, its VPN gateway's,
 	// `projects/{project}/zones/{zone}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The connection to create: its VPN gateway, customer gateway, type and
-	// remote prefixes, and optionally its IPsec profile and tags.
+	// The connection to create: its VPN gateway, customer gateway, floating
+	// IP, type and remote prefixes, and optionally its IPsec profile and tags.
 	VpnConnection *VpnConnection `protobuf:"bytes,2,opt,name=vpn_connection,json=vpnConnection,proto3" json:"vpn_connection,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation, without the preshared key, instead of creating a second VPN
@@ -808,8 +822,7 @@ var File_origincloud_network_v1beta1_vpn_connection_proto protoreflect.FileDescr
 
 const file_origincloud_network_v1beta1_vpn_connection_proto_rawDesc = "" +
 	"\n" +
-	"0origincloud/network/v1beta1/vpn_connection.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xcc\n" +
-	"\n" +
+	"0origincloud/network/v1beta1/vpn_connection.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x9e\v\n" +
 	"\rVpnConnection\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12P\n" +
 	"\vvpn_gateway\x18\x02 \x01(\tB/\xe2A\x02\x02\x05\xfaA'\n" +
@@ -831,7 +844,10 @@ const file_origincloud_network_v1beta1_vpn_connection_proto_rawDesc = "" +
 	"\acreator\x18\r \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12N\n" +
-	"\x04tags\x18\x0e \x03(\v24.origincloud.network.v1beta1.VpnConnection.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x04tags\x18\x0e \x03(\v24.origincloud.network.v1beta1.VpnConnection.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12P\n" +
+	"\vfloating_ip\x18\x0f \x01(\tB/\xe2A\x02\x02\x05\xfaA'\n" +
+	"%network.origincloudapis.eu/FloatingIpR\n" +
+	"floatingIp\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"6\n" +
