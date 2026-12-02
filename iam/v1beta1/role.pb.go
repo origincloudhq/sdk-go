@@ -26,11 +26,14 @@ const (
 type Role struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The role's resource name, such as `roles/owner`, `roles/viewer` or
-	// `roles/billing.administrator`. A role binding names its role by it.
+	// `roles/billing.administrator`. A role binding names its role by it. A
+	// name `roles/{role}`, with no organization or project in it, is a
+	// predefined role that Origin Cloud manages and no one can edit.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The name the console shows, such as `Owner`.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// What holding the role allows, in a sentence.
+	// What holding the role allows, what it notably doesn't, and, for a role
+	// meant for one kind of program or service agent, who it is for.
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	// The full names of the permissions the role grants,
 	// `//iam.origincloudapis.eu/permissions/{permission}`, in catalog order.

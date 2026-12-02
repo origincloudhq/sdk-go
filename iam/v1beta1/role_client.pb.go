@@ -16,6 +16,13 @@ import (
 // role binding grants one to a principal in an organization or in one of
 // its projects. The same for every caller: any authenticated caller can
 // read it, and no permission is needed.
+//
+// A role's name says who manages it. A predefined role is named
+// `roles/{role}`, with no organization or project in its name: Origin Cloud
+// manages it, it changes with the platform, and no one can edit it. A role
+// whose name starts with an organization or a project,
+// `organizations/{organization}/roles/{role}` or
+// `projects/{project}/roles/{role}`, is a custom role, the customer's own.
 type RoleClient struct {
 	service *core.Service
 }
@@ -61,7 +68,8 @@ func (c *RoleClient) GetRole(ctx context.Context, req *GetRoleRequest) (*Role, e
 	return out, nil
 }
 
-// ListRoles lists every predefined role, in catalog order.
+// ListRoles lists every predefined role, in catalog order. Each is named
+// `roles/{role}`: Origin Cloud manages it, and no one can edit it.
 func (c *RoleClient) ListRoles(ctx context.Context, req *ListRolesRequest) (*ListRolesResponse, error) {
 	query, err := core.Query(req)
 	if err != nil {

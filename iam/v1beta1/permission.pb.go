@@ -33,7 +33,13 @@ type Permission struct {
 	// The kind of resource it applies to, such as `volume`.
 	ResourceType string `protobuf:"bytes,4,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
 	// The action it allows, such as `create`.
-	Action        string `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	Action string `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	// A few words for what it allows, such as `Protect snapshots`.
+	Title string `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`
+	// One sentence on what holding it lets you do, and any consequence its
+	// name doesn't show, such as that reading an instance's user data can
+	// reveal the secrets passed in it.
+	Description   string `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -92,6 +98,20 @@ func (x *Permission) GetResourceType() string {
 func (x *Permission) GetAction() string {
 	if x != nil {
 		return x.Action
+	}
+	return ""
+}
+
+func (x *Permission) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *Permission) GetDescription() string {
+	if x != nil {
+		return x.Description
 	}
 	return ""
 }
@@ -365,13 +385,15 @@ var File_origincloud_iam_v1beta1_permission_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_permission_proto_rawDesc = "" +
 	"\n" +
-	"(origincloud/iam/v1beta1/permission.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xea\x01\n" +
+	"(origincloud/iam/v1beta1/permission.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xae\x02\n" +
 	"\n" +
 	"Permission\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1e\n" +
 	"\aservice\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\aservice\x12)\n" +
 	"\rresource_type\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\fresourceType\x12\x1c\n" +
-	"\x06action\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x06action:Y\xeaAV\n" +
+	"\x06action\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x06action\x12\x1a\n" +
+	"\x05title\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x05title\x12&\n" +
+	"\vdescription\x18\a \x01(\tB\x04\xe2A\x01\x03R\vdescription:Y\xeaAV\n" +
 	"!iam.origincloudapis.eu/Permission\x12\x18permissions/{permission}*\vpermissions2\n" +
 	"permission\"V\n" +
 	"\x14GetPermissionRequest\x12>\n" +
