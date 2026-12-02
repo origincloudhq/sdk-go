@@ -311,14 +311,19 @@ func (x *BasicRecordData) GetValues() []string {
 	return nil
 }
 
-// An alias: the record set answers with a platform resource's address, and
-// follows it as it changes.
+// An alias: the record set answers with a platform resource's addresses,
+// and follows them as they change. The resource is in the zone's project,
+// and its addresses are IPv4 addresses, so the record set is of type `A`;
+// an `AAAA` alias is refused.
 type AliasRecordData struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full name of the Floating IP whose address the record set answers
-	// with, in the zone's project. A Floating IP's address is an IPv4 address, so the
-	// record set is of type `A`; an `AAAA` alias is refused.
-	FloatingIp    string `protobuf:"bytes,1,opt,name=floating_ip,json=floatingIp,proto3" json:"floating_ip,omitempty"`
+	// The resource the record set follows: exactly one of these.
+	//
+	// Types that are valid to be assigned to Target:
+	//
+	//	*AliasRecordData_FloatingIp
+	//	*AliasRecordData_LoadBalancer
+	Target        isAliasRecordData_Target `protobuf_oneof:"target"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -353,12 +358,53 @@ func (*AliasRecordData) Descriptor() ([]byte, []int) {
 	return file_origincloud_dns_v1beta1_record_set_proto_rawDescGZIP(), []int{2}
 }
 
+func (x *AliasRecordData) GetTarget() isAliasRecordData_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 func (x *AliasRecordData) GetFloatingIp() string {
 	if x != nil {
-		return x.FloatingIp
+		if x, ok := x.Target.(*AliasRecordData_FloatingIp); ok {
+			return x.FloatingIp
+		}
 	}
 	return ""
 }
+
+func (x *AliasRecordData) GetLoadBalancer() string {
+	if x != nil {
+		if x, ok := x.Target.(*AliasRecordData_LoadBalancer); ok {
+			return x.LoadBalancer
+		}
+	}
+	return ""
+}
+
+type isAliasRecordData_Target interface {
+	isAliasRecordData_Target()
+}
+
+type AliasRecordData_FloatingIp struct {
+	// The full name of the Floating IP whose address the record set answers
+	// with.
+	FloatingIp string `protobuf:"bytes,1,opt,name=floating_ip,json=floatingIp,proto3,oneof"`
+}
+
+type AliasRecordData_LoadBalancer struct {
+	// The full name of the load balancer whose addresses the record set
+	// answers with: those of its zonal parts that are healthy now, as its
+	// own `dns_name` answers. Only in a public zone. The record set's TTL is
+	// 60 seconds, whatever `ttl` says, so that a zone that stops serving
+	// leaves resolvers' caches within about a minute and a half.
+	LoadBalancer string `protobuf:"bytes,2,opt,name=load_balancer,json=loadBalancer,proto3,oneof"`
+}
+
+func (*AliasRecordData_FloatingIp) isAliasRecordData_Target() {}
+
+func (*AliasRecordData_LoadBalancer) isAliasRecordData_Target() {}
 
 // The request for GetRecordSet.
 type GetRecordSetRequest struct {
@@ -965,11 +1011,14 @@ const file_origincloud_dns_v1beta1_record_set_proto_rawDesc = "" +
 	"\x04data\x12\x05\xbaH\x02\b\x01B\x06\n" +
 	"\x04_ttl\"0\n" +
 	"\x0fBasicRecordData\x12\x1d\n" +
-	"\x06values\x18\x01 \x03(\tB\x05\xe2A\x02\x02\x06R\x06values\"b\n" +
-	"\x0fAliasRecordData\x12O\n" +
+	"\x06values\x18\x01 \x03(\tB\x05\xe2A\x02\x02\x06R\x06values\"\xce\x01\n" +
+	"\x0fAliasRecordData\x12Q\n" +
 	"\vfloating_ip\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
-	"%network.origincloudapis.eu/FloatingIpR\n" +
-	"floatingIp\"T\n" +
+	"%network.origincloudapis.eu/FloatingIpH\x00R\n" +
+	"floatingIp\x12W\n" +
+	"\rload_balancer\x18\x02 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'network.origincloudapis.eu/LoadBalancerH\x00R\floadBalancerB\x0f\n" +
+	"\x06target\x12\x05\xbaH\x02\b\x01\"T\n" +
 	"\x13GetRecordSetRequest\x12=\n" +
 	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
 	" dns.origincloudapis.eu/RecordSetR\x04name\"\x86\x02\n" +
@@ -1105,6 +1154,10 @@ func file_origincloud_dns_v1beta1_record_set_proto_init() {
 	file_origincloud_dns_v1beta1_record_set_proto_msgTypes[0].OneofWrappers = []any{
 		(*RecordSet_Basic)(nil),
 		(*RecordSet_Alias)(nil),
+	}
+	file_origincloud_dns_v1beta1_record_set_proto_msgTypes[2].OneofWrappers = []any{
+		(*AliasRecordData_FloatingIp)(nil),
+		(*AliasRecordData_LoadBalancer)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
