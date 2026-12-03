@@ -202,8 +202,8 @@ func (c *TargetGroupClient) UpdateTargetGroup(ctx context.Context, req *UpdateTa
 }
 
 // DeleteTargetGroup deletes a target group and deregisters its targets. Refused with
-// `FAILED_PRECONDITION` while a load balancer's listener forwards to it.
-// The operation is done once the change is recorded.
+// `FAILED_PRECONDITION` while a network load balancer's listener forwards to
+// it. The operation is done once the change is recorded.
 //
 // It answers with an operation to wait on, which has no result.
 func (c *TargetGroupClient) DeleteTargetGroup(ctx context.Context, req *DeleteTargetGroupRequest) (*core.Operation[*emptypb.Empty], error) {

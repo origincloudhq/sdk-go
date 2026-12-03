@@ -322,7 +322,7 @@ type AliasRecordData struct {
 	// Types that are valid to be assigned to Target:
 	//
 	//	*AliasRecordData_FloatingIp
-	//	*AliasRecordData_LoadBalancer
+	//	*AliasRecordData_NetworkLoadBalancer
 	Target        isAliasRecordData_Target `protobuf_oneof:"target"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -374,10 +374,10 @@ func (x *AliasRecordData) GetFloatingIp() string {
 	return ""
 }
 
-func (x *AliasRecordData) GetLoadBalancer() string {
+func (x *AliasRecordData) GetNetworkLoadBalancer() string {
 	if x != nil {
-		if x, ok := x.Target.(*AliasRecordData_LoadBalancer); ok {
-			return x.LoadBalancer
+		if x, ok := x.Target.(*AliasRecordData_NetworkLoadBalancer); ok {
+			return x.NetworkLoadBalancer
 		}
 	}
 	return ""
@@ -393,18 +393,18 @@ type AliasRecordData_FloatingIp struct {
 	FloatingIp string `protobuf:"bytes,1,opt,name=floating_ip,json=floatingIp,proto3,oneof"`
 }
 
-type AliasRecordData_LoadBalancer struct {
-	// The full name of the load balancer whose addresses the record set
-	// answers with: those of its zonal parts that are healthy now, as its
+type AliasRecordData_NetworkLoadBalancer struct {
+	// The full name of the network load balancer whose addresses the record
+	// set answers with: those of its zonal parts that are healthy now, as its
 	// own `dns_name` answers. Only in a public zone. The record set's TTL is
 	// 60 seconds, whatever `ttl` says, so that a zone that stops serving
 	// leaves resolvers' caches within about a minute and a half.
-	LoadBalancer string `protobuf:"bytes,2,opt,name=load_balancer,json=loadBalancer,proto3,oneof"`
+	NetworkLoadBalancer string `protobuf:"bytes,2,opt,name=network_load_balancer,json=networkLoadBalancer,proto3,oneof"`
 }
 
 func (*AliasRecordData_FloatingIp) isAliasRecordData_Target() {}
 
-func (*AliasRecordData_LoadBalancer) isAliasRecordData_Target() {}
+func (*AliasRecordData_NetworkLoadBalancer) isAliasRecordData_Target() {}
 
 // The request for GetRecordSet.
 type GetRecordSetRequest struct {
@@ -1011,13 +1011,13 @@ const file_origincloud_dns_v1beta1_record_set_proto_rawDesc = "" +
 	"\x04data\x12\x05\xbaH\x02\b\x01B\x06\n" +
 	"\x04_ttl\"0\n" +
 	"\x0fBasicRecordData\x12\x1d\n" +
-	"\x06values\x18\x01 \x03(\tB\x05\xe2A\x02\x02\x06R\x06values\"\xce\x01\n" +
+	"\x06values\x18\x01 \x03(\tB\x05\xe2A\x02\x02\x06R\x06values\"\xe4\x01\n" +
 	"\x0fAliasRecordData\x12Q\n" +
 	"\vfloating_ip\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%network.origincloudapis.eu/FloatingIpH\x00R\n" +
-	"floatingIp\x12W\n" +
-	"\rload_balancer\x18\x02 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
-	"'network.origincloudapis.eu/LoadBalancerH\x00R\floadBalancerB\x0f\n" +
+	"floatingIp\x12m\n" +
+	"\x15network_load_balancer\x18\x02 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".network.origincloudapis.eu/NetworkLoadBalancerH\x00R\x13networkLoadBalancerB\x0f\n" +
 	"\x06target\x12\x05\xbaH\x02\b\x01\"T\n" +
 	"\x13GetRecordSetRequest\x12=\n" +
 	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
@@ -1157,7 +1157,7 @@ func file_origincloud_dns_v1beta1_record_set_proto_init() {
 	}
 	file_origincloud_dns_v1beta1_record_set_proto_msgTypes[2].OneofWrappers = []any{
 		(*AliasRecordData_FloatingIp)(nil),
-		(*AliasRecordData_LoadBalancer)(nil),
+		(*AliasRecordData_NetworkLoadBalancer)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
