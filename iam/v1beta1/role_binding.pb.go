@@ -105,8 +105,12 @@ type RoleBinding struct {
 	// as typed, until it becomes active. On create, `user:{email}` names a
 	// user by email address: see CreateRoleBinding.
 	Member string `protobuf:"bytes,3,opt,name=member,proto3" json:"member,omitempty"`
-	// The full name of the role granted,
-	// `//iam.origincloudapis.eu/roles/{role}`.
+	// The full name of the role granted: a built-in role,
+	// `//iam.origincloudapis.eu/roles/{role}`, or a custom role of the
+	// organization, `//iam.origincloudapis.eu/organizations/{organization}/roles/{role}`,
+	// or of one of its projects, `//iam.origincloudapis.eu/projects/{project}/roles/{role}`.
+	// An organization's role binds anywhere in it, a project's only in that
+	// project.
 	Role string `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
 	// The full name of the project the binding is limited to, one of the
 	// organization's: `//resourcemanager.origincloudapis.eu/projects/{project}`.

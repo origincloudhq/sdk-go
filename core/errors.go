@@ -14,10 +14,11 @@ import (
 	"google.golang.org/genproto/googleapis/rpc/status"
 )
 
-// An Error is a call the API refused, or an operation that failed.
+// An Error is a call the API refused, an operation that failed, or a
+// request a client refused to send ([UnmatchedPath]).
 type Error struct {
 	// HTTPStatus is the response's status code; 0 for an operation's
-	// error.
+	// error and for a request that wasn't sent.
 	HTTPStatus int
 	// Status is the closest canonical code, such as "NOT_FOUND", for
 	// generic tooling.

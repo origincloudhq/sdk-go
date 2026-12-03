@@ -10,6 +10,8 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -22,24 +24,103 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// A predefined role: a named set of permissions that a role binding grants.
+// A role's state.
+type Role_State int32
+
+const (
+	// Never answered.
+	Role_STATE_UNSPECIFIED Role_State = 0
+	// The role can be read and changed. Every predefined role is.
+	Role_ACTIVE Role_State = 1
+	// The custom role is deleted: UndeleteRole restores it before its
+	// `purge_time`.
+	Role_DELETED Role_State = 2
+)
+
+// Enum value maps for Role_State.
+var (
+	Role_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "ACTIVE",
+		2: "DELETED",
+	}
+	Role_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"ACTIVE":            1,
+		"DELETED":           2,
+	}
+)
+
+func (x Role_State) Enum() *Role_State {
+	p := new(Role_State)
+	*p = x
+	return p
+}
+
+func (x Role_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Role_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_iam_v1beta1_role_proto_enumTypes[0].Descriptor()
+}
+
+func (Role_State) Type() protoreflect.EnumType {
+	return &file_origincloud_iam_v1beta1_role_proto_enumTypes[0]
+}
+
+func (x Role_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Role_State.Descriptor instead.
+func (Role_State) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{0, 0}
+}
+
+// A role: a named set of permissions that a role binding grants. A
+// predefined role and a custom role have the same shape; only a custom
+// role's `display_name`, `description` and `included_permissions` can be
+// set, and only a custom role has times and an `etag`.
 type Role struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The role's resource name, such as `roles/owner`, `roles/viewer` or
-	// `roles/billing.administrator`. A role binding names its role by it. A
-	// name `roles/{role}`, with no organization or project in it, is a
-	// predefined role that Origin Cloud manages and no one can edit.
+	// The role's resource name: `roles/{role}` for a predefined role, such
+	// as `roles/owner` or `roles/billing.administrator`, which Origin Cloud
+	// manages and no one can edit; `organizations/{organization}/roles/{role}`
+	// or `projects/{project}/roles/{role}` for a custom role. A role binding
+	// names its role by it.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The name the console shows, such as `Owner`.
+	// The name the console shows, such as `Owner`: at most 100 characters.
+	// Required when a custom role is created.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// What holding the role allows, what it notably doesn't, and, for a role
-	// meant for one kind of program or service agent, who it is for.
+	// meant for one kind of program or service agent, who it is for: at most
+	// 1000 characters.
 	Description string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	// The full names of the permissions the role grants,
-	// `//iam.origincloudapis.eu/permissions/{permission}`, in catalog order.
+	// `//iam.origincloudapis.eu/permissions/{permission}`: a predefined role's
+	// in catalog order, a custom role's in the order they were set. A custom
+	// role needs at least one, each a permission ListPermissions lists, and
+	// none twice.
 	IncludedPermissions []string `protobuf:"bytes,5,rep,name=included_permissions,json=includedPermissions,proto3" json:"included_permissions,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Whether the role is deleted.
+	State Role_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.iam.v1beta1.Role_State" json:"state,omitempty"`
+	// A custom role's version, which changes with every change to it. Given
+	// to UpdateRole, the update is refused with `CONFLICT` unless the role is
+	// still this version. Empty for a predefined role.
+	Etag string `protobuf:"bytes,7,opt,name=etag,proto3" json:"etag,omitempty"`
+	// When the custom role was created. Unset for a predefined role.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// When the custom role last changed: created, updated, deleted or
+	// undeleted. Unset for a predefined role.
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// When the custom role was deleted. Unset unless it is `DELETED`.
+	DeleteTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=delete_time,json=deleteTime,proto3" json:"delete_time,omitempty"`
+	// When the deleted custom role is purged, 7 days after `delete_time`:
+	// until then UndeleteRole restores it. Unset unless it is `DELETED`.
+	PurgeTime     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=purge_time,json=purgeTime,proto3" json:"purge_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Role) Reset() {
@@ -100,10 +181,54 @@ func (x *Role) GetIncludedPermissions() []string {
 	return nil
 }
 
+func (x *Role) GetState() Role_State {
+	if x != nil {
+		return x.State
+	}
+	return Role_STATE_UNSPECIFIED
+}
+
+func (x *Role) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *Role) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *Role) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+func (x *Role) GetDeleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeleteTime
+	}
+	return nil
+}
+
+func (x *Role) GetPurgeTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PurgeTime
+	}
+	return nil
+}
+
 // The request for GetRole.
 type GetRoleRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The role to return, `roles/{role}`.
+	// The role to return: `roles/{role}`,
+	// `organizations/{organization}/roles/{role}` or
+	// `projects/{project}/roles/{role}`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -146,17 +271,24 @@ func (x *GetRoleRequest) GetName() string {
 	return ""
 }
 
-// The request for ListRoles. The catalog is small, so it comes in one page.
-//
-// (-- api-linter: core::0158::request-page-size-field=disabled
-//
-//	aip.dev/not-precedent: a platform-bounded catalog of a few roles. --)
-//
-// (-- api-linter: core::0158::request-page-token-field=disabled
-//
-//	aip.dev/not-precedent: a platform-bounded catalog of a few roles. --)
+// The request for ListRoles.
 type ListRolesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whose custom roles to list, `organizations/{organization}` or
+	// `projects/{project}`. Empty lists the predefined roles.
+	//
+	// (-- api-linter: core::0132::request-parent-behavior=disabled
+	//
+	//	aip.dev/not-precedent: without a parent, the predefined roles are
+	//	listed, which belong to no organization or project. --)
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The most custom roles to return: at most 100, and 0 means 50. The
+	// predefined roles come in one page.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// A previous response's `next_page_token`, for the page after it.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Whether deleted custom roles are listed too, until their `purge_time`.
+	ShowDeleted   bool `protobuf:"varint,4,opt,name=show_deleted,json=showDeleted,proto3" json:"show_deleted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -191,15 +323,43 @@ func (*ListRolesRequest) Descriptor() ([]byte, []int) {
 	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{2}
 }
 
+func (x *ListRolesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListRolesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListRolesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListRolesRequest) GetShowDeleted() bool {
+	if x != nil {
+		return x.ShowDeleted
+	}
+	return false
+}
+
 // The response for ListRoles.
-//
-// (-- api-linter: core::0158::response-next-page-token-field=disabled
-//
-//	aip.dev/not-precedent: a platform-bounded catalog of a few roles. --)
 type ListRolesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every predefined role, in catalog order.
-	Roles         []*Role `protobuf:"bytes,1,rep,name=roles,proto3" json:"roles,omitempty"`
+	// The roles on this page: every predefined role in catalog order, or the
+	// parent's custom roles, oldest first.
+	Roles []*Role `protobuf:"bytes,1,rep,name=roles,proto3" json:"roles,omitempty"`
+	// The token for the next page; empty on the last one, and always for the
+	// predefined roles.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -241,27 +401,331 @@ func (x *ListRolesResponse) GetRoles() []*Role {
 	return nil
 }
 
+func (x *ListRolesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// The request for CreateRole.
+type CreateRoleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Where to create the custom role, `organizations/{organization}` or
+	// `projects/{project}`.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The role's id, the last segment of its name: a lowercase letter, then
+	// 2 to 63 lowercase letters, digits, `_`, `.` or `-`, such as `deployer`
+	// or `ci.read-only`.
+	RoleId string `protobuf:"bytes,2,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	// The role: its `display_name`, `included_permissions` and optionally its
+	// `description`.
+	Role *Role `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
+	// A UUID; a repeat with the same id within a day returns the role the
+	// first request created, as it is now, instead of answering `CONFLICT`.
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRoleRequest) Reset() {
+	*x = CreateRoleRequest{}
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRoleRequest) ProtoMessage() {}
+
+func (x *CreateRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRoleRequest.ProtoReflect.Descriptor instead.
+func (*CreateRoleRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CreateRoleRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateRoleRequest) GetRoleId() string {
+	if x != nil {
+		return x.RoleId
+	}
+	return ""
+}
+
+func (x *CreateRoleRequest) GetRole() *Role {
+	if x != nil {
+		return x.Role
+	}
+	return nil
+}
+
+func (x *CreateRoleRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// The request for UpdateRole.
+type UpdateRoleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The custom role, by its name, with the fields to set, and optionally
+	// the `etag` it must still have.
+	Role *Role `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	// The fields to change: `display_name`, `description`,
+	// `included_permissions`, or `*` for all three.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// A UUID; a repeat with the same id within a day returns the role as it
+	// is now, instead of changing it again.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRoleRequest) Reset() {
+	*x = UpdateRoleRequest{}
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRoleRequest) ProtoMessage() {}
+
+func (x *UpdateRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRoleRequest.ProtoReflect.Descriptor instead.
+func (*UpdateRoleRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UpdateRoleRequest) GetRole() *Role {
+	if x != nil {
+		return x.Role
+	}
+	return nil
+}
+
+func (x *UpdateRoleRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateRoleRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// The request for DeleteRole.
+type DeleteRoleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The custom role to delete.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteRoleRequest) Reset() {
+	*x = DeleteRoleRequest{}
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteRoleRequest) ProtoMessage() {}
+
+func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteRoleRequest.ProtoReflect.Descriptor instead.
+func (*DeleteRoleRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DeleteRoleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for UndeleteRole.
+type UndeleteRoleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The deleted custom role to restore.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id within a day returns the role as it
+	// is now, instead of answering `CONFLICT`.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UndeleteRoleRequest) Reset() {
+	*x = UndeleteRoleRequest{}
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UndeleteRoleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UndeleteRoleRequest) ProtoMessage() {}
+
+func (x *UndeleteRoleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UndeleteRoleRequest.ProtoReflect.Descriptor instead.
+func (*UndeleteRoleRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UndeleteRoleRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UndeleteRoleRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 var File_origincloud_iam_v1beta1_role_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_role_proto_rawDesc = "" +
 	"\n" +
-	"\"origincloud/iam/v1beta1/role.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\x8d\x02\n" +
+	"\"origincloud/iam/v1beta1/role.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf9\x05\n" +
 	"\x04Role\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
-	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
-	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12]\n" +
-	"\x14included_permissions\x18\x05 \x03(\tB*\xe2A\x01\x03\xfaA#\n" +
-	"!iam.origincloudapis.eu/PermissionR\x13includedPermissions:;\xeaA8\n" +
-	"\x1biam.origincloudapis.eu/Role\x12\froles/{role}*\x05roles2\x04role\"J\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12]\n" +
+	"\x14included_permissions\x18\x05 \x03(\tB*\xe2A\x01\x01\xfaA#\n" +
+	"!iam.origincloudapis.eu/PermissionR\x13includedPermissions\x12?\n" +
+	"\x05state\x18\x06 \x01(\x0e2#.origincloud.iam.v1beta1.Role.StateB\x04\xe2A\x01\x03R\x05state\x12\x18\n" +
+	"\x04etag\x18\a \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12A\n" +
+	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12A\n" +
+	"\vdelete_time\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"deleteTime\x12?\n" +
+	"\n" +
+	"purge_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tpurgeTime\"7\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x01\x12\v\n" +
+	"\aDELETED\x10\x02:\x88\x01\xeaA\x84\x01\n" +
+	"\x1biam.origincloudapis.eu/Role\x12\froles/{role}\x12)organizations/{organization}/roles/{role}\x12\x1fprojects/{project}/roles/{role}*\x05roles2\x04role\"J\n" +
 	"\x0eGetRoleRequest\x128\n" +
 	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
-	"\x1biam.origincloudapis.eu/RoleR\x04name\"\x12\n" +
-	"\x10ListRolesRequest\"H\n" +
+	"\x1biam.origincloudapis.eu/RoleR\x04name\"\xc1\x01\n" +
+	"\x10ListRolesRequest\x12<\n" +
+	"\x06parent\x18\x01 \x01(\tB$\xe2A\x01\x01\xfaA\x1d\x12\x1biam.origincloudapis.eu/RoleR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12'\n" +
+	"\fshow_deleted\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\vshowDeleted\"p\n" +
 	"\x11ListRolesResponse\x123\n" +
-	"\x05roles\x18\x01 \x03(\v2\x1d.origincloud.iam.v1beta1.RoleR\x05roles2\x9f\x02\n" +
-	"\vRoleService\x12y\n" +
-	"\aGetRole\x12'.origincloud.iam.v1beta1.GetRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"&\xdaA\x04name\x82\xd3\xe4\x93\x02\x19\x12\x17/v1beta1/{name=roles/*}\x12z\n" +
-	"\tListRoles\x12).origincloud.iam.v1beta1.ListRolesRequest\x1a*.origincloud.iam.v1beta1.ListRolesResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1beta1/roles\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
+	"\x05roles\x18\x01 \x03(\v2\x1d.origincloud.iam.v1beta1.RoleR\x05roles\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd6\x01\n" +
+	"\x11CreateRoleRequest\x12<\n" +
+	"\x06parent\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\x12\x1biam.origincloudapis.eu/RoleR\x06parent\x12\x1d\n" +
+	"\arole_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06roleId\x127\n" +
+	"\x04role\x18\x03 \x01(\v2\x1d.origincloud.iam.v1beta1.RoleB\x04\xe2A\x01\x02R\x04role\x12+\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xbc\x01\n" +
+	"\x11UpdateRoleRequest\x127\n" +
+	"\x04role\x18\x01 \x01(\v2\x1d.origincloud.iam.v1beta1.RoleB\x04\xe2A\x01\x02R\x04role\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"M\n" +
+	"\x11DeleteRoleRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1biam.origincloudapis.eu/RoleR\x04name\"|\n" +
+	"\x13UndeleteRoleRequest\x128\n" +
+	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1biam.origincloudapis.eu/RoleR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xf1\n" +
+	"\n" +
+	"\vRoleService\x12\xca\x01\n" +
+	"\aGetRole\x12'.origincloud.iam.v1beta1.GetRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"w\xdaA\x04name\x82\xd3\xe4\x93\x02jZ)\x12'/v1beta1/{name=organizations/*/roles/*}Z$\x12\"/v1beta1/{name=projects/*/roles/*}\x12\x17/v1beta1/{name=roles/*}\x12\xd4\x01\n" +
+	"\tListRoles\x12).origincloud.iam.v1beta1.ListRolesRequest\x1a*.origincloud.iam.v1beta1.ListRolesResponse\"p\xdaA\x06parent\x82\xd3\xe4\x93\x02aZ)\x12'/v1beta1/{parent=organizations/*}/rolesZ$\x12\"/v1beta1/{parent=projects/*}/roles\x12\x0e/v1beta1/roles\x12\xd0\x01\n" +
+	"\n" +
+	"CreateRole\x12*.origincloud.iam.v1beta1.CreateRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"w\xdaA\x13parent,role,role_id\x82\xd3\xe4\x93\x02[:\x04roleZ*:\x04role\"\"/v1beta1/{parent=projects/*}/roles\"'/v1beta1/{parent=organizations/*}/roles\x12\xff\x01\n" +
+	"\n" +
+	"UpdateRole\x12*.origincloud.iam.v1beta1.UpdateRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"\xa5\x01\xdaA\x10role,update_mask\x82\xd3\xe4\x93\x02\x8b\x01:\x04roleZ/:\x04role2'/v1beta1/{role.name=projects/*/roles/*}Z$:\x04role2\x1c/v1beta1/{role.name=roles/*}2,/v1beta1/{role.name=organizations/*/roles/*}\x12\xd0\x01\n" +
+	"\n" +
+	"DeleteRole\x12*.origincloud.iam.v1beta1.DeleteRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"w\xdaA\x04name\x82\xd3\xe4\x93\x02jZ$*\"/v1beta1/{name=projects/*/roles/*}Z\x19*\x17/v1beta1/{name=roles/*}*'/v1beta1/{name=organizations/*/roles/*}\x12\xfa\x01\n" +
+	"\fUndeleteRole\x12,.origincloud.iam.v1beta1.UndeleteRoleRequest\x1a\x1d.origincloud.iam.v1beta1.Role\"\x9c\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\x8e\x01:\x01*Z0:\x01*\"+/v1beta1/{name=projects/*/roles/*}:undeleteZ%:\x01*\" /v1beta1/{name=roles/*}:undelete\"0/v1beta1/{name=organizations/*/roles/*}:undelete\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_iam_v1beta1_role_proto_rawDescOnce sync.Once
@@ -275,24 +739,48 @@ func file_origincloud_iam_v1beta1_role_proto_rawDescGZIP() []byte {
 	return file_origincloud_iam_v1beta1_role_proto_rawDescData
 }
 
-var file_origincloud_iam_v1beta1_role_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_origincloud_iam_v1beta1_role_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_origincloud_iam_v1beta1_role_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_origincloud_iam_v1beta1_role_proto_goTypes = []any{
-	(*Role)(nil),              // 0: origincloud.iam.v1beta1.Role
-	(*GetRoleRequest)(nil),    // 1: origincloud.iam.v1beta1.GetRoleRequest
-	(*ListRolesRequest)(nil),  // 2: origincloud.iam.v1beta1.ListRolesRequest
-	(*ListRolesResponse)(nil), // 3: origincloud.iam.v1beta1.ListRolesResponse
+	(Role_State)(0),               // 0: origincloud.iam.v1beta1.Role.State
+	(*Role)(nil),                  // 1: origincloud.iam.v1beta1.Role
+	(*GetRoleRequest)(nil),        // 2: origincloud.iam.v1beta1.GetRoleRequest
+	(*ListRolesRequest)(nil),      // 3: origincloud.iam.v1beta1.ListRolesRequest
+	(*ListRolesResponse)(nil),     // 4: origincloud.iam.v1beta1.ListRolesResponse
+	(*CreateRoleRequest)(nil),     // 5: origincloud.iam.v1beta1.CreateRoleRequest
+	(*UpdateRoleRequest)(nil),     // 6: origincloud.iam.v1beta1.UpdateRoleRequest
+	(*DeleteRoleRequest)(nil),     // 7: origincloud.iam.v1beta1.DeleteRoleRequest
+	(*UndeleteRoleRequest)(nil),   // 8: origincloud.iam.v1beta1.UndeleteRoleRequest
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 10: google.protobuf.FieldMask
 }
 var file_origincloud_iam_v1beta1_role_proto_depIdxs = []int32{
-	0, // 0: origincloud.iam.v1beta1.ListRolesResponse.roles:type_name -> origincloud.iam.v1beta1.Role
-	1, // 1: origincloud.iam.v1beta1.RoleService.GetRole:input_type -> origincloud.iam.v1beta1.GetRoleRequest
-	2, // 2: origincloud.iam.v1beta1.RoleService.ListRoles:input_type -> origincloud.iam.v1beta1.ListRolesRequest
-	0, // 3: origincloud.iam.v1beta1.RoleService.GetRole:output_type -> origincloud.iam.v1beta1.Role
-	3, // 4: origincloud.iam.v1beta1.RoleService.ListRoles:output_type -> origincloud.iam.v1beta1.ListRolesResponse
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	0,  // 0: origincloud.iam.v1beta1.Role.state:type_name -> origincloud.iam.v1beta1.Role.State
+	9,  // 1: origincloud.iam.v1beta1.Role.create_time:type_name -> google.protobuf.Timestamp
+	9,  // 2: origincloud.iam.v1beta1.Role.update_time:type_name -> google.protobuf.Timestamp
+	9,  // 3: origincloud.iam.v1beta1.Role.delete_time:type_name -> google.protobuf.Timestamp
+	9,  // 4: origincloud.iam.v1beta1.Role.purge_time:type_name -> google.protobuf.Timestamp
+	1,  // 5: origincloud.iam.v1beta1.ListRolesResponse.roles:type_name -> origincloud.iam.v1beta1.Role
+	1,  // 6: origincloud.iam.v1beta1.CreateRoleRequest.role:type_name -> origincloud.iam.v1beta1.Role
+	1,  // 7: origincloud.iam.v1beta1.UpdateRoleRequest.role:type_name -> origincloud.iam.v1beta1.Role
+	10, // 8: origincloud.iam.v1beta1.UpdateRoleRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 9: origincloud.iam.v1beta1.RoleService.GetRole:input_type -> origincloud.iam.v1beta1.GetRoleRequest
+	3,  // 10: origincloud.iam.v1beta1.RoleService.ListRoles:input_type -> origincloud.iam.v1beta1.ListRolesRequest
+	5,  // 11: origincloud.iam.v1beta1.RoleService.CreateRole:input_type -> origincloud.iam.v1beta1.CreateRoleRequest
+	6,  // 12: origincloud.iam.v1beta1.RoleService.UpdateRole:input_type -> origincloud.iam.v1beta1.UpdateRoleRequest
+	7,  // 13: origincloud.iam.v1beta1.RoleService.DeleteRole:input_type -> origincloud.iam.v1beta1.DeleteRoleRequest
+	8,  // 14: origincloud.iam.v1beta1.RoleService.UndeleteRole:input_type -> origincloud.iam.v1beta1.UndeleteRoleRequest
+	1,  // 15: origincloud.iam.v1beta1.RoleService.GetRole:output_type -> origincloud.iam.v1beta1.Role
+	4,  // 16: origincloud.iam.v1beta1.RoleService.ListRoles:output_type -> origincloud.iam.v1beta1.ListRolesResponse
+	1,  // 17: origincloud.iam.v1beta1.RoleService.CreateRole:output_type -> origincloud.iam.v1beta1.Role
+	1,  // 18: origincloud.iam.v1beta1.RoleService.UpdateRole:output_type -> origincloud.iam.v1beta1.Role
+	1,  // 19: origincloud.iam.v1beta1.RoleService.DeleteRole:output_type -> origincloud.iam.v1beta1.Role
+	1,  // 20: origincloud.iam.v1beta1.RoleService.UndeleteRole:output_type -> origincloud.iam.v1beta1.Role
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_iam_v1beta1_role_proto_init() }
@@ -305,13 +793,14 @@ func file_origincloud_iam_v1beta1_role_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_iam_v1beta1_role_proto_rawDesc), len(file_origincloud_iam_v1beta1_role_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   4,
+			NumEnums:      1,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_origincloud_iam_v1beta1_role_proto_goTypes,
 		DependencyIndexes: file_origincloud_iam_v1beta1_role_proto_depIdxs,
+		EnumInfos:         file_origincloud_iam_v1beta1_role_proto_enumTypes,
 		MessageInfos:      file_origincloud_iam_v1beta1_role_proto_msgTypes,
 	}.Build()
 	File_origincloud_iam_v1beta1_role_proto = out.File
