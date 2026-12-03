@@ -48,7 +48,7 @@ type PriceList struct {
 	// `observability_ingested_sample`, `dns_hosted_zone`, `dns_query`,
 	// `secretmanager_secret_version`, `secretmanager_access`, `kms_key_version`,
 	// `kms_request`, `network_vpn_data_processed`, `network_vpn_connection`,
-	// `network_load_balancer`.
+	// `network_load_balancer`, `health_check`.
 	Families      []*PriceFamily `protobuf:"bytes,4,rep,name=families,proto3" json:"families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -181,7 +181,8 @@ type Price struct {
 	// as `compute.gp1.core.2`, `storage.gp1` or `network.vpc_egress`.
 	ProductKey string `protobuf:"bytes,1,opt,name=product_key,proto3" json:"product_key,omitempty"`
 	// The parts of the product key, split out: `instance_type` for an instance,
-	// `storage_class` for a volume. Empty for a product that has none.
+	// `storage_class` for a volume, `interval_class` for a health check. Empty
+	// for a product that has none.
 	Dimensions map[string]string `protobuf:"bytes,2,rep,name=dimensions,proto3" json:"dimensions,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// What is counted: `seconds`, `gib_hours`, `gb` (decimal, 10^9 bytes),
 	// `metric_months`, `requests`, `samples` or `queries`.
