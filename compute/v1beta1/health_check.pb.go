@@ -80,9 +80,71 @@ func (HealthCheck_Protocol) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_compute_v1beta1_health_check_proto_rawDescGZIP(), []int{0, 0}
 }
 
+// Whether the service answers, as the machine the instance runs on last
+// reported it.
+type HealthCheck_State int32
+
+const (
+	// Not set.
+	HealthCheck_STATE_UNSPECIFIED HealthCheck_State = 0
+	// The service passes its probes.
+	HealthCheck_HEALTHY HealthCheck_State = 1
+	// The service fails its probes.
+	HealthCheck_UNHEALTHY HealthCheck_State = 2
+	// No current result: the check hasn't decided since it was created,
+	// changed or the instance started, the instance isn't running, or no
+	// result has arrived recently enough to stand.
+	HealthCheck_NO_DATA HealthCheck_State = 3
+)
+
+// Enum value maps for HealthCheck_State.
+var (
+	HealthCheck_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "HEALTHY",
+		2: "UNHEALTHY",
+		3: "NO_DATA",
+	}
+	HealthCheck_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"HEALTHY":           1,
+		"UNHEALTHY":         2,
+		"NO_DATA":           3,
+	}
+)
+
+func (x HealthCheck_State) Enum() *HealthCheck_State {
+	p := new(HealthCheck_State)
+	*p = x
+	return p
+}
+
+func (x HealthCheck_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HealthCheck_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_compute_v1beta1_health_check_proto_enumTypes[1].Descriptor()
+}
+
+func (HealthCheck_State) Type() protoreflect.EnumType {
+	return &file_origincloud_compute_v1beta1_health_check_proto_enumTypes[1]
+}
+
+func (x HealthCheck_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HealthCheck_State.Descriptor instead.
+func (HealthCheck_State) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_health_check_proto_rawDescGZIP(), []int{0, 1}
+}
+
 // A probe of a service on one of an instance's IPv4 addresses. Probes run
 // every `interval`; a check is healthy after `healthy_threshold` probes in a
 // row succeed and unhealthy after `unhealthy_threshold` probes in a row fail.
+// Its `state` says whether the service answers; it never changes the
+// instance's `health.availability`.
 type HealthCheck struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The health check's resource name.
@@ -122,9 +184,13 @@ type HealthCheck struct {
 	// `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
 	// or a platform service agent's or service's name when the platform did.
-	Creator       string `protobuf:"bytes,13,opt,name=creator,proto3" json:"creator,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Creator string `protobuf:"bytes,13,opt,name=creator,proto3" json:"creator,omitempty"`
+	// Whether the service answers.
+	State HealthCheck_State `protobuf:"varint,14,opt,name=state,proto3,enum=origincloud.compute.v1beta1.HealthCheck_State" json:"state,omitempty"`
+	// When the check came to `state`; empty while it is `NO_DATA`.
+	StateChangeTime *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=state_change_time,json=stateChangeTime,proto3" json:"state_change_time,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *HealthCheck) Reset() {
@@ -246,6 +312,20 @@ func (x *HealthCheck) GetCreator() string {
 		return x.Creator
 	}
 	return ""
+}
+
+func (x *HealthCheck) GetState() HealthCheck_State {
+	if x != nil {
+		return x.State
+	}
+	return HealthCheck_STATE_UNSPECIFIED
+}
+
+func (x *HealthCheck) GetStateChangeTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StateChangeTime
+	}
+	return nil
 }
 
 // The request for GetHealthCheck.
@@ -608,7 +688,7 @@ var File_origincloud_compute_v1beta1_health_check_proto protoreflect.FileDescrip
 
 const file_origincloud_compute_v1beta1_health_check_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/compute/v1beta1/health_check.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x06\n" +
+	".origincloud/compute/v1beta1/health_check.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\b\n" +
 	"\vHealthCheck\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12S\n" +
 	"\bprotocol\x18\x02 \x01(\x0e21.origincloud.compute.v1beta1.HealthCheck.ProtocolB\x04\xe2A\x01\x01R\bprotocol\x12/\n" +
@@ -627,11 +707,18 @@ const file_origincloud_compute_v1beta1_health_check_proto_rawDesc = "" +
 	"updateTime\x12$\n" +
 	"\acreator\x18\r \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
-	"\x01*R\acreator\"7\n" +
+	"\x01*R\acreator\x12J\n" +
+	"\x05state\x18\x0e \x01(\x0e2..origincloud.compute.v1beta1.HealthCheck.StateB\x04\xe2A\x01\x03R\x05state\x12L\n" +
+	"\x11state_change_time\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0fstateChangeTime\"7\n" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03TCP\x10\x01\x12\b\n" +
-	"\x04HTTP\x10\x02:\x99\x01\xeaA\x95\x01\n" +
+	"\x04HTTP\x10\x02\"G\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aHEALTHY\x10\x01\x12\r\n" +
+	"\tUNHEALTHY\x10\x02\x12\v\n" +
+	"\aNO_DATA\x10\x03:\x99\x01\xeaA\x95\x01\n" +
 	"&compute.origincloudapis.eu/HealthCheck\x12Pprojects/{project}/zones/{zone}/instances/{instance}/healthChecks/{health_check}*\fhealthChecks2\vhealthCheck\"\\\n" +
 	"\x15GetHealthCheckRequest\x12C\n" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
@@ -679,47 +766,50 @@ func file_origincloud_compute_v1beta1_health_check_proto_rawDescGZIP() []byte {
 	return file_origincloud_compute_v1beta1_health_check_proto_rawDescData
 }
 
-var file_origincloud_compute_v1beta1_health_check_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_origincloud_compute_v1beta1_health_check_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_origincloud_compute_v1beta1_health_check_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_origincloud_compute_v1beta1_health_check_proto_goTypes = []any{
 	(HealthCheck_Protocol)(0),        // 0: origincloud.compute.v1beta1.HealthCheck.Protocol
-	(*HealthCheck)(nil),              // 1: origincloud.compute.v1beta1.HealthCheck
-	(*GetHealthCheckRequest)(nil),    // 2: origincloud.compute.v1beta1.GetHealthCheckRequest
-	(*ListHealthChecksRequest)(nil),  // 3: origincloud.compute.v1beta1.ListHealthChecksRequest
-	(*ListHealthChecksResponse)(nil), // 4: origincloud.compute.v1beta1.ListHealthChecksResponse
-	(*CreateHealthCheckRequest)(nil), // 5: origincloud.compute.v1beta1.CreateHealthCheckRequest
-	(*UpdateHealthCheckRequest)(nil), // 6: origincloud.compute.v1beta1.UpdateHealthCheckRequest
-	(*DeleteHealthCheckRequest)(nil), // 7: origincloud.compute.v1beta1.DeleteHealthCheckRequest
-	(*durationpb.Duration)(nil),      // 8: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),    // 9: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),    // 10: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),            // 11: google.protobuf.Empty
+	(HealthCheck_State)(0),           // 1: origincloud.compute.v1beta1.HealthCheck.State
+	(*HealthCheck)(nil),              // 2: origincloud.compute.v1beta1.HealthCheck
+	(*GetHealthCheckRequest)(nil),    // 3: origincloud.compute.v1beta1.GetHealthCheckRequest
+	(*ListHealthChecksRequest)(nil),  // 4: origincloud.compute.v1beta1.ListHealthChecksRequest
+	(*ListHealthChecksResponse)(nil), // 5: origincloud.compute.v1beta1.ListHealthChecksResponse
+	(*CreateHealthCheckRequest)(nil), // 6: origincloud.compute.v1beta1.CreateHealthCheckRequest
+	(*UpdateHealthCheckRequest)(nil), // 7: origincloud.compute.v1beta1.UpdateHealthCheckRequest
+	(*DeleteHealthCheckRequest)(nil), // 8: origincloud.compute.v1beta1.DeleteHealthCheckRequest
+	(*durationpb.Duration)(nil),      // 9: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),    // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),    // 11: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),            // 12: google.protobuf.Empty
 }
 var file_origincloud_compute_v1beta1_health_check_proto_depIdxs = []int32{
 	0,  // 0: origincloud.compute.v1beta1.HealthCheck.protocol:type_name -> origincloud.compute.v1beta1.HealthCheck.Protocol
-	8,  // 1: origincloud.compute.v1beta1.HealthCheck.interval:type_name -> google.protobuf.Duration
-	8,  // 2: origincloud.compute.v1beta1.HealthCheck.timeout:type_name -> google.protobuf.Duration
-	9,  // 3: origincloud.compute.v1beta1.HealthCheck.create_time:type_name -> google.protobuf.Timestamp
-	9,  // 4: origincloud.compute.v1beta1.HealthCheck.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 5: origincloud.compute.v1beta1.ListHealthChecksResponse.health_checks:type_name -> origincloud.compute.v1beta1.HealthCheck
-	1,  // 6: origincloud.compute.v1beta1.CreateHealthCheckRequest.health_check:type_name -> origincloud.compute.v1beta1.HealthCheck
-	1,  // 7: origincloud.compute.v1beta1.UpdateHealthCheckRequest.health_check:type_name -> origincloud.compute.v1beta1.HealthCheck
-	10, // 8: origincloud.compute.v1beta1.UpdateHealthCheckRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 9: origincloud.compute.v1beta1.HealthCheckService.GetHealthCheck:input_type -> origincloud.compute.v1beta1.GetHealthCheckRequest
-	3,  // 10: origincloud.compute.v1beta1.HealthCheckService.ListHealthChecks:input_type -> origincloud.compute.v1beta1.ListHealthChecksRequest
-	5,  // 11: origincloud.compute.v1beta1.HealthCheckService.CreateHealthCheck:input_type -> origincloud.compute.v1beta1.CreateHealthCheckRequest
-	6,  // 12: origincloud.compute.v1beta1.HealthCheckService.UpdateHealthCheck:input_type -> origincloud.compute.v1beta1.UpdateHealthCheckRequest
-	7,  // 13: origincloud.compute.v1beta1.HealthCheckService.DeleteHealthCheck:input_type -> origincloud.compute.v1beta1.DeleteHealthCheckRequest
-	1,  // 14: origincloud.compute.v1beta1.HealthCheckService.GetHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
-	4,  // 15: origincloud.compute.v1beta1.HealthCheckService.ListHealthChecks:output_type -> origincloud.compute.v1beta1.ListHealthChecksResponse
-	1,  // 16: origincloud.compute.v1beta1.HealthCheckService.CreateHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
-	1,  // 17: origincloud.compute.v1beta1.HealthCheckService.UpdateHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
-	11, // 18: origincloud.compute.v1beta1.HealthCheckService.DeleteHealthCheck:output_type -> google.protobuf.Empty
-	14, // [14:19] is the sub-list for method output_type
-	9,  // [9:14] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	9,  // 1: origincloud.compute.v1beta1.HealthCheck.interval:type_name -> google.protobuf.Duration
+	9,  // 2: origincloud.compute.v1beta1.HealthCheck.timeout:type_name -> google.protobuf.Duration
+	10, // 3: origincloud.compute.v1beta1.HealthCheck.create_time:type_name -> google.protobuf.Timestamp
+	10, // 4: origincloud.compute.v1beta1.HealthCheck.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 5: origincloud.compute.v1beta1.HealthCheck.state:type_name -> origincloud.compute.v1beta1.HealthCheck.State
+	10, // 6: origincloud.compute.v1beta1.HealthCheck.state_change_time:type_name -> google.protobuf.Timestamp
+	2,  // 7: origincloud.compute.v1beta1.ListHealthChecksResponse.health_checks:type_name -> origincloud.compute.v1beta1.HealthCheck
+	2,  // 8: origincloud.compute.v1beta1.CreateHealthCheckRequest.health_check:type_name -> origincloud.compute.v1beta1.HealthCheck
+	2,  // 9: origincloud.compute.v1beta1.UpdateHealthCheckRequest.health_check:type_name -> origincloud.compute.v1beta1.HealthCheck
+	11, // 10: origincloud.compute.v1beta1.UpdateHealthCheckRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 11: origincloud.compute.v1beta1.HealthCheckService.GetHealthCheck:input_type -> origincloud.compute.v1beta1.GetHealthCheckRequest
+	4,  // 12: origincloud.compute.v1beta1.HealthCheckService.ListHealthChecks:input_type -> origincloud.compute.v1beta1.ListHealthChecksRequest
+	6,  // 13: origincloud.compute.v1beta1.HealthCheckService.CreateHealthCheck:input_type -> origincloud.compute.v1beta1.CreateHealthCheckRequest
+	7,  // 14: origincloud.compute.v1beta1.HealthCheckService.UpdateHealthCheck:input_type -> origincloud.compute.v1beta1.UpdateHealthCheckRequest
+	8,  // 15: origincloud.compute.v1beta1.HealthCheckService.DeleteHealthCheck:input_type -> origincloud.compute.v1beta1.DeleteHealthCheckRequest
+	2,  // 16: origincloud.compute.v1beta1.HealthCheckService.GetHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
+	5,  // 17: origincloud.compute.v1beta1.HealthCheckService.ListHealthChecks:output_type -> origincloud.compute.v1beta1.ListHealthChecksResponse
+	2,  // 18: origincloud.compute.v1beta1.HealthCheckService.CreateHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
+	2,  // 19: origincloud.compute.v1beta1.HealthCheckService.UpdateHealthCheck:output_type -> origincloud.compute.v1beta1.HealthCheck
+	12, // 20: origincloud.compute.v1beta1.HealthCheckService.DeleteHealthCheck:output_type -> google.protobuf.Empty
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_health_check_proto_init() }
@@ -732,7 +822,7 @@ func file_origincloud_compute_v1beta1_health_check_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_compute_v1beta1_health_check_proto_rawDesc), len(file_origincloud_compute_v1beta1_health_check_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
