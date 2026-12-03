@@ -16,7 +16,7 @@ import (
 )
 
 // generateScratch runs the generator on a file of one service with method,
-// whose requests are scratch.Request: a name, and a file.
+// whose requests are scratch.Request: a name, a file and a parent.
 func generateScratch(t *testing.T, method *descriptorpb.MethodDescriptorProto) (string, error) {
 	t.Helper()
 	scratch := &descriptorpb.FileDescriptorProto{
@@ -30,6 +30,7 @@ func generateScratch(t *testing.T, method *descriptorpb.MethodDescriptorProto) (
 			Field: []*descriptorpb.FieldDescriptorProto{
 				{Name: proto.String("name"), JsonName: proto.String("name"), Number: proto.Int32(1), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum(), Label: descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL.Enum()},
 				{Name: proto.String("file"), JsonName: proto.String("file"), Number: proto.Int32(2), Type: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE.Enum(), TypeName: proto.String(".google.api.HttpBody"), Label: descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL.Enum()},
+				{Name: proto.String("parent"), JsonName: proto.String("parent"), Number: proto.Int32(3), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum(), Label: descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL.Enum()},
 			},
 		}},
 		Service: []*descriptorpb.ServiceDescriptorProto{{Name: proto.String("FileService"), Method: []*descriptorpb.MethodDescriptorProto{method}}},

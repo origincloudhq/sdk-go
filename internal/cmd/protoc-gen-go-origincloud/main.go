@@ -14,6 +14,11 @@
 // to (see resources.pathServices): the request then carries the relative
 // name, in its path and in its body alike.
 //
+// A method with additional_bindings picks one when it is called: the first,
+// in declared order, whose path variables each match their pattern, and a
+// binding without variables only when every field another binding puts in
+// the path is empty. A request no binding matches is refused unsent.
+//
 // It also writes core's list of the services that have resources
 // (core/resource_services.pb.go), from the resource types every file of
 // the API declares, so buf runs it with the strategy "all".
@@ -22,6 +27,7 @@ package main
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -200,16 +206,9 @@ func generateMethod(g *protogen.GeneratedFile, client string, m *protogen.Method
 	if rule == nil {
 		return fmt.Errorf("no google.api.http binding")
 	}
-	verb, template := binding(rule)
-	if template == "" || len(rule.GetAdditionalBindings()) > 0 {
-		return fmt.Errorf("one binding with a path is supported")
-	}
-	segments, err := parseTemplate(m.Input, template)
+	bindings, err := parseBindings(m, rule)
 	if err != nil {
 		return err
-	}
-	if sendsHTTPBody(m.Input, rule.GetBody()) {
-		return fmt.Errorf("a request body of %s isn't supported", httpBodyType)
 	}
 
 	ctx := g.QualifiedGoIdent(contextPackage.Ident("Context"))
@@ -223,100 +222,43 @@ func generateMethod(g *protogen.GeneratedFile, client string, m *protogen.Method
 	writeMethodDoc(g, m, operationResult)
 	g.P("func (c *", client, ") ", m.GoName, "(ctx ", ctx, ", req *", input, ") (", result, ", error) {")
 
-	requestID := fieldNamed(m.Input, "request_id")
-	idempotent := verb == "GET" || requestID != nil || declaredIdempotent(m.Desc)
-	if requestID != nil {
+	if requestID := fieldNamed(m.Input, "request_id"); requestID != nil {
 		g.P("if req.Get", requestID.GoName, "() == \"\" {")
 		g.P("req = ", g.QualifiedGoIdent(protoPackage.Ident("Clone")), "(req).(*", input, ")")
 		g.P("req.", requestID.GoName, " = ", g.QualifiedGoIdent(corePackage.Ident("NewRequestID")), "()")
 		g.P("}")
 	}
 
-	var path []string
-	var bound []string
-	for i, s := range segments {
-		if s.field == nil {
-			path = append(path, fmt.Sprintf("%q", s.literal))
-			continue
-		}
-		jsonPath, getter := fieldPath(s.field)
-		bound = append(bound, jsonPath)
-		services, err := r.pathServices(s.field[len(s.field)-1])
-		if err != nil {
-			return err
-		}
-		args := fmt.Sprintf("%q, req%s", jsonPath, getter)
-		for _, service := range services {
-			args += fmt.Sprintf(", %q", service)
-		}
-		g.P(fmt.Sprintf("n%d, err := c.service.RelativeName(%s)", i, args))
-		g.P("if err != nil {")
-		g.P("return nil, err")
-		g.P("}")
-		g.P(fmt.Sprintf("p%d, err := ", i), g.QualifiedGoIdent(corePackage.Ident("PathValue")),
-			fmt.Sprintf("(%q, n%d, %q)", jsonPath, i, s.pattern))
-		g.P("if err != nil {")
-		g.P("return nil, err")
-		g.P("}")
-		// A full name is set to its relative name, on a copy, so that the
-		// body carries what the path does.
-		g.P(fmt.Sprintf("if n%d != req%s {", i, getter))
-		g.P("req = ", g.QualifiedGoIdent(protoPackage.Ident("Clone")), "(req).(*", input, ")")
-		g.P(fmt.Sprintf("req.%s = n%d", fieldSetter(s.field), i))
-		g.P("}")
-		path = append(path, fmt.Sprintf("p%d", i))
+	// The call's core.Request: written where it is made for a single
+	// binding, and the variable the chosen binding set otherwise.
+	var request []string
+	if len(bindings) == 1 {
+		request, err = singleBinding(g, m, bindings[0], r)
+	} else {
+		err = chooseBinding(g, m, bindings, r)
 	}
-
-	request := []string{
-		"Method: " + g.QualifiedGoIdent(httpPackage.Ident(httpMethod(verb))) + ",",
-		"Path: " + strings.Join(path, " + ") + ",",
+	if err != nil {
+		return err
 	}
-	switch body := rule.GetBody(); body {
-	case "*":
-		request = append(request, "Body: req,")
-	default:
-		skip := bound
-		if body != "" {
-			field := fieldNamed(m.Input, body)
-			if field == nil {
-				return fmt.Errorf("the body field %s isn't a field of %s", body, m.Input.Desc.Name())
-			}
-			skip = append(skip, field.Desc.JSONName())
-			request = append(request, "Body: req.Get"+field.GoName+"(),")
+	call := func(start, end string) {
+		if request == nil {
+			g.P(start, "request", end)
+			return
 		}
-		quoted := make([]string, len(skip))
-		for i, s := range skip {
-			quoted[i] = fmt.Sprintf("%q", s)
-		}
-		g.P("query, err := ", g.QualifiedGoIdent(corePackage.Ident("Query")), "(req, ", strings.Join(quoted, ", "), ")")
-		g.P("if err != nil {")
-		g.P("return nil, err")
-		g.P("}")
-		request = append(request, "Query: query,")
-	}
-	if idempotent {
-		request = append(request, "Idempotent: true,")
-	}
-	host, _ := proto.GetExtension(m.Parent.Desc.Options(), annotations.E_DefaultHost).(string)
-	if shortcode, _, _ := strings.Cut(host, "."); unauthenticatedServices[shortcode] {
-		request = append(request, "Unauthenticated: true,")
-	}
-
-	if m.Output.Desc.FullName() == httpBodyType {
-		g.P("return c.service.CallHTTPBody(ctx, ", g.QualifiedGoIdent(corePackage.Ident("Request")), "{")
+		g.P(start, g.QualifiedGoIdent(corePackage.Ident("Request")), "{")
 		for _, line := range request {
 			g.P(line)
 		}
-		g.P("})")
+		g.P("}", end)
+	}
+
+	if m.Output.Desc.FullName() == httpBodyType {
+		call("return c.service.CallHTTPBody(ctx, ", ")")
 		g.P("}")
 		return nil
 	}
 	g.P("out := new(", g.QualifiedGoIdent(m.Output.GoIdent), ")")
-	g.P("if err := c.service.Call(ctx, ", g.QualifiedGoIdent(corePackage.Ident("Request")), "{")
-	for _, line := range request {
-		g.P(line)
-	}
-	g.P("}, out); err != nil {")
+	call("if err := c.service.Call(ctx, ", ", out); err != nil {")
 	g.P("return nil, err")
 	g.P("}")
 	if operationResult != nil {
@@ -327,6 +269,232 @@ func generateMethod(g *protogen.GeneratedFile, client string, m *protogen.Method
 	}
 	g.P("}")
 	return nil
+}
+
+// An httpBinding is one of a method's google.api.http bindings.
+type httpBinding struct {
+	verb     string
+	body     string
+	segments []segment
+}
+
+// parseBindings returns a method's bindings in declared order: its rule's
+// own, then the additional_bindings.
+func parseBindings(m *protogen.Method, rule *annotations.HttpRule) ([]httpBinding, error) {
+	var bindings []httpBinding
+	for i, rule := range append([]*annotations.HttpRule{rule}, rule.GetAdditionalBindings()...) {
+		if i > 0 && len(rule.GetAdditionalBindings()) > 0 {
+			return nil, fmt.Errorf("nested additional_bindings aren't allowed")
+		}
+		verb, template := binding(rule)
+		if template == "" {
+			return nil, fmt.Errorf("every binding needs a path")
+		}
+		segments, err := parseTemplate(m.Input, template)
+		if err != nil {
+			return nil, err
+		}
+		if sendsHTTPBody(m.Input, rule.GetBody()) {
+			return nil, fmt.Errorf("a request body of %s isn't supported", httpBodyType)
+		}
+		bindings = append(bindings, httpBinding{verb: verb, body: rule.GetBody(), segments: segments})
+	}
+	return bindings, nil
+}
+
+// singleBinding writes what a method with one binding does before its
+// call, and returns the lines of the call's core.Request.
+func singleBinding(g *protogen.GeneratedFile, m *protogen.Method, b httpBinding, r *resources) ([]string, error) {
+	var path []string
+	var bound []string
+	for i, s := range b.segments {
+		if s.field == nil {
+			path = append(path, fmt.Sprintf("%q", s.literal))
+			continue
+		}
+		jsonPath, getter := fieldPath(s.field)
+		bound = append(bound, jsonPath)
+		if err := writeRelativeName(g, m, i, s.field, r); err != nil {
+			return nil, err
+		}
+		g.P(fmt.Sprintf("p%d, err := ", i), g.QualifiedGoIdent(corePackage.Ident("PathValue")),
+			fmt.Sprintf("(%q, n%d, %q)", jsonPath, i, s.pattern))
+		g.P("if err != nil {")
+		g.P("return nil, err")
+		g.P("}")
+		writeSetRelativeName(g, m, i, s.field, getter)
+		path = append(path, fmt.Sprintf("p%d", i))
+	}
+	return writeRequest(g, m, b, path, bound)
+}
+
+// chooseBinding writes a method with several bindings up to its call: the
+// switch setting request as the first binding the request matches says.
+func chooseBinding(g *protogen.GeneratedFile, m *protogen.Method, bindings []httpBinding, r *resources) error {
+	// Every field a binding puts in the path, once, in order of its first
+	// appearance, with the patterns the bindings give it.
+	type pathField struct {
+		fields   []*protogen.Field
+		patterns []string
+	}
+	var fields []*pathField
+	index := map[string]int{}
+	optional := false
+	for _, b := range bindings {
+		variables := false
+		for _, s := range b.segments {
+			if s.field == nil {
+				continue
+			}
+			variables = true
+			jsonPath, _ := fieldPath(s.field)
+			i, ok := index[jsonPath]
+			if !ok {
+				i = len(fields)
+				index[jsonPath] = i
+				fields = append(fields, &pathField{fields: s.field})
+			}
+			if !slices.Contains(fields[i].patterns, s.pattern) {
+				fields[i].patterns = append(fields[i].patterns, s.pattern)
+			}
+		}
+		optional = optional || !variables
+	}
+	for i, f := range fields {
+		_, getter := fieldPath(f.fields)
+		if err := writeRelativeName(g, m, i, f.fields, r); err != nil {
+			return err
+		}
+		writeSetRelativeName(g, m, i, f.fields, getter)
+	}
+
+	g.P("var request ", g.QualifiedGoIdent(corePackage.Ident("Request")))
+	g.P("switch {")
+	for _, b := range bindings {
+		var conditions, path, bound []string
+		for _, s := range b.segments {
+			if s.field == nil {
+				path = append(path, fmt.Sprintf("%q", s.literal))
+				continue
+			}
+			jsonPath, _ := fieldPath(s.field)
+			i := index[jsonPath]
+			bound = append(bound, jsonPath)
+			conditions = append(conditions, fmt.Sprintf("%s(n%d, %q)", g.QualifiedGoIdent(corePackage.Ident("PathMatches")), i, s.pattern))
+			path = append(path, fmt.Sprintf("%s(n%d)", g.QualifiedGoIdent(corePackage.Ident("EscapePath")), i))
+		}
+		// A binding without variables matches only when no other binding's
+		// path field is set.
+		if len(bound) == 0 {
+			for i := range fields {
+				conditions = append(conditions, fmt.Sprintf("n%d == \"\"", i))
+			}
+		}
+		if len(conditions) == 0 {
+			conditions = []string{"true"}
+		}
+		g.P("case ", strings.Join(conditions, " && "), ":")
+		request, err := writeRequest(g, m, b, path, bound)
+		if err != nil {
+			return err
+		}
+		g.P("request = ", g.QualifiedGoIdent(corePackage.Ident("Request")), "{")
+		for _, line := range request {
+			g.P(line)
+		}
+		g.P("}")
+	}
+	g.P("default:")
+	g.P("return nil, ", g.QualifiedGoIdent(corePackage.Ident("UnmatchedPath")), "(")
+	for i, f := range fields {
+		jsonPath, _ := fieldPath(f.fields)
+		patterns := make([]string, len(f.patterns))
+		for j, p := range f.patterns {
+			patterns[j] = fmt.Sprintf("%q", p)
+		}
+		line := fmt.Sprintf("{Field: %q, Value: n%d, Patterns: []string{%s}", jsonPath, i, strings.Join(patterns, ", "))
+		if optional {
+			line += ", Optional: true"
+		}
+		g.P(g.QualifiedGoIdent(corePackage.Ident("PathField")), line, "},")
+	}
+	g.P(")")
+	g.P("}")
+	return nil
+}
+
+// writeRelativeName writes n{i}, the relative name the path field stands
+// for.
+func writeRelativeName(g *protogen.GeneratedFile, m *protogen.Method, i int, fields []*protogen.Field, r *resources) error {
+	jsonPath, getter := fieldPath(fields)
+	services, err := r.pathServices(fields[len(fields)-1])
+	if err != nil {
+		return err
+	}
+	args := fmt.Sprintf("%q, req%s", jsonPath, getter)
+	for _, service := range services {
+		args += fmt.Sprintf(", %q", service)
+	}
+	g.P(fmt.Sprintf("n%d, err := c.service.RelativeName(%s)", i, args))
+	g.P("if err != nil {")
+	g.P("return nil, err")
+	g.P("}")
+	return nil
+}
+
+// writeSetRelativeName sets a full name to its relative name n{i}, on a
+// copy, so that the body carries what the path does.
+func writeSetRelativeName(g *protogen.GeneratedFile, m *protogen.Method, i int, fields []*protogen.Field, getter string) {
+	input := g.QualifiedGoIdent(m.Input.GoIdent)
+	g.P(fmt.Sprintf("if n%d != req%s {", i, getter))
+	g.P("req = ", g.QualifiedGoIdent(protoPackage.Ident("Clone")), "(req).(*", input, ")")
+	g.P(fmt.Sprintf("req.%s = n%d", fieldSetter(fields), i))
+	g.P("}")
+}
+
+// writeRequest writes the query a binding's call needs, and returns the
+// lines of its core.Request. path is the Go expressions making up the
+// path, bound the JSON paths of the fields in it.
+func writeRequest(g *protogen.GeneratedFile, m *protogen.Method, b httpBinding, path, bound []string) ([]string, error) {
+	request := []string{
+		"Method: " + g.QualifiedGoIdent(httpPackage.Ident(httpMethod(b.verb))) + ",",
+		"Path: " + strings.Join(path, " + ") + ",",
+	}
+	switch body := b.body; body {
+	case "*":
+		request = append(request, "Body: req,")
+	default:
+		skip := bound
+		if body != "" {
+			field := fieldNamed(m.Input, body)
+			if field == nil {
+				return nil, fmt.Errorf("the body field %s isn't a field of %s", body, m.Input.Desc.Name())
+			}
+			skip = append(skip, field.Desc.JSONName())
+			request = append(request, "Body: req.Get"+field.GoName+"(),")
+		}
+		quoted := make([]string, len(skip))
+		for i, s := range skip {
+			quoted[i] = fmt.Sprintf("%q", s)
+		}
+		args := "req"
+		if len(quoted) > 0 {
+			args += ", " + strings.Join(quoted, ", ")
+		}
+		g.P("query, err := ", g.QualifiedGoIdent(corePackage.Ident("Query")), "(", args, ")")
+		g.P("if err != nil {")
+		g.P("return nil, err")
+		g.P("}")
+		request = append(request, "Query: query,")
+	}
+	if b.verb == "GET" || fieldNamed(m.Input, "request_id") != nil || declaredIdempotent(m.Desc) {
+		request = append(request, "Idempotent: true,")
+	}
+	host, _ := proto.GetExtension(m.Parent.Desc.Options(), annotations.E_DefaultHost).(string)
+	if shortcode, _, _ := strings.Cut(host, "."); unauthenticatedServices[shortcode] {
+		request = append(request, "Unauthenticated: true,")
+	}
+	return request, nil
 }
 
 // sendsHTTPBody reports whether a request sends a google.api.HttpBody as

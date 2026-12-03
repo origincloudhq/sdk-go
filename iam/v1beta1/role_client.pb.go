@@ -7,22 +7,25 @@ import (
 	context "context"
 	core "go.origincloud.eu/sdk/core"
 	proto "google.golang.org/protobuf/proto"
+	iter "iter"
 	http "net/http"
 )
 
 // RoleClient calls RoleService.
 //
-// The catalog of predefined roles. A role is a named set of permissions; a
-// role binding grants one to a principal in an organization or in one of
-// its projects. The same for every caller: any authenticated caller can
-// read it, and no permission is needed.
+// Roles: named sets of permissions that a role binding grants.
 //
 // A role's name says who manages it. A predefined role is named
 // `roles/{role}`, with no organization or project in its name: Origin Cloud
-// manages it, it changes with the platform, and no one can edit it. A role
-// whose name starts with an organization or a project,
+// manages it, it changes with the platform, and no one can edit it. Any
+// authenticated caller can read the predefined roles, and no permission is
+// needed. A role whose name starts with an organization or a project,
 // `organizations/{organization}/roles/{role}` or
-// `projects/{project}/roles/{role}`, is a custom role, the customer's own.
+// `projects/{project}/roles/{role}`, is a custom role, the customer's own:
+// created, changed, deleted and undeleted here, and read with
+// `iam.role.get` and `iam.role.list` on its organization or project. A
+// project's custom roles are visible only from that project. A custom role
+// can't be bound yet.
 type RoleClient struct {
 	service *core.Service
 }
@@ -38,50 +41,389 @@ func (c *RoleClient) Service() *core.Service {
 	return c.service
 }
 
-// GetRole returns a role.
+// GetRole returns a role: a predefined one, or a custom one, deleted or not,
+// until its `purge_time`. A custom role needs `iam.role.get` on its
+// organization or project; a predefined role needs no permission.
 func (c *RoleClient) GetRole(ctx context.Context, req *GetRoleRequest) (*Role, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "roles/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetRoleRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "organizations/*/roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"roles/*", "organizations/*/roles/*", "projects/*/roles/*"}},
+		)
 	}
 	out := new(Role)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// ListRoles lists every predefined role, in catalog order. Each is named
-// `roles/{role}`: Origin Cloud manages it, and no one can edit it.
+// ListRoles lists roles. Without a `parent`, every predefined role in catalog
+// order, in one page, needing no permission. With an organization or a
+// project as `parent`, that parent's custom roles, oldest first, a page at
+// a time; a deleted one only when `show_deleted` is set. Needs
+// `iam.role.list` on the parent.
 func (c *RoleClient) ListRoles(ctx context.Context, req *ListRolesRequest) (*ListRolesResponse, error) {
-	query, err := core.Query(req)
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
 		return nil, err
 	}
+	if n0 != req.GetParent() {
+		req = proto.Clone(req).(*ListRolesRequest)
+		req.Parent = n0
+	}
+	var request core.Request
+	switch {
+	case n0 == "":
+		query, err := core.Query(req)
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/roles",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roles",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roles",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}, Optional: true},
+		)
+	}
 	out := new(ListRolesResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/roles",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// AllRoles returns everything ListRoles lists from req's page on, fetching
+// the next page as the loop reaches it. A page that fails ends the sequence
+// with its error.
+func (c *RoleClient) AllRoles(ctx context.Context, req *ListRolesRequest) iter.Seq2[*Role, error] {
+	return func(yield func(*Role, error) bool) {
+		req := proto.Clone(req).(*ListRolesRequest)
+		for {
+			page, err := c.ListRoles(ctx, req)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+			for _, item := range page.GetRoles() {
+				if !yield(item, nil) {
+					return
+				}
+			}
+			if page.GetNextPageToken() == "" {
+				return
+			}
+			req.PageToken = page.GetNextPageToken()
+		}
+	}
+}
+
+// CreateRole creates a custom role in an organization or a project, under the id
+// `role_id`. Refused with `CONFLICT` when the parent has a role of that
+// id, a deleted one within its 7 days included, and with `BAD_REQUEST`
+// (field `quota`) when the parent already has 300 custom roles, deleted
+// ones within their 7 days included. Needs `iam.role.create` on the
+// parent.
+func (c *RoleClient) CreateRole(ctx context.Context, req *CreateRoleRequest) (*Role, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*CreateRoleRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	if err != nil {
+		return nil, err
+	}
+	if n0 != req.GetParent() {
+		req = proto.Clone(req).(*CreateRoleRequest)
+		req.Parent = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent", "role")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roles",
+			Body:       req.GetRole(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent", "role")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roles",
+			Body:       req.GetRole(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}},
+		)
+	}
+	out := new(Role)
+	if err := c.service.Call(ctx, request, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// UpdateRole changes a custom role's `display_name`, `description` or
+// `included_permissions`, as `update_mask` names them. With an `etag`,
+// refused with `CONFLICT` unless it is the role's current one. A deleted
+// role is refused with `CONFLICT`: undelete it first. A predefined role is
+// refused with `CONFLICT`. Needs `iam.role.update` on the role's parent,
+// and every permission it adds held there by the caller (org-wide for an
+// organization's role, in the project or org-wide for a project's);
+// otherwise refused with `FORBIDDEN` naming the ones missing.
+// Removing permissions, or changing only the display name or the
+// description, needs nothing more.
+func (c *RoleClient) UpdateRole(ctx context.Context, req *UpdateRoleRequest) (*Role, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*UpdateRoleRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n0, err := c.service.RelativeName("role.name", req.GetRole().GetName(), "iam")
+	if err != nil {
+		return nil, err
+	}
+	if n0 != req.GetRole().GetName() {
+		req = proto.Clone(req).(*UpdateRoleRequest)
+		req.Role.Name = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roles/*"):
+		query, err := core.Query(req, "role.name", "role")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPatch,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Body:       req.GetRole(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roles/*"):
+		query, err := core.Query(req, "role.name", "role")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPatch,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Body:       req.GetRole(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "roles/*"):
+		query, err := core.Query(req, "role.name", "role")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPatch,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Body:       req.GetRole(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "role.name", Value: n0, Patterns: []string{"organizations/*/roles/*", "projects/*/roles/*", "roles/*"}},
+		)
+	}
+	out := new(Role)
+	if err := c.service.Call(ctx, request, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// DeleteRole deletes a custom role: it becomes `DELETED` at once, with a
+// `purge_time` 7 days later. Until then UndeleteRole restores it, its id
+// can't be used again, and it still counts against its parent's 300.
+// After it, the role is gone. Deleting a deleted role succeeds and changes
+// nothing. A predefined role is refused with `CONFLICT`. Needs
+// `iam.role.delete` on the role's parent.
+func (c *RoleClient) DeleteRole(ctx context.Context, req *DeleteRoleRequest) (*Role, error) {
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
+	if err != nil {
+		return nil, err
+	}
+	if n0 != req.GetName() {
+		req = proto.Clone(req).(*DeleteRoleRequest)
+		req.Name = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method: http.MethodDelete,
+			Path:   "/v1beta1/" + core.EscapePath(n0),
+			Query:  query,
+		}
+	case core.PathMatches(n0, "projects/*/roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method: http.MethodDelete,
+			Path:   "/v1beta1/" + core.EscapePath(n0),
+			Query:  query,
+		}
+	case core.PathMatches(n0, "roles/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method: http.MethodDelete,
+			Path:   "/v1beta1/" + core.EscapePath(n0),
+			Query:  query,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/roles/*", "projects/*/roles/*", "roles/*"}},
+		)
+	}
+	out := new(Role)
+	if err := c.service.Call(ctx, request, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// UndeleteRole restores a deleted custom role before its `purge_time`: it becomes
+// `ACTIVE` again, as it was. Refused with `CONFLICT` for a role that isn't
+// deleted and for a predefined role. Needs `iam.role.undelete` on the
+// role's parent, which `iam.role.delete` doesn't include, and every
+// permission the role carries held there by the caller, as UpdateRole
+// needs of the ones it adds; otherwise refused with `FORBIDDEN`.
+func (c *RoleClient) UndeleteRole(ctx context.Context, req *UndeleteRoleRequest) (*Role, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*UndeleteRoleRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
+	if err != nil {
+		return nil, err
+	}
+	if n0 != req.GetName() {
+		req = proto.Clone(req).(*UndeleteRoleRequest)
+		req.Name = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roles/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":undelete",
+			Body:       req,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roles/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":undelete",
+			Body:       req,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "roles/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":undelete",
+			Body:       req,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/roles/*", "projects/*/roles/*", "roles/*"}},
+		)
+	}
+	out := new(Role)
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

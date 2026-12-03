@@ -265,6 +265,16 @@ func (s *Service) PathValue(field, value, pattern string, services ...string) (s
 // "projects/*/zones/*/volumes/*", gives it. field names it in the error.
 // [Service.PathValue] also takes a full resource name of its service.
 func PathValue(field, value, pattern string) (string, error) {
+	if !PathMatches(value, pattern) {
+		return "", fmt.Errorf("origincloud: %s must have the form %s, got %q", field, pattern, value)
+	}
+	return EscapePath(value), nil
+}
+
+// PathMatches reports whether value, a relative resource name, has the form
+// pattern, such as "projects/*/zones/*/volumes/*", gives it. A generated
+// client picks the binding of a method with several by it.
+func PathMatches(value, pattern string) bool {
 	got := strings.Split(value, "/")
 	want := strings.Split(pattern, "/")
 	valid := len(got) == len(want)
@@ -278,13 +288,55 @@ func PathValue(field, value, pattern string) (string, error) {
 			valid = got[i] == want[i]
 		}
 	}
-	if !valid {
-		return "", fmt.Errorf("origincloud: %s must have the form %s, got %q", field, pattern, value)
+	return valid
+}
+
+// EscapePath returns value, a relative resource name, as the path segments
+// of a request. It doesn't check value's form, as [PathValue] does.
+func EscapePath(value string) string {
+	segments := strings.Split(value, "/")
+	for i, segment := range segments {
+		segments[i] = url.PathEscape(segment)
 	}
-	for i, segment := range got {
-		got[i] = url.PathEscape(segment)
+	return strings.Join(segments, "/")
+}
+
+// A PathField is a request field a method with several bindings puts in
+// its path.
+type PathField struct {
+	// Field is the field's JSON path, and Value its relative name.
+	Field, Value string
+	// Patterns are the forms the bindings accept, such as "roles/*".
+	Patterns []string
+	// Optional says the method also takes the field empty.
+	Optional bool
+}
+
+// UnmatchedPath is the error of a request that matches none of its method's
+// bindings, which a generated client returns without sending it: an
+// [*Error] with the Status "INVALID_ARGUMENT" and the Reason "BAD_REQUEST",
+// naming each field and the forms it takes.
+func UnmatchedPath(fields ...PathField) error {
+	e := &Error{Status: "INVALID_ARGUMENT", Reason: "BAD_REQUEST", Metadata: map[string]string{}}
+	var messages []string
+	for _, f := range fields {
+		forms := strings.Join(f.Patterns, ", ")
+		if len(f.Patterns) > 1 {
+			forms = "one of the forms " + forms
+		} else {
+			forms = "the form " + forms
+		}
+		if f.Optional {
+			forms = "be empty or have " + forms
+		} else {
+			forms = "have " + forms
+		}
+		description := fmt.Sprintf("must %s, got %q", forms, f.Value)
+		e.FieldViolations = append(e.FieldViolations, FieldViolation{Field: f.Field, Description: description})
+		messages = append(messages, f.Field+" "+description)
 	}
-	return strings.Join(got, "/"), nil
+	e.Message = strings.Join(messages, "; ")
+	return e
 }
 
 // NewRequestID returns a new random request id, a UUID, for a mutation
