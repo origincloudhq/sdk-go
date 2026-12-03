@@ -205,7 +205,8 @@ type LoadBalancer struct {
 	// The VPC the load balancer is in, by its full name: its subnets'.
 	Vpc string `protobuf:"bytes,3,opt,name=vpc,proto3" json:"vpc,omitempty"`
 	// The load balancer's part in each zone it is enabled in: at least one,
-	// at most one per zone, all in subnets of one VPC.
+	// at most one per zone, all in subnets of one VPC. Fixed at creation: no
+	// part is added, removed or changed later.
 	ZonalParts []*ZonalPart `protobuf:"bytes,4,rep,name=zonal_parts,json=zonalParts,proto3" json:"zonal_parts,omitempty"`
 	// The name the load balancer is reached by, which answers with the
 	// address of each zonal part that has a healthy target. Empty until the
@@ -1227,13 +1228,13 @@ var File_origincloud_network_v1beta1_load_balancer_proto protoreflect.FileDescri
 
 const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
 	"\n" +
-	"/origincloud/network/v1beta1/load_balancer.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x8f\a\n" +
+	"/origincloud/network/v1beta1/load_balancer.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x90\a\n" +
 	"\fLoadBalancer\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12O\n" +
 	"\x06scheme\x18\x02 \x01(\x0e20.origincloud.network.v1beta1.LoadBalancer.SchemeB\x05\xe2A\x02\x02\x05R\x06scheme\x129\n" +
 	"\x03vpc\x18\x03 \x01(\tB'\xe2A\x01\x03\xfaA \n" +
-	"\x1enetwork.origincloudapis.eu/VpcR\x03vpc\x12M\n" +
-	"\vzonal_parts\x18\x04 \x03(\v2&.origincloud.network.v1beta1.ZonalPartB\x04\xe2A\x01\x02R\n" +
+	"\x1enetwork.origincloudapis.eu/VpcR\x03vpc\x12N\n" +
+	"\vzonal_parts\x18\x04 \x03(\v2&.origincloud.network.v1beta1.ZonalPartB\x05\xe2A\x02\x02\x05R\n" +
 	"zonalParts\x12\x1f\n" +
 	"\bdns_name\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\adnsName\x12K\n" +
 	"\x05state\x18\x06 \x01(\x0e2/.origincloud.network.v1beta1.LoadBalancer.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
@@ -1258,11 +1259,11 @@ const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
 	"\bDEGRADED\x10\x03\x12\n" +
 	"\n" +
 	"\x06FAILED\x10\x04:\x8d\x01\xeaA\x89\x01\n" +
-	"'network.origincloudapis.eu/LoadBalancer\x12Aprojects/{project}/regions/{region}/loadBalancers/{load_balancer}*\rloadBalancers2\floadBalancer\"\x97\x02\n" +
-	"\tZonalPart\x12C\n" +
-	"\x06subnet\x18\x01 \x01(\tB+\xe2A\x02\x02\x05\xfaA#\n" +
-	"!network.origincloudapis.eu/SubnetR\x06subnet\x12P\n" +
-	"\vfloating_ip\x18\x02 \x01(\tB/\xe2A\x02\x01\x05\xfaA'\n" +
+	"'network.origincloudapis.eu/LoadBalancer\x12Aprojects/{project}/regions/{region}/loadBalancers/{load_balancer}*\rloadBalancers2\floadBalancer\"\x95\x02\n" +
+	"\tZonalPart\x12B\n" +
+	"\x06subnet\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!network.origincloudapis.eu/SubnetR\x06subnet\x12O\n" +
+	"\vfloating_ip\x18\x02 \x01(\tB.\xe2A\x01\x01\xfaA'\n" +
 	"%network.origincloudapis.eu/FloatingIpR\n" +
 	"floatingIp\x12&\n" +
 	"\aaddress\x18\x03 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x02R\aaddress\x12K\n" +
