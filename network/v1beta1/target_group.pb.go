@@ -140,7 +140,7 @@ type TargetHealth_State int32
 const (
 	// Not set.
 	TargetHealth_STATE_UNSPECIFIED TargetHealth_State = 0
-	// No load balancer's listener forwards to the target group, so the
+	// No network load balancer's listener forwards to the target group, so the
 	// target isn't checked.
 	TargetHealth_UNUSED TargetHealth_State = 1
 	// A listener forwards to the target group and the target's first
@@ -207,8 +207,8 @@ func (TargetHealth_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP(), []int{3, 0}
 }
 
-// The network interfaces a load balancer's listener forwards connections
-// to, and how their health is checked.
+// The network interfaces a network load balancer's listener forwards
+// connections to, and how their health is checked.
 type TargetGroup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The target group's resource name.

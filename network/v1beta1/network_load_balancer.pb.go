@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        (unknown)
-// source: origincloud/network/v1beta1/load_balancer.proto
+// source: origincloud/network/v1beta1/network_load_balancer.proto
 
 package networkv1beta1
 
@@ -26,86 +26,86 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Who can reach a load balancer.
-type LoadBalancer_Scheme int32
+// Who can reach a network load balancer.
+type NetworkLoadBalancer_Scheme int32
 
 const (
 	// Not set.
-	LoadBalancer_SCHEME_UNSPECIFIED LoadBalancer_Scheme = 0
+	NetworkLoadBalancer_SCHEME_UNSPECIFIED NetworkLoadBalancer_Scheme = 0
 	// Reached from the internet, on a Floating IP of each zonal part.
-	LoadBalancer_INTERNET_FACING LoadBalancer_Scheme = 1
+	NetworkLoadBalancer_INTERNET_FACING NetworkLoadBalancer_Scheme = 1
 	// Reached from inside its VPC, on an address of each zonal part's
 	// subnet.
-	LoadBalancer_INTERNAL LoadBalancer_Scheme = 2
+	NetworkLoadBalancer_INTERNAL NetworkLoadBalancer_Scheme = 2
 )
 
-// Enum value maps for LoadBalancer_Scheme.
+// Enum value maps for NetworkLoadBalancer_Scheme.
 var (
-	LoadBalancer_Scheme_name = map[int32]string{
+	NetworkLoadBalancer_Scheme_name = map[int32]string{
 		0: "SCHEME_UNSPECIFIED",
 		1: "INTERNET_FACING",
 		2: "INTERNAL",
 	}
-	LoadBalancer_Scheme_value = map[string]int32{
+	NetworkLoadBalancer_Scheme_value = map[string]int32{
 		"SCHEME_UNSPECIFIED": 0,
 		"INTERNET_FACING":    1,
 		"INTERNAL":           2,
 	}
 )
 
-func (x LoadBalancer_Scheme) Enum() *LoadBalancer_Scheme {
-	p := new(LoadBalancer_Scheme)
+func (x NetworkLoadBalancer_Scheme) Enum() *NetworkLoadBalancer_Scheme {
+	p := new(NetworkLoadBalancer_Scheme)
 	*p = x
 	return p
 }
 
-func (x LoadBalancer_Scheme) String() string {
+func (x NetworkLoadBalancer_Scheme) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (LoadBalancer_Scheme) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[0].Descriptor()
+func (NetworkLoadBalancer_Scheme) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[0].Descriptor()
 }
 
-func (LoadBalancer_Scheme) Type() protoreflect.EnumType {
-	return &file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[0]
+func (NetworkLoadBalancer_Scheme) Type() protoreflect.EnumType {
+	return &file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[0]
 }
 
-func (x LoadBalancer_Scheme) Number() protoreflect.EnumNumber {
+func (x NetworkLoadBalancer_Scheme) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use LoadBalancer_Scheme.Descriptor instead.
-func (LoadBalancer_Scheme) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{0, 0}
+// Deprecated: Use NetworkLoadBalancer_Scheme.Descriptor instead.
+func (NetworkLoadBalancer_Scheme) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// Where a load balancer, or one of its zonal parts, is in serving.
-type LoadBalancer_State int32
+// Where a network load balancer, or one of its zonal parts, is in serving.
+type NetworkLoadBalancer_State int32
 
 const (
 	// Not set.
-	LoadBalancer_STATE_UNSPECIFIED LoadBalancer_State = 0
+	NetworkLoadBalancer_STATE_UNSPECIFIED NetworkLoadBalancer_State = 0
 	// Created and being set up; it serves no connections yet.
-	LoadBalancer_PROVISIONING LoadBalancer_State = 1
+	NetworkLoadBalancer_PROVISIONING NetworkLoadBalancer_State = 1
 	// Serving.
-	LoadBalancer_ACTIVE LoadBalancer_State = 2
+	NetworkLoadBalancer_ACTIVE NetworkLoadBalancer_State = 2
 	// Serving, but a zonal part has no healthy target.
-	LoadBalancer_DEGRADED LoadBalancer_State = 3
+	NetworkLoadBalancer_DEGRADED NetworkLoadBalancer_State = 3
 	// Not serving.
-	LoadBalancer_FAILED LoadBalancer_State = 4
+	NetworkLoadBalancer_FAILED NetworkLoadBalancer_State = 4
 )
 
-// Enum value maps for LoadBalancer_State.
+// Enum value maps for NetworkLoadBalancer_State.
 var (
-	LoadBalancer_State_name = map[int32]string{
+	NetworkLoadBalancer_State_name = map[int32]string{
 		0: "STATE_UNSPECIFIED",
 		1: "PROVISIONING",
 		2: "ACTIVE",
 		3: "DEGRADED",
 		4: "FAILED",
 	}
-	LoadBalancer_State_value = map[string]int32{
+	NetworkLoadBalancer_State_value = map[string]int32{
 		"STATE_UNSPECIFIED": 0,
 		"PROVISIONING":      1,
 		"ACTIVE":            2,
@@ -114,31 +114,31 @@ var (
 	}
 )
 
-func (x LoadBalancer_State) Enum() *LoadBalancer_State {
-	p := new(LoadBalancer_State)
+func (x NetworkLoadBalancer_State) Enum() *NetworkLoadBalancer_State {
+	p := new(NetworkLoadBalancer_State)
 	*p = x
 	return p
 }
 
-func (x LoadBalancer_State) String() string {
+func (x NetworkLoadBalancer_State) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (LoadBalancer_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[1].Descriptor()
+func (NetworkLoadBalancer_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[1].Descriptor()
 }
 
-func (LoadBalancer_State) Type() protoreflect.EnumType {
-	return &file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[1]
+func (NetworkLoadBalancer_State) Type() protoreflect.EnumType {
+	return &file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[1]
 }
 
-func (x LoadBalancer_State) Number() protoreflect.EnumNumber {
+func (x NetworkLoadBalancer_State) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use LoadBalancer_State.Descriptor instead.
-func (LoadBalancer_State) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{0, 1}
+// Deprecated: Use NetworkLoadBalancer_State.Descriptor instead.
+func (NetworkLoadBalancer_State) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{0, 1}
 }
 
 // The traffic a listener accepts.
@@ -178,11 +178,11 @@ func (x Listener_Protocol) String() string {
 }
 
 func (Listener_Protocol) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[2].Descriptor()
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[2].Descriptor()
 }
 
 func (Listener_Protocol) Type() protoreflect.EnumType {
-	return &file_origincloud_network_v1beta1_load_balancer_proto_enumTypes[2]
+	return &file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes[2]
 }
 
 func (x Listener_Protocol) Number() protoreflect.EnumNumber {
@@ -191,35 +191,36 @@ func (x Listener_Protocol) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Listener_Protocol.Descriptor instead.
 func (Listener_Protocol) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{2, 0}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{2, 0}
 }
 
 // A network load balancer: one address per zone it is enabled in, spreading
 // the connections its listeners accept across their target groups.
-type LoadBalancer struct {
+type NetworkLoadBalancer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer's resource name.
+	// The network load balancer's resource name.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Who can reach the load balancer.
-	Scheme LoadBalancer_Scheme `protobuf:"varint,2,opt,name=scheme,proto3,enum=origincloud.network.v1beta1.LoadBalancer_Scheme" json:"scheme,omitempty"`
-	// The VPC the load balancer is in, by its full name: its subnets'.
+	// Who can reach the network load balancer.
+	Scheme NetworkLoadBalancer_Scheme `protobuf:"varint,2,opt,name=scheme,proto3,enum=origincloud.network.v1beta1.NetworkLoadBalancer_Scheme" json:"scheme,omitempty"`
+	// The VPC the network load balancer is in, by its full name: its subnets'.
 	Vpc string `protobuf:"bytes,3,opt,name=vpc,proto3" json:"vpc,omitempty"`
-	// The load balancer's part in each zone it is enabled in: at least one,
-	// at most one per zone, all in subnets of one VPC. Fixed at creation: no
+	// The network load balancer's part in each zone it is enabled in: at least
+	// one, at most one per zone, all in subnets of one VPC. Fixed at creation: no
 	// part is added, removed or changed later.
 	ZonalParts []*ZonalPart `protobuf:"bytes,4,rep,name=zonal_parts,json=zonalParts,proto3" json:"zonal_parts,omitempty"`
-	// The name the load balancer is reached by, which answers with the
+	// The name the network load balancer is reached by, which answers with the
 	// address of each zonal part that has a healthy target. Empty until the
 	// name is published.
 	// (-- api-linter: core::0122::name-suffix=disabled
 	//
 	//	aip.dev/not-precedent: a domain name, not a resource name. --)
 	DnsName string `protobuf:"bytes,5,opt,name=dns_name,json=dnsName,proto3" json:"dns_name,omitempty"`
-	// Where the load balancer is in serving.
-	State LoadBalancer_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.network.v1beta1.LoadBalancer_State" json:"state,omitempty"`
-	// When the load balancer was created.
+	// Where the network load balancer is in serving.
+	State NetworkLoadBalancer_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.network.v1beta1.NetworkLoadBalancer_State" json:"state,omitempty"`
+	// When the network load balancer was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// The principal that created the load balancer, by its full name on iam:
+	// The principal that created the network load balancer, by its full name
+	// on iam:
 	// `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
 	// or a platform service agent's or service's name when the platform did.
@@ -231,21 +232,21 @@ type LoadBalancer struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *LoadBalancer) Reset() {
-	*x = LoadBalancer{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[0]
+func (x *NetworkLoadBalancer) Reset() {
+	*x = NetworkLoadBalancer{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *LoadBalancer) String() string {
+func (x *NetworkLoadBalancer) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*LoadBalancer) ProtoMessage() {}
+func (*NetworkLoadBalancer) ProtoMessage() {}
 
-func (x *LoadBalancer) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[0]
+func (x *NetworkLoadBalancer) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -256,100 +257,100 @@ func (x *LoadBalancer) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LoadBalancer.ProtoReflect.Descriptor instead.
-func (*LoadBalancer) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{0}
+// Deprecated: Use NetworkLoadBalancer.ProtoReflect.Descriptor instead.
+func (*NetworkLoadBalancer) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *LoadBalancer) GetName() string {
+func (x *NetworkLoadBalancer) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *LoadBalancer) GetScheme() LoadBalancer_Scheme {
+func (x *NetworkLoadBalancer) GetScheme() NetworkLoadBalancer_Scheme {
 	if x != nil {
 		return x.Scheme
 	}
-	return LoadBalancer_SCHEME_UNSPECIFIED
+	return NetworkLoadBalancer_SCHEME_UNSPECIFIED
 }
 
-func (x *LoadBalancer) GetVpc() string {
+func (x *NetworkLoadBalancer) GetVpc() string {
 	if x != nil {
 		return x.Vpc
 	}
 	return ""
 }
 
-func (x *LoadBalancer) GetZonalParts() []*ZonalPart {
+func (x *NetworkLoadBalancer) GetZonalParts() []*ZonalPart {
 	if x != nil {
 		return x.ZonalParts
 	}
 	return nil
 }
 
-func (x *LoadBalancer) GetDnsName() string {
+func (x *NetworkLoadBalancer) GetDnsName() string {
 	if x != nil {
 		return x.DnsName
 	}
 	return ""
 }
 
-func (x *LoadBalancer) GetState() LoadBalancer_State {
+func (x *NetworkLoadBalancer) GetState() NetworkLoadBalancer_State {
 	if x != nil {
 		return x.State
 	}
-	return LoadBalancer_STATE_UNSPECIFIED
+	return NetworkLoadBalancer_STATE_UNSPECIFIED
 }
 
-func (x *LoadBalancer) GetCreateTime() *timestamppb.Timestamp {
+func (x *NetworkLoadBalancer) GetCreateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreateTime
 	}
 	return nil
 }
 
-func (x *LoadBalancer) GetCreator() string {
+func (x *NetworkLoadBalancer) GetCreator() string {
 	if x != nil {
 		return x.Creator
 	}
 	return ""
 }
 
-func (x *LoadBalancer) GetTags() map[string]string {
+func (x *NetworkLoadBalancer) GetTags() map[string]string {
 	if x != nil {
 		return x.Tags
 	}
 	return nil
 }
 
-// A load balancer's part in one zone: its address there, which reaches the
-// targets in that zone only.
+// A network load balancer's part in one zone: its address there, which reaches
+// the targets in that zone only.
 type ZonalPart struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The subnet the part is in, by its full name: a subnet of the same
-	// project, in a zone of the load balancer's region. The part's zone is
-	// the subnet's.
+	// The subnet the part is in, by its full name: a subnet of the same project,
+	// in a zone of the network load balancer's region. The part's zone is the
+	// subnet's.
 	Subnet string `protobuf:"bytes,1,opt,name=subnet,proto3" json:"subnet,omitempty"`
-	// The Floating IP an internet-facing part is reached on, by its full
-	// name: one of the same project, in the subnet's zone, not associated
-	// with a network interface and held by nothing else. Required for an
-	// internet-facing load balancer, refused for an internal one. Deleting the
+	// The Floating IP an internet-facing part is reached on, by its full name:
+	// one of the same project, in the subnet's zone, not associated with a
+	// network interface and held by nothing else. Required for an internet-facing
+	// network load balancer, refused for an internal one. Deleting the network
 	// load balancer keeps the Floating IP.
 	FloatingIp string `protobuf:"bytes,2,opt,name=floating_ip,json=floatingIp,proto3" json:"floating_ip,omitempty"`
 	// The part's address: its Floating IP's address for an internet-facing
-	// load balancer, an address of its subnet for an internal one.
+	// network load balancer, an address of its subnet for an internal one.
 	Address string `protobuf:"bytes,3,opt,name=address,proto3" json:"address,omitempty"`
 	// Where the part is in serving.
-	State         LoadBalancer_State `protobuf:"varint,4,opt,name=state,proto3,enum=origincloud.network.v1beta1.LoadBalancer_State" json:"state,omitempty"`
+	State         NetworkLoadBalancer_State `protobuf:"varint,4,opt,name=state,proto3,enum=origincloud.network.v1beta1.NetworkLoadBalancer_State" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ZonalPart) Reset() {
 	*x = ZonalPart{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[1]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -361,7 +362,7 @@ func (x *ZonalPart) String() string {
 func (*ZonalPart) ProtoMessage() {}
 
 func (x *ZonalPart) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[1]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -374,7 +375,7 @@ func (x *ZonalPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZonalPart.ProtoReflect.Descriptor instead.
 func (*ZonalPart) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{1}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ZonalPart) GetSubnet() string {
@@ -398,15 +399,15 @@ func (x *ZonalPart) GetAddress() string {
 	return ""
 }
 
-func (x *ZonalPart) GetState() LoadBalancer_State {
+func (x *ZonalPart) GetState() NetworkLoadBalancer_State {
 	if x != nil {
 		return x.State
 	}
-	return LoadBalancer_STATE_UNSPECIFIED
+	return NetworkLoadBalancer_STATE_UNSPECIFIED
 }
 
-// A protocol and port a load balancer accepts connections on, forwarded to
-// a target group.
+// A protocol and port a network load balancer accepts connections on, forwarded
+// to a target group.
 type Listener struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The listener's resource name.
@@ -416,7 +417,7 @@ type Listener struct {
 	// The port the listener accepts connections on, 1 to 65535.
 	Port int32 `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
 	// The target group the connections are forwarded to, by its full name:
-	// one in the load balancer's VPC, of the listener's protocol.
+	// one in the network load balancer's VPC, of the listener's protocol.
 	TargetGroup string `protobuf:"bytes,4,opt,name=target_group,json=targetGroup,proto3" json:"target_group,omitempty"`
 	// When the listener was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -434,7 +435,7 @@ type Listener struct {
 
 func (x *Listener) Reset() {
 	*x = Listener{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[2]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -446,7 +447,7 @@ func (x *Listener) String() string {
 func (*Listener) ProtoMessage() {}
 
 func (x *Listener) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[2]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -459,7 +460,7 @@ func (x *Listener) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Listener.ProtoReflect.Descriptor instead.
 func (*Listener) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{2}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Listener) GetName() string {
@@ -511,30 +512,30 @@ func (x *Listener) GetTags() map[string]string {
 	return nil
 }
 
-// The request for GetLoadBalancer.
-type GetLoadBalancerRequest struct {
+// The request for GetNetworkLoadBalancer.
+type GetNetworkLoadBalancerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer to return.
+	// The network load balancer to return.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetLoadBalancerRequest) Reset() {
-	*x = GetLoadBalancerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[3]
+func (x *GetNetworkLoadBalancerRequest) Reset() {
+	*x = GetNetworkLoadBalancerRequest{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetLoadBalancerRequest) String() string {
+func (x *GetNetworkLoadBalancerRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetLoadBalancerRequest) ProtoMessage() {}
+func (*GetNetworkLoadBalancerRequest) ProtoMessage() {}
 
-func (x *GetLoadBalancerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[3]
+func (x *GetNetworkLoadBalancerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,26 +546,26 @@ func (x *GetLoadBalancerRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetLoadBalancerRequest.ProtoReflect.Descriptor instead.
-func (*GetLoadBalancerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use GetNetworkLoadBalancerRequest.ProtoReflect.Descriptor instead.
+func (*GetNetworkLoadBalancerRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetLoadBalancerRequest) GetName() string {
+func (x *GetNetworkLoadBalancerRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-// The request for ListLoadBalancers.
-type ListLoadBalancersRequest struct {
+// The request for ListNetworkLoadBalancers.
+type ListNetworkLoadBalancersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The region whose load balancers to list,
+	// The region whose network load balancers to list,
 	// `projects/{project}/regions/{region}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The most load balancers to return; the server clamps it, and 0 means
-	// its default.
+	// The most network load balancers to return; the server clamps it, and 0
+	// means its default.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// A previous response's `next_page_token`, for the page after it.
 	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
@@ -572,21 +573,21 @@ type ListLoadBalancersRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListLoadBalancersRequest) Reset() {
-	*x = ListLoadBalancersRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[4]
+func (x *ListNetworkLoadBalancersRequest) Reset() {
+	*x = ListNetworkLoadBalancersRequest{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListLoadBalancersRequest) String() string {
+func (x *ListNetworkLoadBalancersRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListLoadBalancersRequest) ProtoMessage() {}
+func (*ListNetworkLoadBalancersRequest) ProtoMessage() {}
 
-func (x *ListLoadBalancersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[4]
+func (x *ListNetworkLoadBalancersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -597,58 +598,58 @@ func (x *ListLoadBalancersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListLoadBalancersRequest.ProtoReflect.Descriptor instead.
-func (*ListLoadBalancersRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{4}
+// Deprecated: Use ListNetworkLoadBalancersRequest.ProtoReflect.Descriptor instead.
+func (*ListNetworkLoadBalancersRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *ListLoadBalancersRequest) GetParent() string {
+func (x *ListNetworkLoadBalancersRequest) GetParent() string {
 	if x != nil {
 		return x.Parent
 	}
 	return ""
 }
 
-func (x *ListLoadBalancersRequest) GetPageSize() int32 {
+func (x *ListNetworkLoadBalancersRequest) GetPageSize() int32 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *ListLoadBalancersRequest) GetPageToken() string {
+func (x *ListNetworkLoadBalancersRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
 	}
 	return ""
 }
 
-// The response for ListLoadBalancers.
-type ListLoadBalancersResponse struct {
+// The response for ListNetworkLoadBalancers.
+type ListNetworkLoadBalancersResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancers on this page.
-	LoadBalancers []*LoadBalancer `protobuf:"bytes,1,rep,name=load_balancers,json=loadBalancers,proto3" json:"load_balancers,omitempty"`
+	// The network load balancers on this page.
+	NetworkLoadBalancers []*NetworkLoadBalancer `protobuf:"bytes,1,rep,name=network_load_balancers,json=networkLoadBalancers,proto3" json:"network_load_balancers,omitempty"`
 	// The token for the next page; empty on the last one.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListLoadBalancersResponse) Reset() {
-	*x = ListLoadBalancersResponse{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[5]
+func (x *ListNetworkLoadBalancersResponse) Reset() {
+	*x = ListNetworkLoadBalancersResponse{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListLoadBalancersResponse) String() string {
+func (x *ListNetworkLoadBalancersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListLoadBalancersResponse) ProtoMessage() {}
+func (*ListNetworkLoadBalancersResponse) ProtoMessage() {}
 
-func (x *ListLoadBalancersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[5]
+func (x *ListNetworkLoadBalancersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -659,56 +660,56 @@ func (x *ListLoadBalancersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListLoadBalancersResponse.ProtoReflect.Descriptor instead.
-func (*ListLoadBalancersResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{5}
+// Deprecated: Use ListNetworkLoadBalancersResponse.ProtoReflect.Descriptor instead.
+func (*ListNetworkLoadBalancersResponse) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *ListLoadBalancersResponse) GetLoadBalancers() []*LoadBalancer {
+func (x *ListNetworkLoadBalancersResponse) GetNetworkLoadBalancers() []*NetworkLoadBalancer {
 	if x != nil {
-		return x.LoadBalancers
+		return x.NetworkLoadBalancers
 	}
 	return nil
 }
 
-func (x *ListLoadBalancersResponse) GetNextPageToken() string {
+func (x *ListNetworkLoadBalancersResponse) GetNextPageToken() string {
 	if x != nil {
 		return x.NextPageToken
 	}
 	return ""
 }
 
-// The request for CreateLoadBalancer.
-type CreateLoadBalancerRequest struct {
+// The request for CreateNetworkLoadBalancer.
+type CreateNetworkLoadBalancerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The region to create the load balancer in,
+	// The region to create the network load balancer in,
 	// `projects/{project}/regions/{region}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The load balancer to create: its scheme and zonal parts, and
+	// The network load balancer to create: its scheme and zonal parts, and
 	// optionally its tags.
-	LoadBalancer *LoadBalancer `protobuf:"bytes,2,opt,name=load_balancer,json=loadBalancer,proto3" json:"load_balancer,omitempty"`
+	NetworkLoadBalancer *NetworkLoadBalancer `protobuf:"bytes,2,opt,name=network_load_balancer,json=networkLoadBalancer,proto3" json:"network_load_balancer,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of creating a second load balancer.
+	// operation instead of creating a second network load balancer.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateLoadBalancerRequest) Reset() {
-	*x = CreateLoadBalancerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[6]
+func (x *CreateNetworkLoadBalancerRequest) Reset() {
+	*x = CreateNetworkLoadBalancerRequest{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateLoadBalancerRequest) String() string {
+func (x *CreateNetworkLoadBalancerRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateLoadBalancerRequest) ProtoMessage() {}
+func (*CreateNetworkLoadBalancerRequest) ProtoMessage() {}
 
-func (x *CreateLoadBalancerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[6]
+func (x *CreateNetworkLoadBalancerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -719,61 +720,61 @@ func (x *CreateLoadBalancerRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateLoadBalancerRequest.ProtoReflect.Descriptor instead.
-func (*CreateLoadBalancerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{6}
+// Deprecated: Use CreateNetworkLoadBalancerRequest.ProtoReflect.Descriptor instead.
+func (*CreateNetworkLoadBalancerRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *CreateLoadBalancerRequest) GetParent() string {
+func (x *CreateNetworkLoadBalancerRequest) GetParent() string {
 	if x != nil {
 		return x.Parent
 	}
 	return ""
 }
 
-func (x *CreateLoadBalancerRequest) GetLoadBalancer() *LoadBalancer {
+func (x *CreateNetworkLoadBalancerRequest) GetNetworkLoadBalancer() *NetworkLoadBalancer {
 	if x != nil {
-		return x.LoadBalancer
+		return x.NetworkLoadBalancer
 	}
 	return nil
 }
 
-func (x *CreateLoadBalancerRequest) GetRequestId() string {
+func (x *CreateNetworkLoadBalancerRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
 	}
 	return ""
 }
 
-// The request for UpdateLoadBalancer.
-type UpdateLoadBalancerRequest struct {
+// The request for UpdateNetworkLoadBalancer.
+type UpdateNetworkLoadBalancerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer, by its name, with the fields to change.
-	LoadBalancer *LoadBalancer `protobuf:"bytes,1,opt,name=load_balancer,json=loadBalancer,proto3" json:"load_balancer,omitempty"`
+	// The network load balancer, by its name, with the fields to change.
+	NetworkLoadBalancer *NetworkLoadBalancer `protobuf:"bytes,1,opt,name=network_load_balancer,json=networkLoadBalancer,proto3" json:"network_load_balancer,omitempty"`
 	// The fields to change: `tags`, or `*`.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of changing the load balancer again.
+	// operation instead of changing the network load balancer again.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateLoadBalancerRequest) Reset() {
-	*x = UpdateLoadBalancerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[7]
+func (x *UpdateNetworkLoadBalancerRequest) Reset() {
+	*x = UpdateNetworkLoadBalancerRequest{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateLoadBalancerRequest) String() string {
+func (x *UpdateNetworkLoadBalancerRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateLoadBalancerRequest) ProtoMessage() {}
+func (*UpdateNetworkLoadBalancerRequest) ProtoMessage() {}
 
-func (x *UpdateLoadBalancerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[7]
+func (x *UpdateNetworkLoadBalancerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,39 +785,39 @@ func (x *UpdateLoadBalancerRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateLoadBalancerRequest.ProtoReflect.Descriptor instead.
-func (*UpdateLoadBalancerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{7}
+// Deprecated: Use UpdateNetworkLoadBalancerRequest.ProtoReflect.Descriptor instead.
+func (*UpdateNetworkLoadBalancerRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *UpdateLoadBalancerRequest) GetLoadBalancer() *LoadBalancer {
+func (x *UpdateNetworkLoadBalancerRequest) GetNetworkLoadBalancer() *NetworkLoadBalancer {
 	if x != nil {
-		return x.LoadBalancer
+		return x.NetworkLoadBalancer
 	}
 	return nil
 }
 
-func (x *UpdateLoadBalancerRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+func (x *UpdateNetworkLoadBalancerRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	if x != nil {
 		return x.UpdateMask
 	}
 	return nil
 }
 
-func (x *UpdateLoadBalancerRequest) GetRequestId() string {
+func (x *UpdateNetworkLoadBalancerRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
 	}
 	return ""
 }
 
-// The request for DeleteLoadBalancer.
+// The request for DeleteNetworkLoadBalancer.
 // (-- api-linter: core::0135::force-field=disabled
 //
-//	aip.dev/not-precedent: a delete always deletes the listeners with their load balancer, so there is nothing to force. --)
-type DeleteLoadBalancerRequest struct {
+//	aip.dev/not-precedent: a delete always deletes the listeners with their network load balancer, so there is nothing to force. --)
+type DeleteNetworkLoadBalancerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer to delete.
+	// The network load balancer to delete.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation.
@@ -825,21 +826,21 @@ type DeleteLoadBalancerRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteLoadBalancerRequest) Reset() {
-	*x = DeleteLoadBalancerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[8]
+func (x *DeleteNetworkLoadBalancerRequest) Reset() {
+	*x = DeleteNetworkLoadBalancerRequest{}
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteLoadBalancerRequest) String() string {
+func (x *DeleteNetworkLoadBalancerRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteLoadBalancerRequest) ProtoMessage() {}
+func (*DeleteNetworkLoadBalancerRequest) ProtoMessage() {}
 
-func (x *DeleteLoadBalancerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[8]
+func (x *DeleteNetworkLoadBalancerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -850,19 +851,19 @@ func (x *DeleteLoadBalancerRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteLoadBalancerRequest.ProtoReflect.Descriptor instead.
-func (*DeleteLoadBalancerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{8}
+// Deprecated: Use DeleteNetworkLoadBalancerRequest.ProtoReflect.Descriptor instead.
+func (*DeleteNetworkLoadBalancerRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *DeleteLoadBalancerRequest) GetName() string {
+func (x *DeleteNetworkLoadBalancerRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *DeleteLoadBalancerRequest) GetRequestId() string {
+func (x *DeleteNetworkLoadBalancerRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
 	}
@@ -880,7 +881,7 @@ type GetListenerRequest struct {
 
 func (x *GetListenerRequest) Reset() {
 	*x = GetListenerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[9]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -892,7 +893,7 @@ func (x *GetListenerRequest) String() string {
 func (*GetListenerRequest) ProtoMessage() {}
 
 func (x *GetListenerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[9]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -905,7 +906,7 @@ func (x *GetListenerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetListenerRequest.ProtoReflect.Descriptor instead.
 func (*GetListenerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{9}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetListenerRequest) GetName() string {
@@ -918,8 +919,8 @@ func (x *GetListenerRequest) GetName() string {
 // The request for ListListeners.
 type ListListenersRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer whose listeners to list,
-	// `projects/{project}/regions/{region}/loadBalancers/{load_balancer}`.
+	// The network load balancer whose listeners to list,
+	// `projects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The most listeners to return; the server clamps it, and 0 means its
 	// default.
@@ -932,7 +933,7 @@ type ListListenersRequest struct {
 
 func (x *ListListenersRequest) Reset() {
 	*x = ListListenersRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[10]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -944,7 +945,7 @@ func (x *ListListenersRequest) String() string {
 func (*ListListenersRequest) ProtoMessage() {}
 
 func (x *ListListenersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[10]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -957,7 +958,7 @@ func (x *ListListenersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListListenersRequest.ProtoReflect.Descriptor instead.
 func (*ListListenersRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{10}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListListenersRequest) GetParent() string {
@@ -994,7 +995,7 @@ type ListListenersResponse struct {
 
 func (x *ListListenersResponse) Reset() {
 	*x = ListListenersResponse{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[11]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1006,7 +1007,7 @@ func (x *ListListenersResponse) String() string {
 func (*ListListenersResponse) ProtoMessage() {}
 
 func (x *ListListenersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[11]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1019,7 +1020,7 @@ func (x *ListListenersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListListenersResponse.ProtoReflect.Descriptor instead.
 func (*ListListenersResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{11}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListListenersResponse) GetListeners() []*Listener {
@@ -1039,8 +1040,8 @@ func (x *ListListenersResponse) GetNextPageToken() string {
 // The request for CreateListener.
 type CreateListenerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The load balancer to create the listener on,
-	// `projects/{project}/regions/{region}/loadBalancers/{load_balancer}`.
+	// The network load balancer to create the listener on,
+	// `projects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The listener to create: its protocol, port and target group, and
 	// optionally its tags.
@@ -1054,7 +1055,7 @@ type CreateListenerRequest struct {
 
 func (x *CreateListenerRequest) Reset() {
 	*x = CreateListenerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[12]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1066,7 +1067,7 @@ func (x *CreateListenerRequest) String() string {
 func (*CreateListenerRequest) ProtoMessage() {}
 
 func (x *CreateListenerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[12]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1079,7 +1080,7 @@ func (x *CreateListenerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateListenerRequest.ProtoReflect.Descriptor instead.
 func (*CreateListenerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{12}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateListenerRequest) GetParent() string {
@@ -1119,7 +1120,7 @@ type UpdateListenerRequest struct {
 
 func (x *UpdateListenerRequest) Reset() {
 	*x = UpdateListenerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[13]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1131,7 +1132,7 @@ func (x *UpdateListenerRequest) String() string {
 func (*UpdateListenerRequest) ProtoMessage() {}
 
 func (x *UpdateListenerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[13]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1144,7 +1145,7 @@ func (x *UpdateListenerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateListenerRequest.ProtoReflect.Descriptor instead.
 func (*UpdateListenerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{13}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UpdateListenerRequest) GetListener() *Listener {
@@ -1182,7 +1183,7 @@ type DeleteListenerRequest struct {
 
 func (x *DeleteListenerRequest) Reset() {
 	*x = DeleteListenerRequest{}
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[14]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1194,7 +1195,7 @@ func (x *DeleteListenerRequest) String() string {
 func (*DeleteListenerRequest) ProtoMessage() {}
 
 func (x *DeleteListenerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_load_balancer_proto_msgTypes[14]
+	mi := &file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1207,7 +1208,7 @@ func (x *DeleteListenerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteListenerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteListenerRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP(), []int{14}
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DeleteListenerRequest) GetName() string {
@@ -1224,26 +1225,26 @@ func (x *DeleteListenerRequest) GetRequestId() string {
 	return ""
 }
 
-var File_origincloud_network_v1beta1_load_balancer_proto protoreflect.FileDescriptor
+var File_origincloud_network_v1beta1_network_load_balancer_proto protoreflect.FileDescriptor
 
-const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
+const file_origincloud_network_v1beta1_network_load_balancer_proto_rawDesc = "" +
 	"\n" +
-	"/origincloud/network/v1beta1/load_balancer.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x90\a\n" +
-	"\fLoadBalancer\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12O\n" +
-	"\x06scheme\x18\x02 \x01(\x0e20.origincloud.network.v1beta1.LoadBalancer.SchemeB\x05\xe2A\x02\x02\x05R\x06scheme\x129\n" +
+	"7origincloud/network/v1beta1/network_load_balancer.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xd0\a\n" +
+	"\x13NetworkLoadBalancer\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12V\n" +
+	"\x06scheme\x18\x02 \x01(\x0e27.origincloud.network.v1beta1.NetworkLoadBalancer.SchemeB\x05\xe2A\x02\x02\x05R\x06scheme\x129\n" +
 	"\x03vpc\x18\x03 \x01(\tB'\xe2A\x01\x03\xfaA \n" +
 	"\x1enetwork.origincloudapis.eu/VpcR\x03vpc\x12N\n" +
 	"\vzonal_parts\x18\x04 \x03(\v2&.origincloud.network.v1beta1.ZonalPartB\x05\xe2A\x02\x02\x05R\n" +
 	"zonalParts\x12\x1f\n" +
-	"\bdns_name\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\adnsName\x12K\n" +
-	"\x05state\x18\x06 \x01(\x0e2/.origincloud.network.v1beta1.LoadBalancer.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\bdns_name\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\adnsName\x12R\n" +
+	"\x05state\x18\x06 \x01(\x0e26.origincloud.network.v1beta1.NetworkLoadBalancer.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
 	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12$\n" +
 	"\acreator\x18\b \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
-	"\x01*R\acreator\x12M\n" +
-	"\x04tags\x18\t \x03(\v23.origincloud.network.v1beta1.LoadBalancer.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x01*R\acreator\x12T\n" +
+	"\x04tags\x18\t \x03(\v2:.origincloud.network.v1beta1.NetworkLoadBalancer.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"C\n" +
@@ -1258,16 +1259,16 @@ const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
 	"\x06ACTIVE\x10\x02\x12\f\n" +
 	"\bDEGRADED\x10\x03\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\x04:\x8d\x01\xeaA\x89\x01\n" +
-	"'network.origincloudapis.eu/LoadBalancer\x12Aprojects/{project}/regions/{region}/loadBalancers/{load_balancer}*\rloadBalancers2\floadBalancer\"\x95\x02\n" +
+	"\x06FAILED\x10\x04:\xb1\x01\xeaA\xad\x01\n" +
+	".network.origincloudapis.eu/NetworkLoadBalancer\x12Pprojects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}*\x14networkLoadBalancers2\x13networkLoadBalancer\"\x9c\x02\n" +
 	"\tZonalPart\x12B\n" +
 	"\x06subnet\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!network.origincloudapis.eu/SubnetR\x06subnet\x12O\n" +
 	"\vfloating_ip\x18\x02 \x01(\tB.\xe2A\x01\x01\xfaA'\n" +
 	"%network.origincloudapis.eu/FloatingIpR\n" +
 	"floatingIp\x12&\n" +
-	"\aaddress\x18\x03 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x02R\aaddress\x12K\n" +
-	"\x05state\x18\x04 \x01(\x0e2/.origincloud.network.v1beta1.LoadBalancer.StateB\x04\xe2A\x01\x03R\x05state\"\xa4\x05\n" +
+	"\aaddress\x18\x03 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x02R\aaddress\x12R\n" +
+	"\x05state\x18\x04 \x01(\x0e26.origincloud.network.v1beta1.NetworkLoadBalancer.StateB\x04\xe2A\x01\x03R\x05state\"\xb3\x05\n" +
 	"\bListener\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12Q\n" +
 	"\bprotocol\x18\x02 \x01(\x0e2..origincloud.network.v1beta1.Listener.ProtocolB\x05\xe2A\x02\x02\x05R\bprotocol\x12\x19\n" +
@@ -1286,33 +1287,33 @@ const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03TCP\x10\x01\x12\a\n" +
-	"\x03UDP\x10\x02:\x96\x01\xeaA\x92\x01\n" +
-	"#network.origincloudapis.eu/Listener\x12Vprojects/{project}/regions/{region}/loadBalancers/{load_balancer}/listeners/{listener}*\tlisteners2\blistener\"^\n" +
-	"\x16GetLoadBalancerRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
-	"'network.origincloudapis.eu/LoadBalancerR\x04name\"\xac\x01\n" +
-	"\x18ListLoadBalancersRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'network.origincloudapis.eu/LoadBalancerR\x06parent\x12!\n" +
+	"\x03UDP\x10\x02:\xa5\x01\xeaA\xa1\x01\n" +
+	"#network.origincloudapis.eu/Listener\x12eprojects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}/listeners/{listener}*\tlisteners2\blistener\"l\n" +
+	"\x1dGetNetworkLoadBalancerRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".network.origincloudapis.eu/NetworkLoadBalancerR\x04name\"\xba\x01\n" +
+	"\x1fListNetworkLoadBalancersRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.network.origincloudapis.eu/NetworkLoadBalancerR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\x95\x01\n" +
-	"\x19ListLoadBalancersResponse\x12P\n" +
-	"\x0eload_balancers\x18\x01 \x03(\v2).origincloud.network.v1beta1.LoadBalancerR\rloadBalancers\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe8\x01\n" +
-	"\x19CreateLoadBalancerRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\x12'network.origincloudapis.eu/LoadBalancerR\x06parent\x12T\n" +
-	"\rload_balancer\x18\x02 \x01(\v2).origincloud.network.v1beta1.LoadBalancerB\x04\xe2A\x01\x02R\floadBalancer\x12+\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xb2\x01\n" +
+	" ListNetworkLoadBalancersResponse\x12f\n" +
+	"\x16network_load_balancers\x18\x01 \x03(\v20.origincloud.network.v1beta1.NetworkLoadBalancerR\x14networkLoadBalancers\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8c\x02\n" +
+	" CreateNetworkLoadBalancerRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\x12.network.origincloudapis.eu/NetworkLoadBalancerR\x06parent\x12j\n" +
+	"\x15network_load_balancer\x18\x02 \x01(\v20.origincloud.network.v1beta1.NetworkLoadBalancerB\x04\xe2A\x01\x02R\x13networkLoadBalancer\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xe1\x01\n" +
-	"\x19UpdateLoadBalancerRequest\x12T\n" +
-	"\rload_balancer\x18\x01 \x01(\v2).origincloud.network.v1beta1.LoadBalancerB\x04\xe2A\x01\x02R\floadBalancer\x12A\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xfe\x01\n" +
+	" UpdateNetworkLoadBalancerRequest\x12j\n" +
+	"\x15network_load_balancer\x18\x01 \x01(\v20.origincloud.network.v1beta1.NetworkLoadBalancerB\x04\xe2A\x01\x02R\x13networkLoadBalancer\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
 	"updateMask\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x8e\x01\n" +
-	"\x19DeleteLoadBalancerRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
-	"'network.origincloudapis.eu/LoadBalancerR\x04name\x12+\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9c\x01\n" +
+	" DeleteNetworkLoadBalancerRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".network.origincloudapis.eu/NetworkLoadBalancerR\x04name\x12+\n" +
 	"\n" +
 	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"V\n" +
 	"\x12GetListenerRequest\x12@\n" +
@@ -1341,98 +1342,99 @@ const file_origincloud_network_v1beta1_load_balancer_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
 	"#network.origincloudapis.eu/ListenerR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xfb\t\n" +
-	"\x13LoadBalancerService\x12\xb6\x01\n" +
-	"\x0fGetLoadBalancer\x123.origincloud.network.v1beta1.GetLoadBalancerRequest\x1a).origincloud.network.v1beta1.LoadBalancer\"C\xdaA\x04name\x82\xd3\xe4\x93\x026\x124/v1beta1/{name=projects/*/regions/*/loadBalancers/*}\x12\xc9\x01\n" +
-	"\x11ListLoadBalancers\x125.origincloud.network.v1beta1.ListLoadBalancersRequest\x1a6.origincloud.network.v1beta1.ListLoadBalancersResponse\"E\xdaA\x06parent\x82\xd3\xe4\x93\x026\x124/v1beta1/{parent=projects/*/regions/*}/loadBalancers\x12\x94\x02\n" +
-	"\x12CreateLoadBalancer\x126.origincloud.network.v1beta1.CreateLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\xa6\x01\xcaAA\n" +
-	"\fLoadBalancer\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x14parent,load_balancer\x82\xd3\xe4\x93\x02E:\rload_balancer\"4/v1beta1/{parent=projects/*/regions/*}/loadBalancers\x12\xa7\x02\n" +
-	"\x12UpdateLoadBalancer\x126.origincloud.network.v1beta1.UpdateLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\xb9\x01\xcaAA\n" +
-	"\fLoadBalancer\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x19load_balancer,update_mask\x82\xd3\xe4\x93\x02S:\rload_balancer2B/v1beta1/{load_balancer.name=projects/*/regions/*/loadBalancers/*}\x12\xfe\x01\n" +
-	"\x12DeleteLoadBalancer\x126.origincloud.network.v1beta1.DeleteLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\x90\x01\xcaAJ\n" +
-	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x026*4/v1beta1/{name=projects/*/regions/*/loadBalancers/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eu2\xe2\t\n" +
-	"\x0fListenerService\x12\xb6\x01\n" +
-	"\vGetListener\x12/.origincloud.network.v1beta1.GetListenerRequest\x1a%.origincloud.network.v1beta1.Listener\"O\xdaA\x04name\x82\xd3\xe4\x93\x02B\x12@/v1beta1/{name=projects/*/regions/*/loadBalancers/*/listeners/*}\x12\xc9\x01\n" +
-	"\rListListeners\x121.origincloud.network.v1beta1.ListListenersRequest\x1a2.origincloud.network.v1beta1.ListListenersResponse\"Q\xdaA\x06parent\x82\xd3\xe4\x93\x02B\x12@/v1beta1/{parent=projects/*/regions/*/loadBalancers/*}/listeners\x12\x8a\x02\n" +
-	"\x0eCreateListener\x122.origincloud.network.v1beta1.CreateListenerRequest\x1a\x1d.google.longrunning.Operation\"\xa4\x01\xcaA=\n" +
-	"\bListener\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x0fparent,listener\x82\xd3\xe4\x93\x02L:\blistener\"@/v1beta1/{parent=projects/*/regions/*/loadBalancers/*}/listeners\x12\x98\x02\n" +
-	"\x0eUpdateListener\x122.origincloud.network.v1beta1.UpdateListenerRequest\x1a\x1d.google.longrunning.Operation\"\xb2\x01\xcaA=\n" +
-	"\bListener\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x14listener,update_mask\x82\xd3\xe4\x93\x02U:\blistener2I/v1beta1/{listener.name=projects/*/regions/*/loadBalancers/*/listeners/*}\x12\x82\x02\n" +
-	"\x0eDeleteListener\x122.origincloud.network.v1beta1.DeleteListenerRequest\x1a\x1d.google.longrunning.Operation\"\x9c\x01\xcaAJ\n" +
-	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02B*@/v1beta1/{name=projects/*/regions/*/loadBalancers/*/listeners/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eub\x06proto3"
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xaf\v\n" +
+	"\x1aNetworkLoadBalancerService\x12\xd2\x01\n" +
+	"\x16GetNetworkLoadBalancer\x12:.origincloud.network.v1beta1.GetNetworkLoadBalancerRequest\x1a0.origincloud.network.v1beta1.NetworkLoadBalancer\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=\x12;/v1beta1/{name=projects/*/regions/*/networkLoadBalancers/*}\x12\xe5\x01\n" +
+	"\x18ListNetworkLoadBalancers\x12<.origincloud.network.v1beta1.ListNetworkLoadBalancersRequest\x1a=.origincloud.network.v1beta1.ListNetworkLoadBalancersResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1beta1/{parent=projects/*/regions/*}/networkLoadBalancers\x12\xc0\x02\n" +
+	"\x19CreateNetworkLoadBalancer\x12=.origincloud.network.v1beta1.CreateNetworkLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\xc4\x01\xcaAH\n" +
+	"\x13NetworkLoadBalancer\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x1cparent,network_load_balancer\x82\xd3\xe4\x93\x02T:\x15network_load_balancer\";/v1beta1/{parent=projects/*/regions/*}/networkLoadBalancers\x12\xdb\x02\n" +
+	"\x19UpdateNetworkLoadBalancer\x12=.origincloud.network.v1beta1.UpdateNetworkLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\xdf\x01\xcaAH\n" +
+	"\x13NetworkLoadBalancer\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA!network_load_balancer,update_mask\x82\xd3\xe4\x93\x02j:\x15network_load_balancer2Q/v1beta1/{network_load_balancer.name=projects/*/regions/*/networkLoadBalancers/*}\x12\x93\x02\n" +
+	"\x19DeleteNetworkLoadBalancer\x12=.origincloud.network.v1beta1.DeleteNetworkLoadBalancerRequest\x1a\x1d.google.longrunning.Operation\"\x97\x01\xcaAJ\n" +
+	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02=*;/v1beta1/{name=projects/*/regions/*/networkLoadBalancers/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eu2\x85\n" +
+	"\n" +
+	"\x0fListenerService\x12\xbd\x01\n" +
+	"\vGetListener\x12/.origincloud.network.v1beta1.GetListenerRequest\x1a%.origincloud.network.v1beta1.Listener\"V\xdaA\x04name\x82\xd3\xe4\x93\x02I\x12G/v1beta1/{name=projects/*/regions/*/networkLoadBalancers/*/listeners/*}\x12\xd0\x01\n" +
+	"\rListListeners\x121.origincloud.network.v1beta1.ListListenersRequest\x1a2.origincloud.network.v1beta1.ListListenersResponse\"X\xdaA\x06parent\x82\xd3\xe4\x93\x02I\x12G/v1beta1/{parent=projects/*/regions/*/networkLoadBalancers/*}/listeners\x12\x91\x02\n" +
+	"\x0eCreateListener\x122.origincloud.network.v1beta1.CreateListenerRequest\x1a\x1d.google.longrunning.Operation\"\xab\x01\xcaA=\n" +
+	"\bListener\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x0fparent,listener\x82\xd3\xe4\x93\x02S:\blistener\"G/v1beta1/{parent=projects/*/regions/*/networkLoadBalancers/*}/listeners\x12\x9f\x02\n" +
+	"\x0eUpdateListener\x122.origincloud.network.v1beta1.UpdateListenerRequest\x1a\x1d.google.longrunning.Operation\"\xb9\x01\xcaA=\n" +
+	"\bListener\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x14listener,update_mask\x82\xd3\xe4\x93\x02\\:\blistener2P/v1beta1/{listener.name=projects/*/regions/*/networkLoadBalancers/*/listeners/*}\x12\x89\x02\n" +
+	"\x0eDeleteListener\x122.origincloud.network.v1beta1.DeleteListenerRequest\x1a\x1d.google.longrunning.Operation\"\xa3\x01\xcaAJ\n" +
+	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02I*G/v1beta1/{name=projects/*/regions/*/networkLoadBalancers/*/listeners/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eub\x06proto3"
 
 var (
-	file_origincloud_network_v1beta1_load_balancer_proto_rawDescOnce sync.Once
-	file_origincloud_network_v1beta1_load_balancer_proto_rawDescData []byte
+	file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescOnce sync.Once
+	file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescData []byte
 )
 
-func file_origincloud_network_v1beta1_load_balancer_proto_rawDescGZIP() []byte {
-	file_origincloud_network_v1beta1_load_balancer_proto_rawDescOnce.Do(func() {
-		file_origincloud_network_v1beta1_load_balancer_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_load_balancer_proto_rawDesc), len(file_origincloud_network_v1beta1_load_balancer_proto_rawDesc)))
+func file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescGZIP() []byte {
+	file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescOnce.Do(func() {
+		file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_network_load_balancer_proto_rawDesc), len(file_origincloud_network_v1beta1_network_load_balancer_proto_rawDesc)))
 	})
-	return file_origincloud_network_v1beta1_load_balancer_proto_rawDescData
+	return file_origincloud_network_v1beta1_network_load_balancer_proto_rawDescData
 }
 
-var file_origincloud_network_v1beta1_load_balancer_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_origincloud_network_v1beta1_load_balancer_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
-var file_origincloud_network_v1beta1_load_balancer_proto_goTypes = []any{
-	(LoadBalancer_Scheme)(0),          // 0: origincloud.network.v1beta1.LoadBalancer.Scheme
-	(LoadBalancer_State)(0),           // 1: origincloud.network.v1beta1.LoadBalancer.State
-	(Listener_Protocol)(0),            // 2: origincloud.network.v1beta1.Listener.Protocol
-	(*LoadBalancer)(nil),              // 3: origincloud.network.v1beta1.LoadBalancer
-	(*ZonalPart)(nil),                 // 4: origincloud.network.v1beta1.ZonalPart
-	(*Listener)(nil),                  // 5: origincloud.network.v1beta1.Listener
-	(*GetLoadBalancerRequest)(nil),    // 6: origincloud.network.v1beta1.GetLoadBalancerRequest
-	(*ListLoadBalancersRequest)(nil),  // 7: origincloud.network.v1beta1.ListLoadBalancersRequest
-	(*ListLoadBalancersResponse)(nil), // 8: origincloud.network.v1beta1.ListLoadBalancersResponse
-	(*CreateLoadBalancerRequest)(nil), // 9: origincloud.network.v1beta1.CreateLoadBalancerRequest
-	(*UpdateLoadBalancerRequest)(nil), // 10: origincloud.network.v1beta1.UpdateLoadBalancerRequest
-	(*DeleteLoadBalancerRequest)(nil), // 11: origincloud.network.v1beta1.DeleteLoadBalancerRequest
-	(*GetListenerRequest)(nil),        // 12: origincloud.network.v1beta1.GetListenerRequest
-	(*ListListenersRequest)(nil),      // 13: origincloud.network.v1beta1.ListListenersRequest
-	(*ListListenersResponse)(nil),     // 14: origincloud.network.v1beta1.ListListenersResponse
-	(*CreateListenerRequest)(nil),     // 15: origincloud.network.v1beta1.CreateListenerRequest
-	(*UpdateListenerRequest)(nil),     // 16: origincloud.network.v1beta1.UpdateListenerRequest
-	(*DeleteListenerRequest)(nil),     // 17: origincloud.network.v1beta1.DeleteListenerRequest
-	nil,                               // 18: origincloud.network.v1beta1.LoadBalancer.TagsEntry
-	nil,                               // 19: origincloud.network.v1beta1.Listener.TagsEntry
-	(*timestamppb.Timestamp)(nil),     // 20: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),     // 21: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),   // 22: google.longrunning.Operation
+var file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_origincloud_network_v1beta1_network_load_balancer_proto_goTypes = []any{
+	(NetworkLoadBalancer_Scheme)(0),          // 0: origincloud.network.v1beta1.NetworkLoadBalancer.Scheme
+	(NetworkLoadBalancer_State)(0),           // 1: origincloud.network.v1beta1.NetworkLoadBalancer.State
+	(Listener_Protocol)(0),                   // 2: origincloud.network.v1beta1.Listener.Protocol
+	(*NetworkLoadBalancer)(nil),              // 3: origincloud.network.v1beta1.NetworkLoadBalancer
+	(*ZonalPart)(nil),                        // 4: origincloud.network.v1beta1.ZonalPart
+	(*Listener)(nil),                         // 5: origincloud.network.v1beta1.Listener
+	(*GetNetworkLoadBalancerRequest)(nil),    // 6: origincloud.network.v1beta1.GetNetworkLoadBalancerRequest
+	(*ListNetworkLoadBalancersRequest)(nil),  // 7: origincloud.network.v1beta1.ListNetworkLoadBalancersRequest
+	(*ListNetworkLoadBalancersResponse)(nil), // 8: origincloud.network.v1beta1.ListNetworkLoadBalancersResponse
+	(*CreateNetworkLoadBalancerRequest)(nil), // 9: origincloud.network.v1beta1.CreateNetworkLoadBalancerRequest
+	(*UpdateNetworkLoadBalancerRequest)(nil), // 10: origincloud.network.v1beta1.UpdateNetworkLoadBalancerRequest
+	(*DeleteNetworkLoadBalancerRequest)(nil), // 11: origincloud.network.v1beta1.DeleteNetworkLoadBalancerRequest
+	(*GetListenerRequest)(nil),               // 12: origincloud.network.v1beta1.GetListenerRequest
+	(*ListListenersRequest)(nil),             // 13: origincloud.network.v1beta1.ListListenersRequest
+	(*ListListenersResponse)(nil),            // 14: origincloud.network.v1beta1.ListListenersResponse
+	(*CreateListenerRequest)(nil),            // 15: origincloud.network.v1beta1.CreateListenerRequest
+	(*UpdateListenerRequest)(nil),            // 16: origincloud.network.v1beta1.UpdateListenerRequest
+	(*DeleteListenerRequest)(nil),            // 17: origincloud.network.v1beta1.DeleteListenerRequest
+	nil,                                      // 18: origincloud.network.v1beta1.NetworkLoadBalancer.TagsEntry
+	nil,                                      // 19: origincloud.network.v1beta1.Listener.TagsEntry
+	(*timestamppb.Timestamp)(nil),            // 20: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),            // 21: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),          // 22: google.longrunning.Operation
 }
-var file_origincloud_network_v1beta1_load_balancer_proto_depIdxs = []int32{
-	0,  // 0: origincloud.network.v1beta1.LoadBalancer.scheme:type_name -> origincloud.network.v1beta1.LoadBalancer.Scheme
-	4,  // 1: origincloud.network.v1beta1.LoadBalancer.zonal_parts:type_name -> origincloud.network.v1beta1.ZonalPart
-	1,  // 2: origincloud.network.v1beta1.LoadBalancer.state:type_name -> origincloud.network.v1beta1.LoadBalancer.State
-	20, // 3: origincloud.network.v1beta1.LoadBalancer.create_time:type_name -> google.protobuf.Timestamp
-	18, // 4: origincloud.network.v1beta1.LoadBalancer.tags:type_name -> origincloud.network.v1beta1.LoadBalancer.TagsEntry
-	1,  // 5: origincloud.network.v1beta1.ZonalPart.state:type_name -> origincloud.network.v1beta1.LoadBalancer.State
+var file_origincloud_network_v1beta1_network_load_balancer_proto_depIdxs = []int32{
+	0,  // 0: origincloud.network.v1beta1.NetworkLoadBalancer.scheme:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer.Scheme
+	4,  // 1: origincloud.network.v1beta1.NetworkLoadBalancer.zonal_parts:type_name -> origincloud.network.v1beta1.ZonalPart
+	1,  // 2: origincloud.network.v1beta1.NetworkLoadBalancer.state:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer.State
+	20, // 3: origincloud.network.v1beta1.NetworkLoadBalancer.create_time:type_name -> google.protobuf.Timestamp
+	18, // 4: origincloud.network.v1beta1.NetworkLoadBalancer.tags:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer.TagsEntry
+	1,  // 5: origincloud.network.v1beta1.ZonalPart.state:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer.State
 	2,  // 6: origincloud.network.v1beta1.Listener.protocol:type_name -> origincloud.network.v1beta1.Listener.Protocol
 	20, // 7: origincloud.network.v1beta1.Listener.create_time:type_name -> google.protobuf.Timestamp
 	19, // 8: origincloud.network.v1beta1.Listener.tags:type_name -> origincloud.network.v1beta1.Listener.TagsEntry
-	3,  // 9: origincloud.network.v1beta1.ListLoadBalancersResponse.load_balancers:type_name -> origincloud.network.v1beta1.LoadBalancer
-	3,  // 10: origincloud.network.v1beta1.CreateLoadBalancerRequest.load_balancer:type_name -> origincloud.network.v1beta1.LoadBalancer
-	3,  // 11: origincloud.network.v1beta1.UpdateLoadBalancerRequest.load_balancer:type_name -> origincloud.network.v1beta1.LoadBalancer
-	21, // 12: origincloud.network.v1beta1.UpdateLoadBalancerRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 9: origincloud.network.v1beta1.ListNetworkLoadBalancersResponse.network_load_balancers:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer
+	3,  // 10: origincloud.network.v1beta1.CreateNetworkLoadBalancerRequest.network_load_balancer:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer
+	3,  // 11: origincloud.network.v1beta1.UpdateNetworkLoadBalancerRequest.network_load_balancer:type_name -> origincloud.network.v1beta1.NetworkLoadBalancer
+	21, // 12: origincloud.network.v1beta1.UpdateNetworkLoadBalancerRequest.update_mask:type_name -> google.protobuf.FieldMask
 	5,  // 13: origincloud.network.v1beta1.ListListenersResponse.listeners:type_name -> origincloud.network.v1beta1.Listener
 	5,  // 14: origincloud.network.v1beta1.CreateListenerRequest.listener:type_name -> origincloud.network.v1beta1.Listener
 	5,  // 15: origincloud.network.v1beta1.UpdateListenerRequest.listener:type_name -> origincloud.network.v1beta1.Listener
 	21, // 16: origincloud.network.v1beta1.UpdateListenerRequest.update_mask:type_name -> google.protobuf.FieldMask
-	6,  // 17: origincloud.network.v1beta1.LoadBalancerService.GetLoadBalancer:input_type -> origincloud.network.v1beta1.GetLoadBalancerRequest
-	7,  // 18: origincloud.network.v1beta1.LoadBalancerService.ListLoadBalancers:input_type -> origincloud.network.v1beta1.ListLoadBalancersRequest
-	9,  // 19: origincloud.network.v1beta1.LoadBalancerService.CreateLoadBalancer:input_type -> origincloud.network.v1beta1.CreateLoadBalancerRequest
-	10, // 20: origincloud.network.v1beta1.LoadBalancerService.UpdateLoadBalancer:input_type -> origincloud.network.v1beta1.UpdateLoadBalancerRequest
-	11, // 21: origincloud.network.v1beta1.LoadBalancerService.DeleteLoadBalancer:input_type -> origincloud.network.v1beta1.DeleteLoadBalancerRequest
+	6,  // 17: origincloud.network.v1beta1.NetworkLoadBalancerService.GetNetworkLoadBalancer:input_type -> origincloud.network.v1beta1.GetNetworkLoadBalancerRequest
+	7,  // 18: origincloud.network.v1beta1.NetworkLoadBalancerService.ListNetworkLoadBalancers:input_type -> origincloud.network.v1beta1.ListNetworkLoadBalancersRequest
+	9,  // 19: origincloud.network.v1beta1.NetworkLoadBalancerService.CreateNetworkLoadBalancer:input_type -> origincloud.network.v1beta1.CreateNetworkLoadBalancerRequest
+	10, // 20: origincloud.network.v1beta1.NetworkLoadBalancerService.UpdateNetworkLoadBalancer:input_type -> origincloud.network.v1beta1.UpdateNetworkLoadBalancerRequest
+	11, // 21: origincloud.network.v1beta1.NetworkLoadBalancerService.DeleteNetworkLoadBalancer:input_type -> origincloud.network.v1beta1.DeleteNetworkLoadBalancerRequest
 	12, // 22: origincloud.network.v1beta1.ListenerService.GetListener:input_type -> origincloud.network.v1beta1.GetListenerRequest
 	13, // 23: origincloud.network.v1beta1.ListenerService.ListListeners:input_type -> origincloud.network.v1beta1.ListListenersRequest
 	15, // 24: origincloud.network.v1beta1.ListenerService.CreateListener:input_type -> origincloud.network.v1beta1.CreateListenerRequest
 	16, // 25: origincloud.network.v1beta1.ListenerService.UpdateListener:input_type -> origincloud.network.v1beta1.UpdateListenerRequest
 	17, // 26: origincloud.network.v1beta1.ListenerService.DeleteListener:input_type -> origincloud.network.v1beta1.DeleteListenerRequest
-	3,  // 27: origincloud.network.v1beta1.LoadBalancerService.GetLoadBalancer:output_type -> origincloud.network.v1beta1.LoadBalancer
-	8,  // 28: origincloud.network.v1beta1.LoadBalancerService.ListLoadBalancers:output_type -> origincloud.network.v1beta1.ListLoadBalancersResponse
-	22, // 29: origincloud.network.v1beta1.LoadBalancerService.CreateLoadBalancer:output_type -> google.longrunning.Operation
-	22, // 30: origincloud.network.v1beta1.LoadBalancerService.UpdateLoadBalancer:output_type -> google.longrunning.Operation
-	22, // 31: origincloud.network.v1beta1.LoadBalancerService.DeleteLoadBalancer:output_type -> google.longrunning.Operation
+	3,  // 27: origincloud.network.v1beta1.NetworkLoadBalancerService.GetNetworkLoadBalancer:output_type -> origincloud.network.v1beta1.NetworkLoadBalancer
+	8,  // 28: origincloud.network.v1beta1.NetworkLoadBalancerService.ListNetworkLoadBalancers:output_type -> origincloud.network.v1beta1.ListNetworkLoadBalancersResponse
+	22, // 29: origincloud.network.v1beta1.NetworkLoadBalancerService.CreateNetworkLoadBalancer:output_type -> google.longrunning.Operation
+	22, // 30: origincloud.network.v1beta1.NetworkLoadBalancerService.UpdateNetworkLoadBalancer:output_type -> google.longrunning.Operation
+	22, // 31: origincloud.network.v1beta1.NetworkLoadBalancerService.DeleteNetworkLoadBalancer:output_type -> google.longrunning.Operation
 	5,  // 32: origincloud.network.v1beta1.ListenerService.GetListener:output_type -> origincloud.network.v1beta1.Listener
 	14, // 33: origincloud.network.v1beta1.ListenerService.ListListeners:output_type -> origincloud.network.v1beta1.ListListenersResponse
 	22, // 34: origincloud.network.v1beta1.ListenerService.CreateListener:output_type -> google.longrunning.Operation
@@ -1445,27 +1447,27 @@ var file_origincloud_network_v1beta1_load_balancer_proto_depIdxs = []int32{
 	0,  // [0:17] is the sub-list for field type_name
 }
 
-func init() { file_origincloud_network_v1beta1_load_balancer_proto_init() }
-func file_origincloud_network_v1beta1_load_balancer_proto_init() {
-	if File_origincloud_network_v1beta1_load_balancer_proto != nil {
+func init() { file_origincloud_network_v1beta1_network_load_balancer_proto_init() }
+func file_origincloud_network_v1beta1_network_load_balancer_proto_init() {
+	if File_origincloud_network_v1beta1_network_load_balancer_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_load_balancer_proto_rawDesc), len(file_origincloud_network_v1beta1_load_balancer_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_network_load_balancer_proto_rawDesc), len(file_origincloud_network_v1beta1_network_load_balancer_proto_rawDesc)),
 			NumEnums:      3,
 			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
-		GoTypes:           file_origincloud_network_v1beta1_load_balancer_proto_goTypes,
-		DependencyIndexes: file_origincloud_network_v1beta1_load_balancer_proto_depIdxs,
-		EnumInfos:         file_origincloud_network_v1beta1_load_balancer_proto_enumTypes,
-		MessageInfos:      file_origincloud_network_v1beta1_load_balancer_proto_msgTypes,
+		GoTypes:           file_origincloud_network_v1beta1_network_load_balancer_proto_goTypes,
+		DependencyIndexes: file_origincloud_network_v1beta1_network_load_balancer_proto_depIdxs,
+		EnumInfos:         file_origincloud_network_v1beta1_network_load_balancer_proto_enumTypes,
+		MessageInfos:      file_origincloud_network_v1beta1_network_load_balancer_proto_msgTypes,
 	}.Build()
-	File_origincloud_network_v1beta1_load_balancer_proto = out.File
-	file_origincloud_network_v1beta1_load_balancer_proto_goTypes = nil
-	file_origincloud_network_v1beta1_load_balancer_proto_depIdxs = nil
+	File_origincloud_network_v1beta1_network_load_balancer_proto = out.File
+	file_origincloud_network_v1beta1_network_load_balancer_proto_goTypes = nil
+	file_origincloud_network_v1beta1_network_load_balancer_proto_depIdxs = nil
 }
