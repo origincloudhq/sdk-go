@@ -177,26 +177,26 @@ func (InstanceHealth_Availability) EnumDescriptor() ([]byte, []int) {
 }
 
 // What a check observes.
-type HealthCheck_Kind int32
+type InstanceHealth_Check_Kind int32
 
 const (
 	// Not set.
-	HealthCheck_KIND_UNSPECIFIED HealthCheck_Kind = 0
+	InstanceHealth_Check_KIND_UNSPECIFIED InstanceHealth_Check_Kind = 0
 	// The machine the instance runs on answers.
-	HealthCheck_HOST_REACHABLE HealthCheck_Kind = 1
+	InstanceHealth_Check_HOST_REACHABLE InstanceHealth_Check_Kind = 1
 	// The machine reports the virtual machine in the state it should be in.
-	HealthCheck_DOMAIN_STATE HealthCheck_Kind = 2
+	InstanceHealth_Check_DOMAIN_STATE InstanceHealth_Check_Kind = 2
 	// The instance answers on its network interface.
-	HealthCheck_NETWORK_REACHABLE HealthCheck_Kind = 3
+	InstanceHealth_Check_NETWORK_REACHABLE InstanceHealth_Check_Kind = 3
 	// The agent in the guest answers.
-	HealthCheck_GUEST_AGENT HealthCheck_Kind = 4
+	InstanceHealth_Check_GUEST_AGENT InstanceHealth_Check_Kind = 4
 	// The virtual machine exists on its machine.
-	HealthCheck_GUEST_PRESENT HealthCheck_Kind = 5
+	InstanceHealth_Check_GUEST_PRESENT InstanceHealth_Check_Kind = 5
 )
 
-// Enum value maps for HealthCheck_Kind.
+// Enum value maps for InstanceHealth_Check_Kind.
 var (
-	HealthCheck_Kind_name = map[int32]string{
+	InstanceHealth_Check_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
 		1: "HOST_REACHABLE",
 		2: "DOMAIN_STATE",
@@ -204,7 +204,7 @@ var (
 		4: "GUEST_AGENT",
 		5: "GUEST_PRESENT",
 	}
-	HealthCheck_Kind_value = map[string]int32{
+	InstanceHealth_Check_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED":  0,
 		"HOST_REACHABLE":    1,
 		"DOMAIN_STATE":      2,
@@ -214,112 +214,112 @@ var (
 	}
 )
 
-func (x HealthCheck_Kind) Enum() *HealthCheck_Kind {
-	p := new(HealthCheck_Kind)
+func (x InstanceHealth_Check_Kind) Enum() *InstanceHealth_Check_Kind {
+	p := new(InstanceHealth_Check_Kind)
 	*p = x
 	return p
 }
 
-func (x HealthCheck_Kind) String() string {
+func (x InstanceHealth_Check_Kind) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (HealthCheck_Kind) Descriptor() protoreflect.EnumDescriptor {
+func (InstanceHealth_Check_Kind) Descriptor() protoreflect.EnumDescriptor {
 	return file_origincloud_compute_v1beta1_instance_proto_enumTypes[2].Descriptor()
 }
 
-func (HealthCheck_Kind) Type() protoreflect.EnumType {
+func (InstanceHealth_Check_Kind) Type() protoreflect.EnumType {
 	return &file_origincloud_compute_v1beta1_instance_proto_enumTypes[2]
 }
 
-func (x HealthCheck_Kind) Number() protoreflect.EnumNumber {
+func (x InstanceHealth_Check_Kind) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use HealthCheck_Kind.Descriptor instead.
-func (HealthCheck_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{4, 0}
+// Deprecated: Use InstanceHealth_Check_Kind.Descriptor instead.
+func (InstanceHealth_Check_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{3, 0, 0}
 }
 
 // Whose a check's subject is.
-type HealthCheck_Category int32
+type InstanceHealth_Check_Category int32
 
 const (
 	// Not set.
-	HealthCheck_CATEGORY_UNSPECIFIED HealthCheck_Category = 0
+	InstanceHealth_Check_CATEGORY_UNSPECIFIED InstanceHealth_Check_Category = 0
 	// The platform underneath the instance.
-	HealthCheck_SYSTEM HealthCheck_Category = 1
+	InstanceHealth_Check_SYSTEM InstanceHealth_Check_Category = 1
 	// The instance's own operating system and network configuration.
-	HealthCheck_INSTANCE HealthCheck_Category = 2
+	InstanceHealth_Check_INSTANCE InstanceHealth_Check_Category = 2
 )
 
-// Enum value maps for HealthCheck_Category.
+// Enum value maps for InstanceHealth_Check_Category.
 var (
-	HealthCheck_Category_name = map[int32]string{
+	InstanceHealth_Check_Category_name = map[int32]string{
 		0: "CATEGORY_UNSPECIFIED",
 		1: "SYSTEM",
 		2: "INSTANCE",
 	}
-	HealthCheck_Category_value = map[string]int32{
+	InstanceHealth_Check_Category_value = map[string]int32{
 		"CATEGORY_UNSPECIFIED": 0,
 		"SYSTEM":               1,
 		"INSTANCE":             2,
 	}
 )
 
-func (x HealthCheck_Category) Enum() *HealthCheck_Category {
-	p := new(HealthCheck_Category)
+func (x InstanceHealth_Check_Category) Enum() *InstanceHealth_Check_Category {
+	p := new(InstanceHealth_Check_Category)
 	*p = x
 	return p
 }
 
-func (x HealthCheck_Category) String() string {
+func (x InstanceHealth_Check_Category) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (HealthCheck_Category) Descriptor() protoreflect.EnumDescriptor {
+func (InstanceHealth_Check_Category) Descriptor() protoreflect.EnumDescriptor {
 	return file_origincloud_compute_v1beta1_instance_proto_enumTypes[3].Descriptor()
 }
 
-func (HealthCheck_Category) Type() protoreflect.EnumType {
+func (InstanceHealth_Check_Category) Type() protoreflect.EnumType {
 	return &file_origincloud_compute_v1beta1_instance_proto_enumTypes[3]
 }
 
-func (x HealthCheck_Category) Number() protoreflect.EnumNumber {
+func (x InstanceHealth_Check_Category) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use HealthCheck_Category.Descriptor instead.
-func (HealthCheck_Category) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{4, 1}
+// Deprecated: Use InstanceHealth_Check_Category.Descriptor instead.
+func (InstanceHealth_Check_Category) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{3, 0, 1}
 }
 
 // A check's outcome.
-type HealthCheck_Outcome int32
+type InstanceHealth_Check_Outcome int32
 
 const (
 	// Not set.
-	HealthCheck_OUTCOME_UNSPECIFIED HealthCheck_Outcome = 0
+	InstanceHealth_Check_OUTCOME_UNSPECIFIED InstanceHealth_Check_Outcome = 0
 	// Passed.
-	HealthCheck_OK HealthCheck_Outcome = 1
+	InstanceHealth_Check_OK InstanceHealth_Check_Outcome = 1
 	// Failed.
-	HealthCheck_IMPAIRED HealthCheck_Outcome = 2
+	InstanceHealth_Check_IMPAIRED InstanceHealth_Check_Outcome = 2
 	// No recent observation.
-	HealthCheck_INSUFFICIENT_DATA HealthCheck_Outcome = 3
+	InstanceHealth_Check_INSUFFICIENT_DATA InstanceHealth_Check_Outcome = 3
 	// The check doesn't apply now.
-	HealthCheck_NOT_APPLICABLE HealthCheck_Outcome = 4
+	InstanceHealth_Check_NOT_APPLICABLE InstanceHealth_Check_Outcome = 4
 )
 
-// Enum value maps for HealthCheck_Outcome.
+// Enum value maps for InstanceHealth_Check_Outcome.
 var (
-	HealthCheck_Outcome_name = map[int32]string{
+	InstanceHealth_Check_Outcome_name = map[int32]string{
 		0: "OUTCOME_UNSPECIFIED",
 		1: "OK",
 		2: "IMPAIRED",
 		3: "INSUFFICIENT_DATA",
 		4: "NOT_APPLICABLE",
 	}
-	HealthCheck_Outcome_value = map[string]int32{
+	InstanceHealth_Check_Outcome_value = map[string]int32{
 		"OUTCOME_UNSPECIFIED": 0,
 		"OK":                  1,
 		"IMPAIRED":            2,
@@ -328,31 +328,31 @@ var (
 	}
 )
 
-func (x HealthCheck_Outcome) Enum() *HealthCheck_Outcome {
-	p := new(HealthCheck_Outcome)
+func (x InstanceHealth_Check_Outcome) Enum() *InstanceHealth_Check_Outcome {
+	p := new(InstanceHealth_Check_Outcome)
 	*p = x
 	return p
 }
 
-func (x HealthCheck_Outcome) String() string {
+func (x InstanceHealth_Check_Outcome) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (HealthCheck_Outcome) Descriptor() protoreflect.EnumDescriptor {
+func (InstanceHealth_Check_Outcome) Descriptor() protoreflect.EnumDescriptor {
 	return file_origincloud_compute_v1beta1_instance_proto_enumTypes[4].Descriptor()
 }
 
-func (HealthCheck_Outcome) Type() protoreflect.EnumType {
+func (InstanceHealth_Check_Outcome) Type() protoreflect.EnumType {
 	return &file_origincloud_compute_v1beta1_instance_proto_enumTypes[4]
 }
 
-func (x HealthCheck_Outcome) Number() protoreflect.EnumNumber {
+func (x InstanceHealth_Check_Outcome) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use HealthCheck_Outcome.Descriptor instead.
-func (HealthCheck_Outcome) EnumDescriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{4, 2}
+// Deprecated: Use InstanceHealth_Check_Outcome.Descriptor instead.
+func (InstanceHealth_Check_Outcome) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{3, 0, 2}
 }
 
 // A virtual machine in one zone.
@@ -754,7 +754,7 @@ type InstanceHealth struct {
 	Availability InstanceHealth_Availability `protobuf:"varint,1,opt,name=availability,proto3,enum=origincloud.compute.v1beta1.InstanceHealth_Availability" json:"availability,omitempty"`
 	// Every check, always all of them: one with nothing to report is
 	// `NOT_APPLICABLE` or `INSUFFICIENT_DATA`, never left out.
-	Checks        []*HealthCheck `protobuf:"bytes,2,rep,name=checks,proto3" json:"checks,omitempty"`
+	Checks        []*InstanceHealth_Check `protobuf:"bytes,2,rep,name=checks,proto3" json:"checks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -796,82 +796,9 @@ func (x *InstanceHealth) GetAvailability() InstanceHealth_Availability {
 	return InstanceHealth_AVAILABILITY_UNSPECIFIED
 }
 
-func (x *InstanceHealth) GetChecks() []*HealthCheck {
+func (x *InstanceHealth) GetChecks() []*InstanceHealth_Check {
 	if x != nil {
 		return x.Checks
-	}
-	return nil
-}
-
-// One health check of an instance.
-type HealthCheck struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// What the check observes.
-	Kind HealthCheck_Kind `protobuf:"varint,1,opt,name=kind,proto3,enum=origincloud.compute.v1beta1.HealthCheck_Kind" json:"kind,omitempty"`
-	// Whose the subject is, derived from `kind`.
-	Category HealthCheck_Category `protobuf:"varint,2,opt,name=category,proto3,enum=origincloud.compute.v1beta1.HealthCheck_Category" json:"category,omitempty"`
-	// Its outcome.
-	Outcome HealthCheck_Outcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=origincloud.compute.v1beta1.HealthCheck_Outcome" json:"outcome,omitempty"`
-	// When the check came to `outcome`; empty while nothing has observed it.
-	ChangeTime    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=change_time,json=changeTime,proto3" json:"change_time,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *HealthCheck) Reset() {
-	*x = HealthCheck{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *HealthCheck) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*HealthCheck) ProtoMessage() {}
-
-func (x *HealthCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use HealthCheck.ProtoReflect.Descriptor instead.
-func (*HealthCheck) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *HealthCheck) GetKind() HealthCheck_Kind {
-	if x != nil {
-		return x.Kind
-	}
-	return HealthCheck_KIND_UNSPECIFIED
-}
-
-func (x *HealthCheck) GetCategory() HealthCheck_Category {
-	if x != nil {
-		return x.Category
-	}
-	return HealthCheck_CATEGORY_UNSPECIFIED
-}
-
-func (x *HealthCheck) GetOutcome() HealthCheck_Outcome {
-	if x != nil {
-		return x.Outcome
-	}
-	return HealthCheck_OUTCOME_UNSPECIFIED
-}
-
-func (x *HealthCheck) GetChangeTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ChangeTime
 	}
 	return nil
 }
@@ -887,7 +814,7 @@ type GetInstanceRequest struct {
 
 func (x *GetInstanceRequest) Reset() {
 	*x = GetInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[5]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -899,7 +826,7 @@ func (x *GetInstanceRequest) String() string {
 func (*GetInstanceRequest) ProtoMessage() {}
 
 func (x *GetInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[5]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -912,7 +839,7 @@ func (x *GetInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstanceRequest.ProtoReflect.Descriptor instead.
 func (*GetInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{5}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetInstanceRequest) GetName() string {
@@ -938,7 +865,7 @@ type ListInstancesRequest struct {
 
 func (x *ListInstancesRequest) Reset() {
 	*x = ListInstancesRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[6]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -950,7 +877,7 @@ func (x *ListInstancesRequest) String() string {
 func (*ListInstancesRequest) ProtoMessage() {}
 
 func (x *ListInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[6]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -963,7 +890,7 @@ func (x *ListInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstancesRequest.ProtoReflect.Descriptor instead.
 func (*ListInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{6}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListInstancesRequest) GetParent() string {
@@ -1000,7 +927,7 @@ type ListInstancesResponse struct {
 
 func (x *ListInstancesResponse) Reset() {
 	*x = ListInstancesResponse{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[7]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1012,7 +939,7 @@ func (x *ListInstancesResponse) String() string {
 func (*ListInstancesResponse) ProtoMessage() {}
 
 func (x *ListInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[7]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1025,7 +952,7 @@ func (x *ListInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstancesResponse.ProtoReflect.Descriptor instead.
 func (*ListInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{7}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListInstancesResponse) GetInstances() []*Instance {
@@ -1060,7 +987,7 @@ type CreateInstanceRequest struct {
 
 func (x *CreateInstanceRequest) Reset() {
 	*x = CreateInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[8]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1072,7 +999,7 @@ func (x *CreateInstanceRequest) String() string {
 func (*CreateInstanceRequest) ProtoMessage() {}
 
 func (x *CreateInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[8]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1085,7 +1012,7 @@ func (x *CreateInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateInstanceRequest.ProtoReflect.Descriptor instead.
 func (*CreateInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{8}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateInstanceRequest) GetParent() string {
@@ -1142,7 +1069,7 @@ type LaunchInstanceRequest struct {
 
 func (x *LaunchInstanceRequest) Reset() {
 	*x = LaunchInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[9]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1154,7 +1081,7 @@ func (x *LaunchInstanceRequest) String() string {
 func (*LaunchInstanceRequest) ProtoMessage() {}
 
 func (x *LaunchInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[9]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1167,7 +1094,7 @@ func (x *LaunchInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LaunchInstanceRequest.ProtoReflect.Descriptor instead.
 func (*LaunchInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{9}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *LaunchInstanceRequest) GetParent() string {
@@ -1217,7 +1144,7 @@ type UpdateInstanceRequest struct {
 
 func (x *UpdateInstanceRequest) Reset() {
 	*x = UpdateInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[10]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1229,7 +1156,7 @@ func (x *UpdateInstanceRequest) String() string {
 func (*UpdateInstanceRequest) ProtoMessage() {}
 
 func (x *UpdateInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[10]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1242,7 +1169,7 @@ func (x *UpdateInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateInstanceRequest.ProtoReflect.Descriptor instead.
 func (*UpdateInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{10}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateInstanceRequest) GetInstance() *Instance {
@@ -1284,7 +1211,7 @@ type DeleteInstanceRequest struct {
 
 func (x *DeleteInstanceRequest) Reset() {
 	*x = DeleteInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[11]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1296,7 +1223,7 @@ func (x *DeleteInstanceRequest) String() string {
 func (*DeleteInstanceRequest) ProtoMessage() {}
 
 func (x *DeleteInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[11]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1309,7 +1236,7 @@ func (x *DeleteInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteInstanceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{11}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteInstanceRequest) GetName() string {
@@ -1340,7 +1267,7 @@ type StartInstanceRequest struct {
 
 func (x *StartInstanceRequest) Reset() {
 	*x = StartInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[12]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1352,7 +1279,7 @@ func (x *StartInstanceRequest) String() string {
 func (*StartInstanceRequest) ProtoMessage() {}
 
 func (x *StartInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[12]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1365,7 +1292,7 @@ func (x *StartInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartInstanceRequest.ProtoReflect.Descriptor instead.
 func (*StartInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{12}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *StartInstanceRequest) GetName() string {
@@ -1399,7 +1326,7 @@ type InstanceUserData struct {
 
 func (x *InstanceUserData) Reset() {
 	*x = InstanceUserData{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1411,7 +1338,7 @@ func (x *InstanceUserData) String() string {
 func (*InstanceUserData) ProtoMessage() {}
 
 func (x *InstanceUserData) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1424,7 +1351,7 @@ func (x *InstanceUserData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstanceUserData.ProtoReflect.Descriptor instead.
 func (*InstanceUserData) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{13}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *InstanceUserData) GetName() string {
@@ -1453,7 +1380,7 @@ type GetInstanceUserDataRequest struct {
 
 func (x *GetInstanceUserDataRequest) Reset() {
 	*x = GetInstanceUserDataRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1465,7 +1392,7 @@ func (x *GetInstanceUserDataRequest) String() string {
 func (*GetInstanceUserDataRequest) ProtoMessage() {}
 
 func (x *GetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1478,7 +1405,7 @@ func (x *GetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstanceUserDataRequest.ProtoReflect.Descriptor instead.
 func (*GetInstanceUserDataRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{14}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetInstanceUserDataRequest) GetName() string {
@@ -1508,7 +1435,7 @@ type SetInstanceUserDataRequest struct {
 
 func (x *SetInstanceUserDataRequest) Reset() {
 	*x = SetInstanceUserDataRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1520,7 +1447,7 @@ func (x *SetInstanceUserDataRequest) String() string {
 func (*SetInstanceUserDataRequest) ProtoMessage() {}
 
 func (x *SetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1533,7 +1460,7 @@ func (x *SetInstanceUserDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetInstanceUserDataRequest.ProtoReflect.Descriptor instead.
 func (*SetInstanceUserDataRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{15}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SetInstanceUserDataRequest) GetName() string {
@@ -1571,7 +1498,7 @@ type StopInstanceRequest struct {
 
 func (x *StopInstanceRequest) Reset() {
 	*x = StopInstanceRequest{}
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[16]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1583,7 +1510,7 @@ func (x *StopInstanceRequest) String() string {
 func (*StopInstanceRequest) ProtoMessage() {}
 
 func (x *StopInstanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[16]
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1596,7 +1523,7 @@ func (x *StopInstanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopInstanceRequest.ProtoReflect.Descriptor instead.
 func (*StopInstanceRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{16}
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *StopInstanceRequest) GetName() string {
@@ -1611,6 +1538,80 @@ func (x *StopInstanceRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+// One of the platform's own checks of the instance. A check you define
+// on an instance is a `HealthCheck` resource.
+type InstanceHealth_Check struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the check observes.
+	Kind InstanceHealth_Check_Kind `protobuf:"varint,1,opt,name=kind,proto3,enum=origincloud.compute.v1beta1.InstanceHealth_Check_Kind" json:"kind,omitempty"`
+	// Whose the subject is, derived from `kind`.
+	Category InstanceHealth_Check_Category `protobuf:"varint,2,opt,name=category,proto3,enum=origincloud.compute.v1beta1.InstanceHealth_Check_Category" json:"category,omitempty"`
+	// Its outcome.
+	Outcome InstanceHealth_Check_Outcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=origincloud.compute.v1beta1.InstanceHealth_Check_Outcome" json:"outcome,omitempty"`
+	// When the check came to `outcome`; empty while nothing has observed it.
+	ChangeTime    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=change_time,json=changeTime,proto3" json:"change_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstanceHealth_Check) Reset() {
+	*x = InstanceHealth_Check{}
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstanceHealth_Check) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstanceHealth_Check) ProtoMessage() {}
+
+func (x *InstanceHealth_Check) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_instance_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstanceHealth_Check.ProtoReflect.Descriptor instead.
+func (*InstanceHealth_Check) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_instance_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *InstanceHealth_Check) GetKind() InstanceHealth_Check_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return InstanceHealth_Check_KIND_UNSPECIFIED
+}
+
+func (x *InstanceHealth_Check) GetCategory() InstanceHealth_Check_Category {
+	if x != nil {
+		return x.Category
+	}
+	return InstanceHealth_Check_CATEGORY_UNSPECIFIED
+}
+
+func (x *InstanceHealth_Check) GetOutcome() InstanceHealth_Check_Outcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return InstanceHealth_Check_OUTCOME_UNSPECIFIED
+}
+
+func (x *InstanceHealth_Check) GetChangeTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ChangeTime
+	}
+	return nil
 }
 
 var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
@@ -1679,20 +1680,14 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x11network_interface\x18\x01 \x01(\tB4\xe2A\x01\x03\xfaA-\n" +
 	"+network.origincloudapis.eu/NetworkInterfaceR\x10networkInterface\x12/\n" +
 	"\fipv4_address\x18\x02 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x02R\vipv4Address\x12/\n" +
-	"\fipv6_address\x18\x03 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x03R\vipv6Address\"\xa8\x02\n" +
+	"\fipv6_address\x18\x03 \x01(\tB\f\xe2A\x01\x03\xe2\x8c\xcf\xd7\b\x02\b\x03R\vipv6Address\"\xad\a\n" +
 	"\x0eInstanceHealth\x12b\n" +
-	"\favailability\x18\x01 \x01(\x0e28.origincloud.compute.v1beta1.InstanceHealth.AvailabilityB\x04\xe2A\x01\x03R\favailability\x12F\n" +
-	"\x06checks\x18\x02 \x03(\v2(.origincloud.compute.v1beta1.HealthCheckB\x04\xe2A\x01\x03R\x06checks\"j\n" +
-	"\fAvailability\x12\x1c\n" +
-	"\x18AVAILABILITY_UNSPECIFIED\x10\x00\x12\r\n" +
-	"\tAVAILABLE\x10\x01\x12\f\n" +
-	"\bIMPAIRED\x10\x02\x12\v\n" +
-	"\aUNKNOWN\x10\x03\x12\x12\n" +
-	"\x0eNOT_APPLICABLE\x10\x04\"\xe4\x04\n" +
-	"\vHealthCheck\x12G\n" +
-	"\x04kind\x18\x01 \x01(\x0e2-.origincloud.compute.v1beta1.HealthCheck.KindB\x04\xe2A\x01\x03R\x04kind\x12S\n" +
-	"\bcategory\x18\x02 \x01(\x0e21.origincloud.compute.v1beta1.HealthCheck.CategoryB\x04\xe2A\x01\x03R\bcategory\x12P\n" +
-	"\aoutcome\x18\x03 \x01(\x0e20.origincloud.compute.v1beta1.HealthCheck.OutcomeB\x04\xe2A\x01\x03R\aoutcome\x12A\n" +
+	"\favailability\x18\x01 \x01(\x0e28.origincloud.compute.v1beta1.InstanceHealth.AvailabilityB\x04\xe2A\x01\x03R\favailability\x12O\n" +
+	"\x06checks\x18\x02 \x03(\v21.origincloud.compute.v1beta1.InstanceHealth.CheckB\x04\xe2A\x01\x03R\x06checks\x1a\xf9\x04\n" +
+	"\x05Check\x12P\n" +
+	"\x04kind\x18\x01 \x01(\x0e26.origincloud.compute.v1beta1.InstanceHealth.Check.KindB\x04\xe2A\x01\x03R\x04kind\x12\\\n" +
+	"\bcategory\x18\x02 \x01(\x0e2:.origincloud.compute.v1beta1.InstanceHealth.Check.CategoryB\x04\xe2A\x01\x03R\bcategory\x12Y\n" +
+	"\aoutcome\x18\x03 \x01(\x0e29.origincloud.compute.v1beta1.InstanceHealth.Check.OutcomeB\x04\xe2A\x01\x03R\aoutcome\x12A\n" +
 	"\vchange_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"changeTime\"}\n" +
 	"\x04Kind\x12\x14\n" +
@@ -1712,6 +1707,12 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x02OK\x10\x01\x12\f\n" +
 	"\bIMPAIRED\x10\x02\x12\x15\n" +
 	"\x11INSUFFICIENT_DATA\x10\x03\x12\x12\n" +
+	"\x0eNOT_APPLICABLE\x10\x04\"j\n" +
+	"\fAvailability\x12\x1c\n" +
+	"\x18AVAILABILITY_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tAVAILABLE\x10\x01\x12\f\n" +
+	"\bIMPAIRED\x10\x02\x12\v\n" +
+	"\aUNKNOWN\x10\x03\x12\x12\n" +
 	"\x0eNOT_APPLICABLE\x10\x04\"V\n" +
 	"\x12GetInstanceRequest\x12@\n" +
 	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
@@ -1806,27 +1807,27 @@ var file_origincloud_compute_v1beta1_instance_proto_msgTypes = make([]protoimpl.
 var file_origincloud_compute_v1beta1_instance_proto_goTypes = []any{
 	(Instance_State)(0),                // 0: origincloud.compute.v1beta1.Instance.State
 	(InstanceHealth_Availability)(0),   // 1: origincloud.compute.v1beta1.InstanceHealth.Availability
-	(HealthCheck_Kind)(0),              // 2: origincloud.compute.v1beta1.HealthCheck.Kind
-	(HealthCheck_Category)(0),          // 3: origincloud.compute.v1beta1.HealthCheck.Category
-	(HealthCheck_Outcome)(0),           // 4: origincloud.compute.v1beta1.HealthCheck.Outcome
+	(InstanceHealth_Check_Kind)(0),     // 2: origincloud.compute.v1beta1.InstanceHealth.Check.Kind
+	(InstanceHealth_Check_Category)(0), // 3: origincloud.compute.v1beta1.InstanceHealth.Check.Category
+	(InstanceHealth_Check_Outcome)(0),  // 4: origincloud.compute.v1beta1.InstanceHealth.Check.Outcome
 	(*Instance)(nil),                   // 5: origincloud.compute.v1beta1.Instance
 	(*BootVolume)(nil),                 // 6: origincloud.compute.v1beta1.BootVolume
 	(*InterfaceAddresses)(nil),         // 7: origincloud.compute.v1beta1.InterfaceAddresses
 	(*InstanceHealth)(nil),             // 8: origincloud.compute.v1beta1.InstanceHealth
-	(*HealthCheck)(nil),                // 9: origincloud.compute.v1beta1.HealthCheck
-	(*GetInstanceRequest)(nil),         // 10: origincloud.compute.v1beta1.GetInstanceRequest
-	(*ListInstancesRequest)(nil),       // 11: origincloud.compute.v1beta1.ListInstancesRequest
-	(*ListInstancesResponse)(nil),      // 12: origincloud.compute.v1beta1.ListInstancesResponse
-	(*CreateInstanceRequest)(nil),      // 13: origincloud.compute.v1beta1.CreateInstanceRequest
-	(*LaunchInstanceRequest)(nil),      // 14: origincloud.compute.v1beta1.LaunchInstanceRequest
-	(*UpdateInstanceRequest)(nil),      // 15: origincloud.compute.v1beta1.UpdateInstanceRequest
-	(*DeleteInstanceRequest)(nil),      // 16: origincloud.compute.v1beta1.DeleteInstanceRequest
-	(*StartInstanceRequest)(nil),       // 17: origincloud.compute.v1beta1.StartInstanceRequest
-	(*InstanceUserData)(nil),           // 18: origincloud.compute.v1beta1.InstanceUserData
-	(*GetInstanceUserDataRequest)(nil), // 19: origincloud.compute.v1beta1.GetInstanceUserDataRequest
-	(*SetInstanceUserDataRequest)(nil), // 20: origincloud.compute.v1beta1.SetInstanceUserDataRequest
-	(*StopInstanceRequest)(nil),        // 21: origincloud.compute.v1beta1.StopInstanceRequest
-	nil,                                // 22: origincloud.compute.v1beta1.Instance.TagsEntry
+	(*GetInstanceRequest)(nil),         // 9: origincloud.compute.v1beta1.GetInstanceRequest
+	(*ListInstancesRequest)(nil),       // 10: origincloud.compute.v1beta1.ListInstancesRequest
+	(*ListInstancesResponse)(nil),      // 11: origincloud.compute.v1beta1.ListInstancesResponse
+	(*CreateInstanceRequest)(nil),      // 12: origincloud.compute.v1beta1.CreateInstanceRequest
+	(*LaunchInstanceRequest)(nil),      // 13: origincloud.compute.v1beta1.LaunchInstanceRequest
+	(*UpdateInstanceRequest)(nil),      // 14: origincloud.compute.v1beta1.UpdateInstanceRequest
+	(*DeleteInstanceRequest)(nil),      // 15: origincloud.compute.v1beta1.DeleteInstanceRequest
+	(*StartInstanceRequest)(nil),       // 16: origincloud.compute.v1beta1.StartInstanceRequest
+	(*InstanceUserData)(nil),           // 17: origincloud.compute.v1beta1.InstanceUserData
+	(*GetInstanceUserDataRequest)(nil), // 18: origincloud.compute.v1beta1.GetInstanceUserDataRequest
+	(*SetInstanceUserDataRequest)(nil), // 19: origincloud.compute.v1beta1.SetInstanceUserDataRequest
+	(*StopInstanceRequest)(nil),        // 20: origincloud.compute.v1beta1.StopInstanceRequest
+	nil,                                // 21: origincloud.compute.v1beta1.Instance.TagsEntry
+	(*InstanceHealth_Check)(nil),       // 22: origincloud.compute.v1beta1.InstanceHealth.Check
 	(*timestamppb.Timestamp)(nil),      // 23: google.protobuf.Timestamp
 	(*LocalDisk)(nil),                  // 24: origincloud.compute.v1beta1.LocalDisk
 	(ShutdownBehavior)(0),              // 25: origincloud.compute.v1beta1.ShutdownBehavior
@@ -1839,40 +1840,40 @@ var file_origincloud_compute_v1beta1_instance_proto_depIdxs = []int32{
 	0,  // 1: origincloud.compute.v1beta1.Instance.state:type_name -> origincloud.compute.v1beta1.Instance.State
 	8,  // 2: origincloud.compute.v1beta1.Instance.health:type_name -> origincloud.compute.v1beta1.InstanceHealth
 	23, // 3: origincloud.compute.v1beta1.Instance.create_time:type_name -> google.protobuf.Timestamp
-	22, // 4: origincloud.compute.v1beta1.Instance.tags:type_name -> origincloud.compute.v1beta1.Instance.TagsEntry
+	21, // 4: origincloud.compute.v1beta1.Instance.tags:type_name -> origincloud.compute.v1beta1.Instance.TagsEntry
 	7,  // 5: origincloud.compute.v1beta1.Instance.interface_addresses:type_name -> origincloud.compute.v1beta1.InterfaceAddresses
 	24, // 6: origincloud.compute.v1beta1.Instance.local_disks:type_name -> origincloud.compute.v1beta1.LocalDisk
 	25, // 7: origincloud.compute.v1beta1.Instance.shutdown_behavior:type_name -> origincloud.compute.v1beta1.ShutdownBehavior
 	1,  // 8: origincloud.compute.v1beta1.InstanceHealth.availability:type_name -> origincloud.compute.v1beta1.InstanceHealth.Availability
-	9,  // 9: origincloud.compute.v1beta1.InstanceHealth.checks:type_name -> origincloud.compute.v1beta1.HealthCheck
-	2,  // 10: origincloud.compute.v1beta1.HealthCheck.kind:type_name -> origincloud.compute.v1beta1.HealthCheck.Kind
-	3,  // 11: origincloud.compute.v1beta1.HealthCheck.category:type_name -> origincloud.compute.v1beta1.HealthCheck.Category
-	4,  // 12: origincloud.compute.v1beta1.HealthCheck.outcome:type_name -> origincloud.compute.v1beta1.HealthCheck.Outcome
-	23, // 13: origincloud.compute.v1beta1.HealthCheck.change_time:type_name -> google.protobuf.Timestamp
-	5,  // 14: origincloud.compute.v1beta1.ListInstancesResponse.instances:type_name -> origincloud.compute.v1beta1.Instance
-	5,  // 15: origincloud.compute.v1beta1.CreateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	26, // 16: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
-	5,  // 17: origincloud.compute.v1beta1.UpdateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	27, // 18: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	10, // 19: origincloud.compute.v1beta1.InstanceService.GetInstance:input_type -> origincloud.compute.v1beta1.GetInstanceRequest
-	11, // 20: origincloud.compute.v1beta1.InstanceService.ListInstances:input_type -> origincloud.compute.v1beta1.ListInstancesRequest
-	13, // 21: origincloud.compute.v1beta1.InstanceService.CreateInstance:input_type -> origincloud.compute.v1beta1.CreateInstanceRequest
-	14, // 22: origincloud.compute.v1beta1.InstanceService.LaunchInstance:input_type -> origincloud.compute.v1beta1.LaunchInstanceRequest
-	15, // 23: origincloud.compute.v1beta1.InstanceService.UpdateInstance:input_type -> origincloud.compute.v1beta1.UpdateInstanceRequest
-	16, // 24: origincloud.compute.v1beta1.InstanceService.DeleteInstance:input_type -> origincloud.compute.v1beta1.DeleteInstanceRequest
-	17, // 25: origincloud.compute.v1beta1.InstanceService.StartInstance:input_type -> origincloud.compute.v1beta1.StartInstanceRequest
-	21, // 26: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
-	19, // 27: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:input_type -> origincloud.compute.v1beta1.GetInstanceUserDataRequest
-	20, // 28: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:input_type -> origincloud.compute.v1beta1.SetInstanceUserDataRequest
+	22, // 9: origincloud.compute.v1beta1.InstanceHealth.checks:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check
+	5,  // 10: origincloud.compute.v1beta1.ListInstancesResponse.instances:type_name -> origincloud.compute.v1beta1.Instance
+	5,  // 11: origincloud.compute.v1beta1.CreateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
+	26, // 12: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
+	5,  // 13: origincloud.compute.v1beta1.UpdateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
+	27, // 14: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 15: origincloud.compute.v1beta1.InstanceHealth.Check.kind:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Kind
+	3,  // 16: origincloud.compute.v1beta1.InstanceHealth.Check.category:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Category
+	4,  // 17: origincloud.compute.v1beta1.InstanceHealth.Check.outcome:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Outcome
+	23, // 18: origincloud.compute.v1beta1.InstanceHealth.Check.change_time:type_name -> google.protobuf.Timestamp
+	9,  // 19: origincloud.compute.v1beta1.InstanceService.GetInstance:input_type -> origincloud.compute.v1beta1.GetInstanceRequest
+	10, // 20: origincloud.compute.v1beta1.InstanceService.ListInstances:input_type -> origincloud.compute.v1beta1.ListInstancesRequest
+	12, // 21: origincloud.compute.v1beta1.InstanceService.CreateInstance:input_type -> origincloud.compute.v1beta1.CreateInstanceRequest
+	13, // 22: origincloud.compute.v1beta1.InstanceService.LaunchInstance:input_type -> origincloud.compute.v1beta1.LaunchInstanceRequest
+	14, // 23: origincloud.compute.v1beta1.InstanceService.UpdateInstance:input_type -> origincloud.compute.v1beta1.UpdateInstanceRequest
+	15, // 24: origincloud.compute.v1beta1.InstanceService.DeleteInstance:input_type -> origincloud.compute.v1beta1.DeleteInstanceRequest
+	16, // 25: origincloud.compute.v1beta1.InstanceService.StartInstance:input_type -> origincloud.compute.v1beta1.StartInstanceRequest
+	20, // 26: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
+	18, // 27: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:input_type -> origincloud.compute.v1beta1.GetInstanceUserDataRequest
+	19, // 28: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:input_type -> origincloud.compute.v1beta1.SetInstanceUserDataRequest
 	5,  // 29: origincloud.compute.v1beta1.InstanceService.GetInstance:output_type -> origincloud.compute.v1beta1.Instance
-	12, // 30: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
+	11, // 30: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
 	28, // 31: origincloud.compute.v1beta1.InstanceService.CreateInstance:output_type -> google.longrunning.Operation
 	28, // 32: origincloud.compute.v1beta1.InstanceService.LaunchInstance:output_type -> google.longrunning.Operation
 	28, // 33: origincloud.compute.v1beta1.InstanceService.UpdateInstance:output_type -> google.longrunning.Operation
 	28, // 34: origincloud.compute.v1beta1.InstanceService.DeleteInstance:output_type -> google.longrunning.Operation
 	28, // 35: origincloud.compute.v1beta1.InstanceService.StartInstance:output_type -> google.longrunning.Operation
 	28, // 36: origincloud.compute.v1beta1.InstanceService.StopInstance:output_type -> google.longrunning.Operation
-	18, // 37: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:output_type -> origincloud.compute.v1beta1.InstanceUserData
+	17, // 37: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:output_type -> origincloud.compute.v1beta1.InstanceUserData
 	28, // 38: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:output_type -> google.longrunning.Operation
 	29, // [29:39] is the sub-list for method output_type
 	19, // [19:29] is the sub-list for method input_type
