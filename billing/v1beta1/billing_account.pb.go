@@ -849,7 +849,10 @@ func (x *UpdateBillingAccountRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteBillingAccountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The billing account to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id succeeds as the first request did and
+	// deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -887,6 +890,13 @@ func (*DeleteBillingAccountRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteBillingAccountRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteBillingAccountRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -1491,10 +1501,12 @@ const file_origincloud_billing_v1beta1_billing_account_proto_rawDesc = "" +
 	"\x1bUpdateBillingAccountRequest\x12Z\n" +
 	"\x0fbilling_account\x18\x01 \x01(\v2+.origincloud.billing.v1beta1.BillingAccountB\x04\xe2A\x01\x02R\x0ebillingAccount\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"e\n" +
+	"updateMask\"\x92\x01\n" +
 	"\x1bDeleteBillingAccountRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
-	")billing.origincloudapis.eu/BillingAccountR\x04name\"h\n" +
+	")billing.origincloudapis.eu/BillingAccountR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"h\n" +
 	"\x1eStartPaymentMethodSetupRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")billing.origincloudapis.eu/BillingAccountR\x04name\"J\n" +

@@ -445,7 +445,10 @@ func (x *UpdateOrganizationRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteOrganizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The organization to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id succeeds as the first request did and
+	// deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -483,6 +486,13 @@ func (*DeleteOrganizationRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteOrganizationRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteOrganizationRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -571,10 +581,12 @@ const file_origincloud_resourcemanager_v1beta1_organization_proto_rawDesc = "" +
 	"\x19UpdateOrganizationRequest\x12[\n" +
 	"\forganization\x18\x01 \x01(\v21.origincloud.resourcemanager.v1beta1.OrganizationB\x04\xe2A\x01\x02R\forganization\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"i\n" +
+	"updateMask\"\x96\x01\n" +
 	"\x19DeleteOrganizationRequest\x12L\n" +
 	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
-	"/resourcemanager.origincloudapis.eu/OrganizationR\x04name\"p\n" +
+	"/resourcemanager.origincloudapis.eu/OrganizationR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"p\n" +
 	"\x1bGetOrganizationQuotaRequest\x12Q\n" +
 	"\x04name\x18\x01 \x01(\tB=\xe2A\x01\x02\xfaA6\n" +
 	"4resourcemanager.origincloudapis.eu/OrganizationQuotaR\x04name2\xbd\t\n" +

@@ -508,7 +508,10 @@ func (x *RenewGrantRequest) GetTtl() *durationpb.Duration {
 type DeleteGrantRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The grant to end.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id within a day is answered as the
+	// first request was, instead of retiring the grant again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -546,6 +549,13 @@ func (*DeleteGrantRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteGrantRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteGrantRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -596,10 +606,12 @@ const file_origincloud_kms_v1beta1_grant_proto_rawDesc = "" +
 	"\x11RenewGrantRequest\x129\n" +
 	"\x04name\x18\x01 \x01(\tB%\xe2A\x01\x02\xfaA\x1e\n" +
 	"\x1ckms.origincloudapis.eu/GrantR\x04name\x121\n" +
-	"\x03ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x03ttl\"O\n" +
+	"\x03ttl\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x03ttl\"|\n" +
 	"\x12DeleteGrantRequest\x129\n" +
 	"\x04name\x18\x01 \x01(\tB%\xe2A\x01\x02\xfaA\x1e\n" +
-	"\x1ckms.origincloudapis.eu/GrantR\x04name2\xec\x06\n" +
+	"\x1ckms.origincloudapis.eu/GrantR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xec\x06\n" +
 	"\fGrantService\x12\x99\x01\n" +
 	"\bGetGrant\x12(.origincloud.kms.v1beta1.GetGrantRequest\x1a\x1e.origincloud.kms.v1beta1.Grant\"C\xdaA\x04name\x82\xd3\xe4\x93\x026\x124/v1beta1/{name=projects/*/regions/*/keys/*/grants/*}\x12\xac\x01\n" +
 	"\n" +

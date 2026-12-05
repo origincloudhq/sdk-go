@@ -171,6 +171,10 @@ func (c *ProjectClient) UpdateProject(ctx context.Context, req *UpdateProjectReq
 // its quota and every role granted on it go with it; roles granted on the
 // organization stay.
 func (c *ProjectClient) DeleteProject(ctx context.Context, req *DeleteProjectRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteProjectRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "resourcemanager")
 	if err != nil {
 		return nil, err
@@ -189,9 +193,10 @@ func (c *ProjectClient) DeleteProject(ctx context.Context, req *DeleteProjectReq
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}
