@@ -95,6 +95,8 @@ type NetworkInterface struct {
 	// them. The interface admits the traffic any of them allows. With none,
 	// it admits and sends nothing except replies to its own traffic and
 	// address resolution (ARP and IPv6 neighbor discovery): it is closed.
+	// An interface is created in no security group: a create request that
+	// sets this field is refused with `INVALID_ARGUMENT`.
 	SecurityGroups []string `protobuf:"bytes,4,rep,name=security_groups,json=securityGroups,proto3" json:"security_groups,omitempty"`
 	// Whether a packet the instance sends must carry the interface's own
 	// MAC and IP address as its source; `true` when left unset. Turn it off
