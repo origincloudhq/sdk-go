@@ -511,7 +511,9 @@ func (x *UpdateLaunchTemplateRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteLaunchTemplateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The launch template to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -549,6 +551,13 @@ func (*DeleteLaunchTemplateRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteLaunchTemplateRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteLaunchTemplateRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -751,7 +760,9 @@ type DeleteLaunchTemplateVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The version to delete, `projects/{project}/launchTemplates/{launch_template}@{version}`
 	// with the version's number.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -789,6 +800,13 @@ func (*DeleteLaunchTemplateVersionRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteLaunchTemplateVersionRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteLaunchTemplateVersionRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -1295,10 +1313,12 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x1bUpdateLaunchTemplateRequest\x12Z\n" +
 	"\x0flaunch_template\x18\x01 \x01(\v2+.origincloud.compute.v1beta1.LaunchTemplateB\x04\xe2A\x01\x02R\x0elaunchTemplate\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"e\n" +
+	"updateMask\"\x92\x01\n" +
 	"\x1bDeleteLaunchTemplateRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
-	")compute.origincloudapis.eu/LaunchTemplateR\x04name\"\xd5\x01\n" +
+	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd5\x01\n" +
 	"\"CreateLaunchTemplateVersionRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12g\n" +
@@ -1311,10 +1331,12 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xa4\x01\n" +
 	"\"ListLaunchTemplateVersionsResponse\x12V\n" +
 	"\x10launch_templates\x18\x01 \x03(\v2+.origincloud.compute.v1beta1.LaunchTemplateR\x0flaunchTemplates\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"l\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x99\x01\n" +
 	"\"DeleteLaunchTemplateVersionRequest\x12F\n" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
-	")compute.origincloudapis.eu/LaunchTemplateR\x04name\"\xf9\a\n" +
+	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf9\a\n" +
 	"\x12LaunchTemplateData\x12U\n" +
 	"\rinstance_type\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\finstanceType\x12?\n" +

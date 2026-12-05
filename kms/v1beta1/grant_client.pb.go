@@ -197,6 +197,10 @@ func (c *GrantClient) RenewGrant(ctx context.Context, req *RenewGrantRequest) (*
 // DeleteGrant ends a grant before it expires: from then on it opens nothing. Needs
 // `kms.grant.delete` on the project.
 func (c *GrantClient) DeleteGrant(ctx context.Context, req *DeleteGrantRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteGrantRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
 		return nil, err
@@ -215,9 +219,10 @@ func (c *GrantClient) DeleteGrant(ctx context.Context, req *DeleteGrantRequest) 
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

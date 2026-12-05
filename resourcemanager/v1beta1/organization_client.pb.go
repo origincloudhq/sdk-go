@@ -170,6 +170,10 @@ func (c *OrganizationClient) UpdateOrganization(ctx context.Context, req *Update
 // billing accounts stay, with their spend limits, so the last period can
 // still be invoiced.
 func (c *OrganizationClient) DeleteOrganization(ctx context.Context, req *DeleteOrganizationRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteOrganizationRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "resourcemanager")
 	if err != nil {
 		return nil, err
@@ -188,9 +192,10 @@ func (c *OrganizationClient) DeleteOrganization(ctx context.Context, req *Delete
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

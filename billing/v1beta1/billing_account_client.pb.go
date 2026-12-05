@@ -199,6 +199,10 @@ func (c *BillingAccountClient) UpdateBillingAccount(ctx context.Context, req *Up
 // has a spend limit (remove it first). Needs
 // `admin.billing_account.delete` on the organization.
 func (c *BillingAccountClient) DeleteBillingAccount(ctx context.Context, req *DeleteBillingAccountRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteBillingAccountRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "billing")
 	if err != nil {
 		return nil, err
@@ -217,9 +221,10 @@ func (c *BillingAccountClient) DeleteBillingAccount(ctx context.Context, req *De
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

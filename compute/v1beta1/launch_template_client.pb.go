@@ -197,6 +197,10 @@ func (c *LaunchTemplateClient) UpdateLaunchTemplate(ctx context.Context, req *Up
 // DeleteLaunchTemplate deletes a launch template and every version of it. Instances launched
 // from it keep running.
 func (c *LaunchTemplateClient) DeleteLaunchTemplate(ctx context.Context, req *DeleteLaunchTemplateRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteLaunchTemplateRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
 	if err != nil {
 		return nil, err
@@ -215,9 +219,10 @@ func (c *LaunchTemplateClient) DeleteLaunchTemplate(ctx context.Context, req *De
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}
@@ -314,6 +319,10 @@ func (c *LaunchTemplateClient) AllLaunchTemplateVersions(ctx context.Context, re
 // set another default first. A deleted version's number is never given
 // to another version.
 func (c *LaunchTemplateClient) DeleteLaunchTemplateVersion(ctx context.Context, req *DeleteLaunchTemplateVersionRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteLaunchTemplateVersionRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
 	if err != nil {
 		return nil, err
@@ -332,9 +341,10 @@ func (c *LaunchTemplateClient) DeleteLaunchTemplateVersion(ctx context.Context, 
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1 + ":deleteVersion",
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1 + ":deleteVersion",
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

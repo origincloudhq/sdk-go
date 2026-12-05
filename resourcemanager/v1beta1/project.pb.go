@@ -427,7 +427,10 @@ func (x *UpdateProjectRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The project to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id succeeds as the first request did and
+	// deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -465,6 +468,13 @@ func (*DeleteProjectRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteProjectRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteProjectRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -608,10 +618,12 @@ const file_origincloud_resourcemanager_v1beta1_project_proto_rawDesc = "" +
 	"\x14UpdateProjectRequest\x12L\n" +
 	"\aproject\x18\x01 \x01(\v2,.origincloud.resourcemanager.v1beta1.ProjectB\x04\xe2A\x01\x02R\aproject\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"_\n" +
+	"updateMask\"\x8c\x01\n" +
 	"\x14DeleteProjectRequest\x12G\n" +
 	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
-	"*resourcemanager.origincloudapis.eu/ProjectR\x04name\"f\n" +
+	"*resourcemanager.origincloudapis.eu/ProjectR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"f\n" +
 	"\x16GetProjectQuotaRequest\x12L\n" +
 	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/resourcemanager.origincloudapis.eu/ProjectQuotaR\x04name\"\xbc\x01\n" +

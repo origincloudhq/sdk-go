@@ -186,6 +186,10 @@ func (c *ImageClient) UpdateImage(ctx context.Context, req *UpdateImageRequest) 
 
 // DeleteImage deletes an image. Instances launched from it are unaffected.
 func (c *ImageClient) DeleteImage(ctx context.Context, req *DeleteImageRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteImageRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
 	if err != nil {
 		return nil, err
@@ -204,9 +208,10 @@ func (c *ImageClient) DeleteImage(ctx context.Context, req *DeleteImageRequest) 
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

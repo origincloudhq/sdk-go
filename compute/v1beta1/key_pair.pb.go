@@ -408,7 +408,9 @@ func (x *UpdateKeyPairRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteKeyPairRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key pair to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -446,6 +448,13 @@ func (*DeleteKeyPairRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteKeyPairRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteKeyPairRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -488,10 +497,12 @@ const file_origincloud_compute_v1beta1_key_pair_proto_rawDesc = "" +
 	"\x14UpdateKeyPairRequest\x12E\n" +
 	"\bkey_pair\x18\x01 \x01(\v2$.origincloud.compute.v1beta1.KeyPairB\x04\xe2A\x01\x02R\akeyPair\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"W\n" +
+	"updateMask\"\x84\x01\n" +
 	"\x14DeleteKeyPairRequest\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
-	"\"compute.origincloudapis.eu/KeyPairR\x04name2\x85\a\n" +
+	"\"compute.origincloudapis.eu/KeyPairR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x85\a\n" +
 	"\x0eKeyPairService\x12\x98\x01\n" +
 	"\n" +
 	"GetKeyPair\x12..origincloud.compute.v1beta1.GetKeyPairRequest\x1a$.origincloud.compute.v1beta1.KeyPair\"4\xdaA\x04name\x82\xd3\xe4\x93\x02'\x12%/v1beta1/{name=projects/*/keyPairs/*}\x12\xab\x01\n" +

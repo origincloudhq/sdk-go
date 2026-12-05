@@ -678,7 +678,9 @@ func (x *UpdateImageRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type DeleteImageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The image to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID; a repeat with the same id deletes nothing again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -716,6 +718,13 @@ func (*DeleteImageRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteImageRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteImageRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -782,10 +791,12 @@ const file_origincloud_compute_v1beta1_image_proto_rawDesc = "" +
 	"\x12UpdateImageRequest\x12>\n" +
 	"\x05image\x18\x01 \x01(\v2\".origincloud.compute.v1beta1.ImageB\x04\xe2A\x01\x02R\x05image\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\"S\n" +
+	"updateMask\"\x80\x01\n" +
 	"\x12DeleteImageRequest\x12=\n" +
 	"\x04name\x18\x01 \x01(\tB)\xe2A\x01\x02\xfaA\"\n" +
-	" compute.origincloudapis.eu/ImageR\x04name2\xf6\x06\n" +
+	" compute.origincloudapis.eu/ImageR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xf6\x06\n" +
 	"\fImageService\x12\x98\x01\n" +
 	"\bGetImage\x12,.origincloud.compute.v1beta1.GetImageRequest\x1a\".origincloud.compute.v1beta1.Image\":\xdaA\x04name\x82\xd3\xe4\x93\x02-\x12+/v1beta1/{name=projects/*/zones/*/images/*}\x12\xab\x01\n" +
 	"\n" +
