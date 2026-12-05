@@ -169,6 +169,10 @@ func (c *ServiceAccountClient) CreateServiceAccount(ctx context.Context, req *Cr
 // account succeeds. Needs `iam.service_account.revoke` on the
 // organization.
 func (c *ServiceAccountClient) DeleteServiceAccount(ctx context.Context, req *DeleteServiceAccountRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteServiceAccountRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
@@ -187,9 +191,10 @@ func (c *ServiceAccountClient) DeleteServiceAccount(ctx context.Context, req *De
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

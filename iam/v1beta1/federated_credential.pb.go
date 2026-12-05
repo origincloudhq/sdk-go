@@ -455,7 +455,10 @@ func (x *CreateFederatedCredentialRequest) GetRequestId() string {
 type DeleteFederatedCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The federated credential to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID. A repeat of the request with the same `request_id` within a
+	// day succeeds as the first did, without deleting again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -493,6 +496,13 @@ func (*DeleteFederatedCredentialRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteFederatedCredentialRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteFederatedCredentialRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -543,10 +553,12 @@ const file_origincloud_iam_v1beta1_federated_credential_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\x12*iam.origincloudapis.eu/FederatedCredentialR\x06parent\x12e\n" +
 	"\x14federated_credential\x18\x02 \x01(\v2,.origincloud.iam.v1beta1.FederatedCredentialB\x04\xe2A\x01\x02R\x13federatedCredential\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"k\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x98\x01\n" +
 	" DeleteFederatedCredentialRequest\x12G\n" +
 	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
-	"*iam.origincloudapis.eu/FederatedCredentialR\x04name2\xd6\a\n" +
+	"*iam.origincloudapis.eu/FederatedCredentialR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xd6\a\n" +
 	"\x1aFederatedCredentialService\x12\xd7\x01\n" +
 	"\x16GetFederatedCredential\x126.origincloud.iam.v1beta1.GetFederatedCredentialRequest\x1a,.origincloud.iam.v1beta1.FederatedCredential\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{name=organizations/*/serviceAccounts/*/federatedCredentials/*}\x12\xea\x01\n" +
 	"\x18ListFederatedCredentials\x128.origincloud.iam.v1beta1.ListFederatedCredentialsRequest\x1a9.origincloud.iam.v1beta1.ListFederatedCredentialsResponse\"Y\xdaA\x06parent\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{parent=organizations/*/serviceAccounts/*}/federatedCredentials\x12\x8b\x02\n" +

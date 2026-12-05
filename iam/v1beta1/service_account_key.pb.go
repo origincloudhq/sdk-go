@@ -498,7 +498,10 @@ func (x *CreateServiceAccountKeyRequest) GetRequestId() string {
 type DeleteServiceAccountKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID. A repeat of the request with the same `request_id` within a
+	// day succeeds as the first did, without deleting again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -536,6 +539,13 @@ func (*DeleteServiceAccountKeyRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteServiceAccountKeyRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteServiceAccountKeyRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -583,10 +593,12 @@ const file_origincloud_iam_v1beta1_service_account_key_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\x12(iam.origincloudapis.eu/ServiceAccountKeyR\x06parent\x12`\n" +
 	"\x13service_account_key\x18\x02 \x01(\v2*.origincloud.iam.v1beta1.ServiceAccountKeyB\x04\xe2A\x01\x02R\x11serviceAccountKey\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"g\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x94\x01\n" +
 	"\x1eDeleteServiceAccountKeyRequest\x12E\n" +
 	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
-	"(iam.origincloudapis.eu/ServiceAccountKeyR\x04name2\xfb\x06\n" +
+	"(iam.origincloudapis.eu/ServiceAccountKeyR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xfb\x06\n" +
 	"\x18ServiceAccountKeyService\x12\xc1\x01\n" +
 	"\x14GetServiceAccountKey\x124.origincloud.iam.v1beta1.GetServiceAccountKeyRequest\x1a*.origincloud.iam.v1beta1.ServiceAccountKey\"G\xdaA\x04name\x82\xd3\xe4\x93\x02:\x128/v1beta1/{name=organizations/*/serviceAccounts/*/keys/*}\x12\xd4\x01\n" +
 	"\x16ListServiceAccountKeys\x126.origincloud.iam.v1beta1.ListServiceAccountKeysRequest\x1a7.origincloud.iam.v1beta1.ListServiceAccountKeysResponse\"I\xdaA\x06parent\x82\xd3\xe4\x93\x02:\x128/v1beta1/{parent=organizations/*/serviceAccounts/*}/keys\x12\xf2\x01\n" +

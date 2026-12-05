@@ -174,6 +174,10 @@ func (c *FederatedCredentialClient) CreateFederatedCredential(ctx context.Contex
 // next request. It stays readable as `DELETED`. Deleting a deleted one
 // succeeds. Needs `iam.service_account.revoke` on the organization.
 func (c *FederatedCredentialClient) DeleteFederatedCredential(ctx context.Context, req *DeleteFederatedCredentialRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteFederatedCredentialRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
@@ -192,9 +196,10 @@ func (c *FederatedCredentialClient) DeleteFederatedCredential(ctx context.Contex
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}

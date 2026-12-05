@@ -324,6 +324,10 @@ func (c *RoleClient) UpdateRole(ctx context.Context, req *UpdateRoleRequest) (*R
 // nothing. A predefined role is refused with `CONFLICT`. Needs
 // `iam.role.delete` on the role's parent.
 func (c *RoleClient) DeleteRole(ctx context.Context, req *DeleteRoleRequest) (*Role, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteRoleRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
@@ -340,9 +344,10 @@ func (c *RoleClient) DeleteRole(ctx context.Context, req *DeleteRoleRequest) (*R
 			return nil, err
 		}
 		request = core.Request{
-			Method: http.MethodDelete,
-			Path:   "/v1beta1/" + core.EscapePath(n0),
-			Query:  query,
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
 		}
 	case core.PathMatches(n0, "projects/*/roles/*"):
 		query, err := core.Query(req, "name")
@@ -350,9 +355,10 @@ func (c *RoleClient) DeleteRole(ctx context.Context, req *DeleteRoleRequest) (*R
 			return nil, err
 		}
 		request = core.Request{
-			Method: http.MethodDelete,
-			Path:   "/v1beta1/" + core.EscapePath(n0),
-			Query:  query,
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
 		}
 	case core.PathMatches(n0, "roles/*"):
 		query, err := core.Query(req, "name")
@@ -360,9 +366,10 @@ func (c *RoleClient) DeleteRole(ctx context.Context, req *DeleteRoleRequest) (*R
 			return nil, err
 		}
 		request = core.Request{
-			Method: http.MethodDelete,
-			Path:   "/v1beta1/" + core.EscapePath(n0),
-			Query:  query,
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
 		}
 	default:
 		return nil, core.UnmatchedPath(
