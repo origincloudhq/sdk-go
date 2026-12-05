@@ -500,7 +500,10 @@ func (x *CreateServiceAccountRequest) GetRequestId() string {
 type DeleteServiceAccountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The service account to delete.
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A UUID. A repeat of the request with the same `request_id` within a
+	// day succeeds as the first did, without deleting again.
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -538,6 +541,13 @@ func (*DeleteServiceAccountRequest) Descriptor() ([]byte, []int) {
 func (x *DeleteServiceAccountRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteServiceAccountRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
 	}
 	return ""
 }
@@ -588,10 +598,12 @@ const file_origincloud_iam_v1beta1_service_account_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%iam.origincloudapis.eu/ServiceAccountR\x06parent\x12V\n" +
 	"\x0fservice_account\x18\x02 \x01(\v2'.origincloud.iam.v1beta1.ServiceAccountB\x04\xe2A\x01\x02R\x0eserviceAccount\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestIdJ\x04\b\x04\x10\x05R\x0fsecret_lifetime\"a\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestIdJ\x04\b\x04\x10\x05R\x0fsecret_lifetime\"\x8e\x01\n" +
 	"\x1bDeleteServiceAccountRequest\x12B\n" +
 	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
-	"%iam.origincloudapis.eu/ServiceAccountR\x04name2\xb3\x06\n" +
+	"%iam.origincloudapis.eu/ServiceAccountR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb3\x06\n" +
 	"\x15ServiceAccountService\x12\xb1\x01\n" +
 	"\x11GetServiceAccount\x121.origincloud.iam.v1beta1.GetServiceAccountRequest\x1a'.origincloud.iam.v1beta1.ServiceAccount\"@\xdaA\x04name\x82\xd3\xe4\x93\x023\x121/v1beta1/{name=organizations/*/serviceAccounts/*}\x12\xc4\x01\n" +
 	"\x13ListServiceAccounts\x123.origincloud.iam.v1beta1.ListServiceAccountsRequest\x1a4.origincloud.iam.v1beta1.ListServiceAccountsResponse\"B\xdaA\x06parent\x82\xd3\xe4\x93\x023\x121/v1beta1/{parent=organizations/*}/serviceAccounts\x12\xda\x01\n" +

@@ -175,6 +175,10 @@ func (c *ServiceAccountKeyClient) CreateServiceAccountKey(ctx context.Context, r
 // deleted one succeeds. Needs `iam.service_account_key.delete` on the
 // organization.
 func (c *ServiceAccountKeyClient) DeleteServiceAccountKey(ctx context.Context, req *DeleteServiceAccountKeyRequest) (*emptypb.Empty, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteServiceAccountKeyRequest)
+		req.RequestId = core.NewRequestID()
+	}
 	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
@@ -193,9 +197,10 @@ func (c *ServiceAccountKeyClient) DeleteServiceAccountKey(ctx context.Context, r
 	}
 	out := new(emptypb.Empty)
 	if err := c.service.Call(ctx, core.Request{
-		Method: http.MethodDelete,
-		Path:   "/v1beta1/" + p1,
-		Query:  query,
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
 	}
