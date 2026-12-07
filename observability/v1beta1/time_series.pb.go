@@ -5,7 +5,7 @@
 // source: origincloud/observability/v1beta1/time_series.proto
 
 // The metrics the platform collects for a project's compute instances,
-// volumes and network interfaces.
+// health checks, volumes and network interfaces.
 
 package observabilityv1beta1
 
@@ -89,6 +89,8 @@ type QueryTimeSeriesRequest struct {
 	// The full name of the resource whose metrics to return, in `parent`: an
 	// instance,
 	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}`,
+	// a health check,
+	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}/healthChecks/{health_check}`,
 	// a volume,
 	// `//pvs.origincloudapis.eu/projects/{project}/zones/{zone}/volumes/{volume}`,
 	// or a network interface,
