@@ -66,8 +66,9 @@ func (c *RouteClient) GetRoute(ctx context.Context, req *GetRouteRequest) (*Rout
 	return out, nil
 }
 
-// ListRoutes lists a route table's routes, oldest first. Its local routes aren't
-// listed: they are the table's `local_routes`.
+// ListRoutes lists a route table's routes, oldest first, then the routes of the
+// gateway endpoints attached to it. Its local routes aren't listed: they
+// are the table's `local_routes`.
 func (c *RouteClient) ListRoutes(ctx context.Context, req *ListRoutesRequest) (*ListRoutesResponse, error) {
 	n1, err := c.service.RelativeName("parent", req.GetParent(), "network")
 	if err != nil {
@@ -123,7 +124,9 @@ func (c *RouteClient) AllRoutes(ctx context.Context, req *ListRoutesRequest) ite
 }
 
 // CreateRoute adds a route to a route table. Refused with `FAILED_PRECONDITION` when
-// the table has a route to the same destination. The operation is done
+// the table has a route to the same destination, and with
+// `INVALID_ARGUMENT` for a route to a gateway endpoint or to exactly a
+// gateway endpoint service's address `/32`. The operation is done
 // once the change is recorded; the network applies it within seconds.
 //
 // It answers with an operation to wait on, whose result is the Route.
@@ -161,8 +164,11 @@ func (c *RouteClient) CreateRoute(ctx context.Context, req *CreateRouteRequest) 
 	return core.NewOperation[*Route](c.service, out), nil
 }
 
-// DeleteRoute removes a route from its route table. The operation is done once the
-// change is recorded; the network applies it within seconds.
+// DeleteRoute removes a route from its route table. A gateway endpoint's route is
+// refused with `FAILED_PRECONDITION` naming the endpoint: it goes when
+// the table is detached from the endpoint, or the endpoint is deleted.
+// The operation is done once the change is recorded; the network applies
+// it within seconds.
 //
 // It answers with an operation to wait on, which has no result.
 func (c *RouteClient) DeleteRoute(ctx context.Context, req *DeleteRouteRequest) (*core.Operation[*emptypb.Empty], error) {
