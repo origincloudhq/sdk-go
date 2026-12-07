@@ -27,7 +27,8 @@ const (
 
 // A route: traffic to `destination` leaves through one gateway. Set exactly
 // one of `internet_gateway`, `nat_gateway` and `vpn_gateway`: they are the
-// oneof `target`.
+// oneof `target`. Its fourth member, `vpc_endpoint`, is output only: the
+// route a gateway endpoint adds to each route table it is attached to.
 type Route struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The route's resource name.
@@ -37,7 +38,10 @@ type Route struct {
 	// all-zero address and prefix length 0, or the IPv6 one, `::/0`; to a NAT
 	// gateway, the IPv4 default route only; to a VPN gateway, any IPv4 block
 	// but the default that doesn't overlap the VPC's own IPv4 range. Any other
-	// is refused with `INVALID_ARGUMENT`.
+	// is refused with `INVALID_ARGUMENT`, and so is exactly the `/32` of a
+	// gateway endpoint service's address, which only the endpoint's own route
+	// takes. A wider block holding that address is taken, and loses to the
+	// endpoint's route as the shorter prefix.
 	Destination string `protobuf:"bytes,2,opt,name=destination,proto3" json:"destination,omitempty"`
 	// Where the traffic leaves: exactly one of these. None, or more than one,
 	// is refused with `INVALID_ARGUMENT`.
@@ -47,6 +51,7 @@ type Route struct {
 	//	*Route_InternetGateway
 	//	*Route_NatGateway
 	//	*Route_VpnGateway
+	//	*Route_VpcEndpoint
 	Target        isRoute_Target `protobuf_oneof:"target"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -130,6 +135,15 @@ func (x *Route) GetVpnGateway() string {
 	return ""
 }
 
+func (x *Route) GetVpcEndpoint() string {
+	if x != nil {
+		if x, ok := x.Target.(*Route_VpcEndpoint); ok {
+			return x.VpcEndpoint
+		}
+	}
+	return ""
+}
+
 type isRoute_Target interface {
 	isRoute_Target()
 }
@@ -158,11 +172,23 @@ type Route_VpnGateway struct {
 	VpnGateway string `protobuf:"bytes,5,opt,name=vpn_gateway,json=vpnGateway,proto3,oneof"`
 }
 
+type Route_VpcEndpoint struct {
+	// The full name of the gateway endpoint whose route this is, to its
+	// service's address `/32`. A gateway endpoint adds that route to each
+	// route table it is attached to; it comes and goes with the attachment,
+	// or with the endpoint. A route with this target can't be created:
+	// `CreateRoute` refuses it with `INVALID_ARGUMENT`. `REQUIRED` only as a
+	// member of the oneof.
+	VpcEndpoint string `protobuf:"bytes,6,opt,name=vpc_endpoint,json=vpcEndpoint,proto3,oneof"`
+}
+
 func (*Route_InternetGateway) isRoute_Target() {}
 
 func (*Route_NatGateway) isRoute_Target() {}
 
 func (*Route_VpnGateway) isRoute_Target() {}
+
+func (*Route_VpcEndpoint) isRoute_Target() {}
 
 // The request for GetRoute.
 type GetRouteRequest struct {
@@ -457,7 +483,7 @@ var File_origincloud_network_v1beta1_route_proto protoreflect.FileDescriptor
 
 const file_origincloud_network_v1beta1_route_proto_rawDesc = "" +
 	"\n" +
-	"'origincloud/network/v1beta1/route.proto\x12\x1borigincloud.network.v1beta1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xeb\x03\n" +
+	"'origincloud/network/v1beta1/route.proto\x12\x1borigincloud.network.v1beta1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xc2\x04\n" +
 	"\x05Route\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\vdestination\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\vdestination\x12a\n" +
@@ -468,7 +494,9 @@ const file_origincloud_network_v1beta1_route_proto_rawDesc = "" +
 	"natGateway\x12R\n" +
 	"\vvpn_gateway\x18\x05 \x01(\tB/\xe2A\x02\x02\x05\xfaA'\n" +
 	"%network.origincloudapis.eu/VpnGatewayH\x00R\n" +
-	"vpnGateway:\x82\x01\xeaA\x7f\n" +
+	"vpnGateway\x12U\n" +
+	"\fvpc_endpoint\x18\x06 \x01(\tB0\xe2A\x02\x02\x03\xfaA(\n" +
+	"&network.origincloudapis.eu/VpcEndpointH\x00R\vvpcEndpoint:\x82\x01\xeaA\x7f\n" +
 	" network.origincloudapis.eu/Route\x12Lprojects/{project}/regions/{region}/routeTables/{route_table}/routes/{route}*\x06routes2\x05routeB\x0f\n" +
 	"\x06target\x12\x05\xbaH\x02\b\x01\"P\n" +
 	"\x0fGetRouteRequest\x12=\n" +
@@ -550,6 +578,7 @@ func file_origincloud_network_v1beta1_route_proto_init() {
 		(*Route_InternetGateway)(nil),
 		(*Route_NatGateway)(nil),
 		(*Route_VpnGateway)(nil),
+		(*Route_VpcEndpoint)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
