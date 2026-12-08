@@ -150,7 +150,7 @@ const (
 	TargetHealth_HEALTHY TargetHealth_State = 3
 	// The target fails its health checks and receives no new connections.
 	TargetHealth_UNHEALTHY TargetHealth_State = 4
-	// The target is being deregistered: it receives no new connections and
+	// The target is leaving the group: it receives no new connections and
 	// keeps its established ones until the deregistration delay ends.
 	TargetHealth_DRAINING TargetHealth_State = 5
 	// The target's health is unknown, for example while its host doesn't
@@ -207,8 +207,8 @@ func (TargetHealth_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP(), []int{3, 0}
 }
 
-// The network interfaces a network load balancer's listener forwards
-// connections to, and how their health is checked.
+// The instances a network load balancer's listener forwards connections to,
+// chosen by their tags, and how their health is checked.
 type TargetGroup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The target group's resource name.
@@ -218,14 +218,13 @@ type TargetGroup struct {
 	Vpc string `protobuf:"bytes,2,opt,name=vpc,proto3" json:"vpc,omitempty"`
 	// The traffic the targets receive.
 	Protocol TargetGroup_Protocol `protobuf:"varint,3,opt,name=protocol,proto3,enum=origincloud.network.v1beta1.TargetGroup_Protocol" json:"protocol,omitempty"`
-	// The port the targets receive traffic on, 1 to 65535, unless a target
-	// names a port of its own.
+	// The port the targets receive traffic on, 1 to 65535.
 	Port int32 `protobuf:"varint,4,opt,name=port,proto3" json:"port,omitempty"`
 	// How the targets' health is checked. Left out, a TCP check on the
 	// traffic port with every default below.
 	HealthCheck *HealthCheck `protobuf:"bytes,5,opt,name=health_check,json=healthCheck,proto3" json:"health_check,omitempty"`
-	// How long a deregistered target keeps its established connections before
-	// they are closed, from 0 to 3600 seconds in whole seconds. 300 seconds
+	// How long a target that leaves the group keeps its established
+	// connections before they are closed, from 0 to 3600 seconds in whole seconds. 300 seconds
 	// when left out.
 	DeregistrationDelay *durationpb.Duration `protobuf:"bytes,6,opt,name=deregistration_delay,json=deregistrationDelay,proto3" json:"deregistration_delay,omitempty"`
 	// When the target group was created.
@@ -237,9 +236,21 @@ type TargetGroup struct {
 	Creator string `protobuf:"bytes,8,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows.
-	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tags map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The tags that choose the group's targets, 1 to 10 pairs, each key and
+	// value written as an instance's tags are. An instance of the group's
+	// project is a target when it carries every pair with exactly that value
+	// and has a network interface attached in the group's VPC; with several
+	// there, the one with the lowest device index, its boot interface first.
+	// A stopped instance stays a target, and its health checks take it out of
+	// rotation. An instance that stops matching, because a tag or the selector
+	// changed, its interface was detached or it was deleted, is drained for
+	// the group's `deregistration_delay` and then leaves the group. Anyone who
+	// may change an instance's tags can make it a target of any group of the
+	// project that selects them.
+	TargetSelector map[string]string `protobuf:"bytes,10,rep,name=target_selector,json=targetSelector,proto3" json:"target_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TargetGroup) Reset() {
@@ -331,6 +342,13 @@ func (x *TargetGroup) GetCreator() string {
 func (x *TargetGroup) GetTags() map[string]string {
 	if x != nil {
 		return x.Tags
+	}
+	return nil
+}
+
+func (x *TargetGroup) GetTargetSelector() map[string]string {
+	if x != nil {
+		return x.TargetSelector
 	}
 	return nil
 }
@@ -457,29 +475,25 @@ func (x *HealthCheck) GetUnhealthyThreshold() int32 {
 	return 0
 }
 
-// A network interface registered with a target group.
+// A member of a target group: an instance whose tags match the group's
+// target selector, through its network interface in the group's VPC. Kept by
+// the platform; it can't be created, changed or deleted.
 type Target struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The target's resource name.
+	// The target's resource name. It stays the same for as long as the same
+	// network interface is a member.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The network interface that receives the traffic, by its full name: an
-	// interface of the target group's VPC, in any zone of its region.
+	// The network interface that receives the traffic, by its full name: the
+	// matched instance's interface in the target group's VPC. It receives the
+	// traffic on the target group's port.
 	NetworkInterface string `protobuf:"bytes,2,opt,name=network_interface,json=networkInterface,proto3" json:"network_interface,omitempty"`
-	// The port the interface receives traffic on, 1 to 65535. 0 or not set:
-	// the target group's port.
-	Port int32 `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
 	// The target's health as its health checks last found it.
 	Health *TargetHealth `protobuf:"bytes,4,opt,name=health,proto3" json:"health,omitempty"`
-	// When the target was registered.
+	// When the instance joined the target group.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// The principal that registered the target, by its full name on iam:
-	// `//iam.origincloudapis.eu/users/{user}`,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
-	// or a platform service agent's or service's name when the platform did.
-	Creator string `protobuf:"bytes,6,opt,name=creator,proto3" json:"creator,omitempty"`
-	// Labels of your own, at most 50. The `origin:name` tag is the name the
-	// console shows.
-	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The instance whose tags matched the target selector, by its full name:
+	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}`.
+	Instance      string `protobuf:"bytes,8,opt,name=instance,proto3" json:"instance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -528,13 +542,6 @@ func (x *Target) GetNetworkInterface() string {
 	return ""
 }
 
-func (x *Target) GetPort() int32 {
-	if x != nil {
-		return x.Port
-	}
-	return 0
-}
-
 func (x *Target) GetHealth() *TargetHealth {
 	if x != nil {
 		return x.Health
@@ -549,18 +556,11 @@ func (x *Target) GetCreateTime() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Target) GetCreator() string {
+func (x *Target) GetInstance() string {
 	if x != nil {
-		return x.Creator
+		return x.Instance
 	}
 	return ""
-}
-
-func (x *Target) GetTags() map[string]string {
-	if x != nil {
-		return x.Tags
-	}
-	return nil
 }
 
 // A target's health.
@@ -801,8 +801,9 @@ type CreateTargetGroupRequest struct {
 	// The region to create the target group in,
 	// `projects/{project}/regions/{region}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The target group to create: its VPC, protocol and port, and optionally
-	// its health check, deregistration delay and tags.
+	// The target group to create: its VPC, protocol, port and target
+	// selector, and optionally its health check, deregistration delay and
+	// tags.
 	TargetGroup *TargetGroup `protobuf:"bytes,2,opt,name=target_group,json=targetGroup,proto3" json:"target_group,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of creating a second target group.
@@ -867,8 +868,8 @@ type UpdateTargetGroupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The target group, by its name, with the fields to change.
 	TargetGroup *TargetGroup `protobuf:"bytes,1,opt,name=target_group,json=targetGroup,proto3" json:"target_group,omitempty"`
-	// The fields to change: `port`, `health_check`, `deregistration_delay`,
-	// `tags`, or `*`. `health_check` replaces the whole check: a field of it
+	// The fields to change: `target_selector`, `port`, `health_check`,
+	// `deregistration_delay`, `tags`, or `*`. `health_check` replaces the whole check: a field of it
 	// left out takes its default.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
@@ -932,7 +933,7 @@ func (x *UpdateTargetGroupRequest) GetRequestId() string {
 // The request for DeleteTargetGroup.
 // (-- api-linter: core::0135::force-field=disabled
 //
-//	aip.dev/not-precedent: a delete always deregisters the targets with their group, so there is nothing to force. --)
+//	aip.dev/not-precedent: a delete always removes the targets with their group, so there is nothing to force. --)
 type DeleteTargetGroupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The target group to delete.
@@ -1155,199 +1156,11 @@ func (x *ListTargetsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// The request for CreateTarget.
-type CreateTargetRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The target group to register the target with,
-	// `projects/{project}/regions/{region}/targetGroups/{target_group}`.
-	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The target to register: its network interface, and optionally its port
-	// and tags.
-	Target *Target `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
-	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of registering the target again.
-	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateTargetRequest) Reset() {
-	*x = CreateTargetRequest{}
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateTargetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateTargetRequest) ProtoMessage() {}
-
-func (x *CreateTargetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateTargetRequest.ProtoReflect.Descriptor instead.
-func (*CreateTargetRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *CreateTargetRequest) GetParent() string {
-	if x != nil {
-		return x.Parent
-	}
-	return ""
-}
-
-func (x *CreateTargetRequest) GetTarget() *Target {
-	if x != nil {
-		return x.Target
-	}
-	return nil
-}
-
-func (x *CreateTargetRequest) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
-// The request for UpdateTarget.
-type UpdateTargetRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The target, by its name, with the fields to change.
-	Target *Target `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
-	// The fields to change: `tags`, or `*`.
-	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of changing the target again.
-	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateTargetRequest) Reset() {
-	*x = UpdateTargetRequest{}
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateTargetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateTargetRequest) ProtoMessage() {}
-
-func (x *UpdateTargetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateTargetRequest.ProtoReflect.Descriptor instead.
-func (*UpdateTargetRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *UpdateTargetRequest) GetTarget() *Target {
-	if x != nil {
-		return x.Target
-	}
-	return nil
-}
-
-func (x *UpdateTargetRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
-	if x != nil {
-		return x.UpdateMask
-	}
-	return nil
-}
-
-func (x *UpdateTargetRequest) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
-// The request for DeleteTarget.
-type DeleteTargetRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The target to deregister.
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// A UUID; a repeat with the same id returns the first request's
-	// operation.
-	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteTargetRequest) Reset() {
-	*x = DeleteTargetRequest{}
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteTargetRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteTargetRequest) ProtoMessage() {}
-
-func (x *DeleteTargetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_network_v1beta1_target_group_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteTargetRequest.ProtoReflect.Descriptor instead.
-func (*DeleteTargetRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *DeleteTargetRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *DeleteTargetRequest) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
 var File_origincloud_network_v1beta1_target_group_proto protoreflect.FileDescriptor
 
 const file_origincloud_network_v1beta1_target_group_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/network/v1beta1/target_group.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xad\x06\n" +
+	".origincloud/network/v1beta1/target_group.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xdd\a\n" +
 	"\vTargetGroup\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12:\n" +
 	"\x03vpc\x18\x02 \x01(\tB(\xe2A\x02\x02\x05\xfaA \n" +
@@ -1361,8 +1174,13 @@ const file_origincloud_network_v1beta1_target_group_proto_rawDesc = "" +
 	"\acreator\x18\b \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12L\n" +
-	"\x04tags\x18\t \x03(\v22.origincloud.network.v1beta1.TargetGroup.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x04tags\x18\t \x03(\v22.origincloud.network.v1beta1.TargetGroup.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12k\n" +
+	"\x0ftarget_selector\x18\n" +
+	" \x03(\v2<.origincloud.network.v1beta1.TargetGroup.TargetSelectorEntryB\x04\xe2A\x01\x02R\x0etargetSelector\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
+	"\x13TargetSelectorEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"6\n" +
 	"\bProtocol\x12\x18\n" +
@@ -1382,23 +1200,17 @@ const file_origincloud_network_v1beta1_target_group_proto_rawDesc = "" +
 	"\bProtocol\x12\x18\n" +
 	"\x14PROTOCOL_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03TCP\x10\x01\x12\b\n" +
-	"\x04HTTP\x10\x02\"\xe2\x04\n" +
+	"\x04HTTP\x10\x02\"\x8f\x04\n" +
 	"\x06Target\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12b\n" +
-	"\x11network_interface\x18\x02 \x01(\tB5\xe2A\x02\x02\x05\xfaA-\n" +
-	"+network.origincloudapis.eu/NetworkInterfaceR\x10networkInterface\x12\x19\n" +
-	"\x04port\x18\x03 \x01(\x05B\x05\xe2A\x02\x05\x01R\x04port\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12a\n" +
+	"\x11network_interface\x18\x02 \x01(\tB4\xe2A\x01\x03\xfaA-\n" +
+	"+network.origincloudapis.eu/NetworkInterfaceR\x10networkInterface\x12G\n" +
 	"\x06health\x18\x04 \x01(\v2).origincloud.network.v1beta1.TargetHealthB\x04\xe2A\x01\x03R\x06health\x12A\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"createTime\x12$\n" +
-	"\acreator\x18\x06 \x01(\tB\n" +
-	"\xe2A\x01\x03\xfaA\x03\n" +
-	"\x01*R\acreator\x12G\n" +
-	"\x04tags\x18\a \x03(\v2-.origincloud.network.v1beta1.Target.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
-	"\tTagsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8a\x01\xeaA\x86\x01\n" +
-	"!network.origincloudapis.eu/Target\x12Pprojects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}*\atargets2\x06target\"\xb2\x02\n" +
+	"createTime\x12H\n" +
+	"\binstance\x18\b \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#compute.origincloudapis.eu/InstanceR\binstance:\x8a\x01\xeaA\x86\x01\n" +
+	"!network.origincloudapis.eu/Target\x12Pprojects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}*\atargets2\x06targetJ\x04\b\x03\x10\x04J\x04\b\x06\x10\aJ\x04\b\a\x10\bR\x04portR\acreatorR\x04tags\"\xb2\x02\n" +
 	"\fTargetHealth\x12K\n" +
 	"\x05state\x18\x01 \x01(\x0e2/.origincloud.network.v1beta1.TargetHealth.StateB\x04\xe2A\x01\x03R\x05state\x12\x1c\n" +
 	"\x06reason\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06reason\x12C\n" +
@@ -1449,23 +1261,7 @@ const file_origincloud_network_v1beta1_target_group_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"|\n" +
 	"\x13ListTargetsResponse\x12=\n" +
 	"\atargets\x18\x01 \x03(\v2#.origincloud.network.v1beta1.TargetR\atargets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc9\x01\n" +
-	"\x13CreateTargetRequest\x12B\n" +
-	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!network.origincloudapis.eu/TargetR\x06parent\x12A\n" +
-	"\x06target\x18\x02 \x01(\v2#.origincloud.network.v1beta1.TargetB\x04\xe2A\x01\x02R\x06target\x12+\n" +
-	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc8\x01\n" +
-	"\x13UpdateTargetRequest\x12A\n" +
-	"\x06target\x18\x01 \x01(\v2#.origincloud.network.v1beta1.TargetB\x04\xe2A\x01\x02R\x06target\x12A\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
-	"updateMask\x12+\n" +
-	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x82\x01\n" +
-	"\x13DeleteTargetRequest\x12>\n" +
-	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
-	"!network.origincloudapis.eu/TargetR\x04name\x12+\n" +
-	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xe2\t\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\xe2\t\n" +
 	"\x12TargetGroupService\x12\xb2\x01\n" +
 	"\x0eGetTargetGroup\x122.origincloud.network.v1beta1.GetTargetGroupRequest\x1a(.origincloud.network.v1beta1.TargetGroup\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1beta1/{name=projects/*/regions/*/targetGroups/*}\x12\xc5\x01\n" +
 	"\x10ListTargetGroups\x124.origincloud.network.v1beta1.ListTargetGroupsRequest\x1a5.origincloud.network.v1beta1.ListTargetGroupsResponse\"D\xdaA\x06parent\x82\xd3\xe4\x93\x025\x123/v1beta1/{parent=projects/*/regions/*}/targetGroups\x12\x8e\x02\n" +
@@ -1474,16 +1270,10 @@ const file_origincloud_network_v1beta1_target_group_proto_rawDesc = "" +
 	"\x11UpdateTargetGroup\x125.origincloud.network.v1beta1.UpdateTargetGroupRequest\x1a\x1d.google.longrunning.Operation\"\xb4\x01\xcaA@\n" +
 	"\vTargetGroup\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x18target_group,update_mask\x82\xd3\xe4\x93\x02P:\ftarget_group2@/v1beta1/{target_group.name=projects/*/regions/*/targetGroups/*}\x12\xfb\x01\n" +
 	"\x11DeleteTargetGroup\x125.origincloud.network.v1beta1.DeleteTargetGroupRequest\x1a\x1d.google.longrunning.Operation\"\x8f\x01\xcaAJ\n" +
-	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1beta1/{name=projects/*/regions/*/targetGroups/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eu2\xab\t\n" +
+	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1beta1/{name=projects/*/regions/*/targetGroups/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eu2\xa1\x03\n" +
 	"\rTargetService\x12\xad\x01\n" +
 	"\tGetTarget\x12-.origincloud.network.v1beta1.GetTargetRequest\x1a#.origincloud.network.v1beta1.Target\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?\x12=/v1beta1/{name=projects/*/regions/*/targetGroups/*/targets/*}\x12\xc0\x01\n" +
-	"\vListTargets\x12/.origincloud.network.v1beta1.ListTargetsRequest\x1a0.origincloud.network.v1beta1.ListTargetsResponse\"N\xdaA\x06parent\x82\xd3\xe4\x93\x02?\x12=/v1beta1/{parent=projects/*/regions/*/targetGroups/*}/targets\x12\xfd\x01\n" +
-	"\fCreateTarget\x120.origincloud.network.v1beta1.CreateTargetRequest\x1a\x1d.google.longrunning.Operation\"\x9b\x01\xcaA;\n" +
-	"\x06Target\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\rparent,target\x82\xd3\xe4\x93\x02G:\x06target\"=/v1beta1/{parent=projects/*/regions/*/targetGroups/*}/targets\x12\x89\x02\n" +
-	"\fUpdateTarget\x120.origincloud.network.v1beta1.UpdateTargetRequest\x1a\x1d.google.longrunning.Operation\"\xa7\x01\xcaA;\n" +
-	"\x06Target\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x12target,update_mask\x82\xd3\xe4\x93\x02N:\x06target2D/v1beta1/{target.name=projects/*/regions/*/targetGroups/*/targets/*}\x12\xfb\x01\n" +
-	"\fDeleteTarget\x120.origincloud.network.v1beta1.DeleteTargetRequest\x1a\x1d.google.longrunning.Operation\"\x99\x01\xcaAJ\n" +
-	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02?*=/v1beta1/{name=projects/*/regions/*/targetGroups/*/targets/*}\x1a\x1d\xcaA\x1anetwork.origincloudapis.eub\x06proto3"
+	"\vListTargets\x12/.origincloud.network.v1beta1.ListTargetsRequest\x1a0.origincloud.network.v1beta1.ListTargetsResponse\"N\xdaA\x06parent\x82\xd3\xe4\x93\x02?\x12=/v1beta1/{parent=projects/*/regions/*/targetGroups/*}/targets\x1a\x1d\xcaA\x1anetwork.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_network_v1beta1_target_group_proto_rawDescOnce sync.Once
@@ -1498,7 +1288,7 @@ func file_origincloud_network_v1beta1_target_group_proto_rawDescGZIP() []byte {
 }
 
 var file_origincloud_network_v1beta1_target_group_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_origincloud_network_v1beta1_target_group_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_origincloud_network_v1beta1_target_group_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_origincloud_network_v1beta1_target_group_proto_goTypes = []any{
 	(TargetGroup_Protocol)(0),        // 0: origincloud.network.v1beta1.TargetGroup.Protocol
 	(HealthCheck_Protocol)(0),        // 1: origincloud.network.v1beta1.HealthCheck.Protocol
@@ -1516,63 +1306,51 @@ var file_origincloud_network_v1beta1_target_group_proto_goTypes = []any{
 	(*GetTargetRequest)(nil),         // 13: origincloud.network.v1beta1.GetTargetRequest
 	(*ListTargetsRequest)(nil),       // 14: origincloud.network.v1beta1.ListTargetsRequest
 	(*ListTargetsResponse)(nil),      // 15: origincloud.network.v1beta1.ListTargetsResponse
-	(*CreateTargetRequest)(nil),      // 16: origincloud.network.v1beta1.CreateTargetRequest
-	(*UpdateTargetRequest)(nil),      // 17: origincloud.network.v1beta1.UpdateTargetRequest
-	(*DeleteTargetRequest)(nil),      // 18: origincloud.network.v1beta1.DeleteTargetRequest
-	nil,                              // 19: origincloud.network.v1beta1.TargetGroup.TagsEntry
-	nil,                              // 20: origincloud.network.v1beta1.Target.TagsEntry
-	(*durationpb.Duration)(nil),      // 21: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),    // 22: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),    // 23: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),  // 24: google.longrunning.Operation
+	nil,                              // 16: origincloud.network.v1beta1.TargetGroup.TagsEntry
+	nil,                              // 17: origincloud.network.v1beta1.TargetGroup.TargetSelectorEntry
+	(*durationpb.Duration)(nil),      // 18: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),    // 19: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),    // 20: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),  // 21: google.longrunning.Operation
 }
 var file_origincloud_network_v1beta1_target_group_proto_depIdxs = []int32{
 	0,  // 0: origincloud.network.v1beta1.TargetGroup.protocol:type_name -> origincloud.network.v1beta1.TargetGroup.Protocol
 	4,  // 1: origincloud.network.v1beta1.TargetGroup.health_check:type_name -> origincloud.network.v1beta1.HealthCheck
-	21, // 2: origincloud.network.v1beta1.TargetGroup.deregistration_delay:type_name -> google.protobuf.Duration
-	22, // 3: origincloud.network.v1beta1.TargetGroup.create_time:type_name -> google.protobuf.Timestamp
-	19, // 4: origincloud.network.v1beta1.TargetGroup.tags:type_name -> origincloud.network.v1beta1.TargetGroup.TagsEntry
-	1,  // 5: origincloud.network.v1beta1.HealthCheck.protocol:type_name -> origincloud.network.v1beta1.HealthCheck.Protocol
-	21, // 6: origincloud.network.v1beta1.HealthCheck.interval:type_name -> google.protobuf.Duration
-	21, // 7: origincloud.network.v1beta1.HealthCheck.timeout:type_name -> google.protobuf.Duration
-	6,  // 8: origincloud.network.v1beta1.Target.health:type_name -> origincloud.network.v1beta1.TargetHealth
-	22, // 9: origincloud.network.v1beta1.Target.create_time:type_name -> google.protobuf.Timestamp
-	20, // 10: origincloud.network.v1beta1.Target.tags:type_name -> origincloud.network.v1beta1.Target.TagsEntry
+	18, // 2: origincloud.network.v1beta1.TargetGroup.deregistration_delay:type_name -> google.protobuf.Duration
+	19, // 3: origincloud.network.v1beta1.TargetGroup.create_time:type_name -> google.protobuf.Timestamp
+	16, // 4: origincloud.network.v1beta1.TargetGroup.tags:type_name -> origincloud.network.v1beta1.TargetGroup.TagsEntry
+	17, // 5: origincloud.network.v1beta1.TargetGroup.target_selector:type_name -> origincloud.network.v1beta1.TargetGroup.TargetSelectorEntry
+	1,  // 6: origincloud.network.v1beta1.HealthCheck.protocol:type_name -> origincloud.network.v1beta1.HealthCheck.Protocol
+	18, // 7: origincloud.network.v1beta1.HealthCheck.interval:type_name -> google.protobuf.Duration
+	18, // 8: origincloud.network.v1beta1.HealthCheck.timeout:type_name -> google.protobuf.Duration
+	6,  // 9: origincloud.network.v1beta1.Target.health:type_name -> origincloud.network.v1beta1.TargetHealth
+	19, // 10: origincloud.network.v1beta1.Target.create_time:type_name -> google.protobuf.Timestamp
 	2,  // 11: origincloud.network.v1beta1.TargetHealth.state:type_name -> origincloud.network.v1beta1.TargetHealth.State
-	22, // 12: origincloud.network.v1beta1.TargetHealth.observe_time:type_name -> google.protobuf.Timestamp
+	19, // 12: origincloud.network.v1beta1.TargetHealth.observe_time:type_name -> google.protobuf.Timestamp
 	3,  // 13: origincloud.network.v1beta1.ListTargetGroupsResponse.target_groups:type_name -> origincloud.network.v1beta1.TargetGroup
 	3,  // 14: origincloud.network.v1beta1.CreateTargetGroupRequest.target_group:type_name -> origincloud.network.v1beta1.TargetGroup
 	3,  // 15: origincloud.network.v1beta1.UpdateTargetGroupRequest.target_group:type_name -> origincloud.network.v1beta1.TargetGroup
-	23, // 16: origincloud.network.v1beta1.UpdateTargetGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	20, // 16: origincloud.network.v1beta1.UpdateTargetGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
 	5,  // 17: origincloud.network.v1beta1.ListTargetsResponse.targets:type_name -> origincloud.network.v1beta1.Target
-	5,  // 18: origincloud.network.v1beta1.CreateTargetRequest.target:type_name -> origincloud.network.v1beta1.Target
-	5,  // 19: origincloud.network.v1beta1.UpdateTargetRequest.target:type_name -> origincloud.network.v1beta1.Target
-	23, // 20: origincloud.network.v1beta1.UpdateTargetRequest.update_mask:type_name -> google.protobuf.FieldMask
-	7,  // 21: origincloud.network.v1beta1.TargetGroupService.GetTargetGroup:input_type -> origincloud.network.v1beta1.GetTargetGroupRequest
-	8,  // 22: origincloud.network.v1beta1.TargetGroupService.ListTargetGroups:input_type -> origincloud.network.v1beta1.ListTargetGroupsRequest
-	10, // 23: origincloud.network.v1beta1.TargetGroupService.CreateTargetGroup:input_type -> origincloud.network.v1beta1.CreateTargetGroupRequest
-	11, // 24: origincloud.network.v1beta1.TargetGroupService.UpdateTargetGroup:input_type -> origincloud.network.v1beta1.UpdateTargetGroupRequest
-	12, // 25: origincloud.network.v1beta1.TargetGroupService.DeleteTargetGroup:input_type -> origincloud.network.v1beta1.DeleteTargetGroupRequest
-	13, // 26: origincloud.network.v1beta1.TargetService.GetTarget:input_type -> origincloud.network.v1beta1.GetTargetRequest
-	14, // 27: origincloud.network.v1beta1.TargetService.ListTargets:input_type -> origincloud.network.v1beta1.ListTargetsRequest
-	16, // 28: origincloud.network.v1beta1.TargetService.CreateTarget:input_type -> origincloud.network.v1beta1.CreateTargetRequest
-	17, // 29: origincloud.network.v1beta1.TargetService.UpdateTarget:input_type -> origincloud.network.v1beta1.UpdateTargetRequest
-	18, // 30: origincloud.network.v1beta1.TargetService.DeleteTarget:input_type -> origincloud.network.v1beta1.DeleteTargetRequest
-	3,  // 31: origincloud.network.v1beta1.TargetGroupService.GetTargetGroup:output_type -> origincloud.network.v1beta1.TargetGroup
-	9,  // 32: origincloud.network.v1beta1.TargetGroupService.ListTargetGroups:output_type -> origincloud.network.v1beta1.ListTargetGroupsResponse
-	24, // 33: origincloud.network.v1beta1.TargetGroupService.CreateTargetGroup:output_type -> google.longrunning.Operation
-	24, // 34: origincloud.network.v1beta1.TargetGroupService.UpdateTargetGroup:output_type -> google.longrunning.Operation
-	24, // 35: origincloud.network.v1beta1.TargetGroupService.DeleteTargetGroup:output_type -> google.longrunning.Operation
-	5,  // 36: origincloud.network.v1beta1.TargetService.GetTarget:output_type -> origincloud.network.v1beta1.Target
-	15, // 37: origincloud.network.v1beta1.TargetService.ListTargets:output_type -> origincloud.network.v1beta1.ListTargetsResponse
-	24, // 38: origincloud.network.v1beta1.TargetService.CreateTarget:output_type -> google.longrunning.Operation
-	24, // 39: origincloud.network.v1beta1.TargetService.UpdateTarget:output_type -> google.longrunning.Operation
-	24, // 40: origincloud.network.v1beta1.TargetService.DeleteTarget:output_type -> google.longrunning.Operation
-	31, // [31:41] is the sub-list for method output_type
-	21, // [21:31] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	7,  // 18: origincloud.network.v1beta1.TargetGroupService.GetTargetGroup:input_type -> origincloud.network.v1beta1.GetTargetGroupRequest
+	8,  // 19: origincloud.network.v1beta1.TargetGroupService.ListTargetGroups:input_type -> origincloud.network.v1beta1.ListTargetGroupsRequest
+	10, // 20: origincloud.network.v1beta1.TargetGroupService.CreateTargetGroup:input_type -> origincloud.network.v1beta1.CreateTargetGroupRequest
+	11, // 21: origincloud.network.v1beta1.TargetGroupService.UpdateTargetGroup:input_type -> origincloud.network.v1beta1.UpdateTargetGroupRequest
+	12, // 22: origincloud.network.v1beta1.TargetGroupService.DeleteTargetGroup:input_type -> origincloud.network.v1beta1.DeleteTargetGroupRequest
+	13, // 23: origincloud.network.v1beta1.TargetService.GetTarget:input_type -> origincloud.network.v1beta1.GetTargetRequest
+	14, // 24: origincloud.network.v1beta1.TargetService.ListTargets:input_type -> origincloud.network.v1beta1.ListTargetsRequest
+	3,  // 25: origincloud.network.v1beta1.TargetGroupService.GetTargetGroup:output_type -> origincloud.network.v1beta1.TargetGroup
+	9,  // 26: origincloud.network.v1beta1.TargetGroupService.ListTargetGroups:output_type -> origincloud.network.v1beta1.ListTargetGroupsResponse
+	21, // 27: origincloud.network.v1beta1.TargetGroupService.CreateTargetGroup:output_type -> google.longrunning.Operation
+	21, // 28: origincloud.network.v1beta1.TargetGroupService.UpdateTargetGroup:output_type -> google.longrunning.Operation
+	21, // 29: origincloud.network.v1beta1.TargetGroupService.DeleteTargetGroup:output_type -> google.longrunning.Operation
+	5,  // 30: origincloud.network.v1beta1.TargetService.GetTarget:output_type -> origincloud.network.v1beta1.Target
+	15, // 31: origincloud.network.v1beta1.TargetService.ListTargets:output_type -> origincloud.network.v1beta1.ListTargetsResponse
+	25, // [25:32] is the sub-list for method output_type
+	18, // [18:25] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_network_v1beta1_target_group_proto_init() }
@@ -1586,7 +1364,7 @@ func file_origincloud_network_v1beta1_target_group_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_target_group_proto_rawDesc), len(file_origincloud_network_v1beta1_target_group_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   18,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
