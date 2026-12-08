@@ -15,10 +15,11 @@ import (
 
 // TargetGroupClient calls TargetGroupService.
 //
-// Target groups: the network interfaces a network load balancer sends a
-// listener's connections to, the port they serve on and how their health is
-// checked. A target group belongs to one VPC; its targets are network
-// interfaces of that VPC in any zone of its region.
+// Target groups: the instances a network load balancer sends a listener's
+// connections to, chosen by their tags, the port they serve on and how their
+// health is checked. A target group belongs to one VPC; its targets are the
+// network interfaces in that VPC of the project's instances whose tags match
+// the group's target selector.
 type TargetGroupClient struct {
 	service *core.Service
 }
@@ -121,7 +122,7 @@ func (c *TargetGroupClient) AllTargetGroups(ctx context.Context, req *ListTarget
 
 // CreateTargetGroup creates a target group in a VPC of the same project and region.
 // Refused with `INVALID_ARGUMENT` naming the field for a value out of its
-// range, and once the project's or organization's `max_target_groups`
+// range or a missing target selector, and once the project's or organization's `max_target_groups`
 // quota is used up, 20 by default. The operation is done once the change
 // is recorded.
 //
@@ -160,11 +161,12 @@ func (c *TargetGroupClient) CreateTargetGroup(ctx context.Context, req *CreateTa
 	return core.NewOperation[*TargetGroup](c.service, out), nil
 }
 
-// UpdateTargetGroup changes a target group's port, health check, deregistration delay and
-// tags. Its VPC and protocol never change. Targets without a port of their
-// own move to the new port; a change that would give two targets the same
-// network interface and port is refused with `FAILED_PRECONDITION`. The
-// operation is done once the change is recorded.
+// UpdateTargetGroup changes a target group's target selector, port, health check,
+// deregistration delay and tags. Its VPC and protocol never change. Every
+// target moves to a new port. A new target selector takes effect within
+// seconds: instances it no longer matches are drained and leave the group,
+// instances it newly matches join it. The operation is done once the
+// change is recorded.
 //
 // It answers with an operation to wait on, whose result is the TargetGroup.
 func (c *TargetGroupClient) UpdateTargetGroup(ctx context.Context, req *UpdateTargetGroupRequest) (*core.Operation[*TargetGroup], error) {
@@ -201,7 +203,7 @@ func (c *TargetGroupClient) UpdateTargetGroup(ctx context.Context, req *UpdateTa
 	return core.NewOperation[*TargetGroup](c.service, out), nil
 }
 
-// DeleteTargetGroup deletes a target group and deregisters its targets. Refused with
+// DeleteTargetGroup deletes a target group and its targets. Refused with
 // `FAILED_PRECONDITION` while a network load balancer's listener forwards to
 // it. The operation is done once the change is recorded.
 //
@@ -241,8 +243,11 @@ func (c *TargetGroupClient) DeleteTargetGroup(ctx context.Context, req *DeleteTa
 
 // TargetClient calls TargetService.
 //
-// Targets: the network interfaces registered with a target group. Creating
-// a target registers the interface; deleting it deregisters the interface.
+// Targets: the members of a target group. The platform keeps them in step
+// with the group's target selector: every instance of the group's project
+// whose tags match the selector is a target, through its network interface
+// in the group's VPC. A target can't be created, changed or deleted: tag an
+// instance to make it a target, and remove the tag to drain it out.
 type TargetClient struct {
 	service *core.Service
 }
@@ -341,122 +346,4 @@ func (c *TargetClient) AllTargets(ctx context.Context, req *ListTargetsRequest) 
 			req.PageToken = page.GetNextPageToken()
 		}
 	}
-}
-
-// CreateTarget registers a network interface with a target group. The interface has to
-// be in the target group's VPC, in any zone of its region. Registering an
-// interface and port the group has already is refused with
-// `FAILED_PRECONDITION`. A target group holds at most 100 targets by
-// default, as the `max_targets_per_target_group` quota sets; more are
-// refused with `INVALID_ARGUMENT`. The operation is done once the change
-// is recorded.
-//
-// It answers with an operation to wait on, whose result is the Target.
-func (c *TargetClient) CreateTarget(ctx context.Context, req *CreateTargetRequest) (*core.Operation[*Target], error) {
-	if req.GetRequestId() == "" {
-		req = proto.Clone(req).(*CreateTargetRequest)
-		req.RequestId = core.NewRequestID()
-	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "network")
-	if err != nil {
-		return nil, err
-	}
-	p1, err := core.PathValue("parent", n1, "projects/*/regions/*/targetGroups/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
-		req = proto.Clone(req).(*CreateTargetRequest)
-		req.Parent = n1
-	}
-	query, err := core.Query(req, "parent", "target")
-	if err != nil {
-		return nil, err
-	}
-	out := new(longrunningpb.Operation)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/targets",
-		Body:       req.GetTarget(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
-		return nil, err
-	}
-	return core.NewOperation[*Target](c.service, out), nil
-}
-
-// UpdateTarget changes a target's tags; its interface and port never change. The
-// operation is done once the change is recorded.
-//
-// It answers with an operation to wait on, whose result is the Target.
-func (c *TargetClient) UpdateTarget(ctx context.Context, req *UpdateTargetRequest) (*core.Operation[*Target], error) {
-	if req.GetRequestId() == "" {
-		req = proto.Clone(req).(*UpdateTargetRequest)
-		req.RequestId = core.NewRequestID()
-	}
-	n1, err := c.service.RelativeName("target.name", req.GetTarget().GetName(), "network")
-	if err != nil {
-		return nil, err
-	}
-	p1, err := core.PathValue("target.name", n1, "projects/*/regions/*/targetGroups/*/targets/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetTarget().GetName() {
-		req = proto.Clone(req).(*UpdateTargetRequest)
-		req.Target.Name = n1
-	}
-	query, err := core.Query(req, "target.name", "target")
-	if err != nil {
-		return nil, err
-	}
-	out := new(longrunningpb.Operation)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPatch,
-		Path:       "/v1beta1/" + p1,
-		Body:       req.GetTarget(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
-		return nil, err
-	}
-	return core.NewOperation[*Target](c.service, out), nil
-}
-
-// DeleteTarget deregisters a target from its target group. The operation is done once
-// the change is recorded.
-//
-// It answers with an operation to wait on, which has no result.
-func (c *TargetClient) DeleteTarget(ctx context.Context, req *DeleteTargetRequest) (*core.Operation[*emptypb.Empty], error) {
-	if req.GetRequestId() == "" {
-		req = proto.Clone(req).(*DeleteTargetRequest)
-		req.RequestId = core.NewRequestID()
-	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "network")
-	if err != nil {
-		return nil, err
-	}
-	p1, err := core.PathValue("name", n1, "projects/*/regions/*/targetGroups/*/targets/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
-		req = proto.Clone(req).(*DeleteTargetRequest)
-		req.Name = n1
-	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
-	}
-	out := new(longrunningpb.Operation)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
-		return nil, err
-	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
 }
