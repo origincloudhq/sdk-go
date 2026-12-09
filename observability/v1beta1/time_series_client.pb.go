@@ -15,8 +15,12 @@ import (
 // The metrics the platform collects for a project's compute instances,
 // health checks, volumes, network interfaces and network load balancers: CPU
 // time, a health check's history, network traffic, volume reads and writes,
-// and a load balancer's connections, bytes and targets' health. Every metric
-// is a
+// and a load balancer's connections, bytes and targets' health.
+//
+// A metric is named `{service host}/{resource type}/{counter}`, such as
+// `network.origincloudapis.eu/network_load_balancer/new_connections`: the
+// host of the service that owns the resource the metric describes, that
+// resource's kind in snake_case, and what is counted. Every metric is a
 // counter, a running total that grows while the instance runs. A query
 // never returns the raw total: for each period of the window it asks for,
 // it returns the counter's average per-second increase over the period

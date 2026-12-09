@@ -104,9 +104,11 @@ type QueryTimeSeriesRequest struct {
 	// or a target,
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
-	// The metrics to return, such as `oc_compute_instance_cpu_seconds_total`,
-	// at least one, each one the resource's kind may be queried on. A metric
-	// of another kind of resource is refused with `INVALID_ARGUMENT`.
+	// The metrics to return, such as
+	// `compute.origincloudapis.eu/instance/cpu_seconds`, at least one, each
+	// one the resource's kind may be queried on. A metric of another kind of
+	// resource, or a name that isn't a metric, is refused with
+	// `INVALID_ARGUMENT`.
 	Metrics []string `protobuf:"bytes,3,rep,name=metrics,proto3" json:"metrics,omitempty"`
 	// The start of the window: the first point is at it.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
@@ -251,7 +253,8 @@ func (x *QueryTimeSeriesResponse) GetTimeSeries() []*TimeSeries {
 // A metric of one resource over the window: its points, in time order.
 type TimeSeries struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The metric, as asked.
+	// The metric, as asked, such as
+	// `compute.origincloudapis.eu/instance/cpu_seconds`.
 	Metric string `protobuf:"bytes,1,opt,name=metric,proto3" json:"metric,omitempty"`
 	// The resource's full name, as asked.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
