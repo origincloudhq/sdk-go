@@ -13,8 +13,10 @@ import (
 // MetricClient calls MetricService.
 //
 // The metrics the platform collects for a project's compute instances,
-// health checks, volumes and network interfaces: CPU time, a health check's
-// history, network traffic, and volume reads and writes. Every metric is a
+// health checks, volumes, network interfaces and network load balancers: CPU
+// time, a health check's history, network traffic, volume reads and writes,
+// and a load balancer's connections, bytes and targets' health. Every metric
+// is a
 // counter, a running total that grows while the instance runs. A query
 // never returns the raw total: for each period of the window it asks for,
 // it returns the counter's average per-second increase over the period
@@ -31,6 +33,13 @@ import (
 // both rates below one, or no host probed it, such as while its instance was
 // stopped, which shows as no point. A check's last state is never carried
 // into a period without data.
+//
+// A load balancer's metrics are counted per target and listener. A load
+// balancer, a listener or a target group is answered with the sum of its
+// targets' series, and a target with the sum over the listeners that
+// forward to it. A target's healthy and unhealthy seconds work like a
+// health check's history: on a target group, a period's `RATE` is the
+// average number of healthy (or unhealthy) targets.
 type MetricClient struct {
 	service *core.Service
 }

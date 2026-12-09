@@ -5,7 +5,7 @@
 // source: origincloud/observability/v1beta1/time_series.proto
 
 // The metrics the platform collects for a project's compute instances,
-// health checks, volumes and network interfaces.
+// health checks, volumes, network interfaces and network load balancers.
 
 package observabilityv1beta1
 
@@ -93,12 +93,20 @@ type QueryTimeSeriesRequest struct {
 	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}/healthChecks/{health_check}`,
 	// a volume,
 	// `//pvs.origincloudapis.eu/projects/{project}/zones/{zone}/volumes/{volume}`,
-	// or a network interface,
-	// `//network.origincloudapis.eu/projects/{project}/zones/{zone}/networkInterfaces/{network_interface}`.
+	// a network interface,
+	// `//network.origincloudapis.eu/projects/{project}/zones/{zone}/networkInterfaces/{network_interface}`,
+	// a network load balancer,
+	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}`,
+	// a listener,
+	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}/listeners/{listener}`,
+	// a target group,
+	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}`,
+	// or a target,
+	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
 	// The metrics to return, such as `oc_compute_instance_cpu_seconds_total`,
-	// at least one. A metric of another kind of resource returns a series
-	// without points.
+	// at least one, each one the resource's kind may be queried on. A metric
+	// of another kind of resource is refused with `INVALID_ARGUMENT`.
 	Metrics []string `protobuf:"bytes,3,rep,name=metrics,proto3" json:"metrics,omitempty"`
 	// The start of the window: the first point is at it.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
@@ -247,8 +255,8 @@ type TimeSeries struct {
 	Metric string `protobuf:"bytes,1,opt,name=metric,proto3" json:"metric,omitempty"`
 	// The resource's full name, as asked.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
-	// The unit of the counter, such as `seconds` or `bytes`: a `RATE` of a
-	// `bytes` counter is bytes per second.
+	// The unit of the counter: `seconds`, `bytes`, `operations` or
+	// `connections`. A `RATE` of a `bytes` counter is bytes per second.
 	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
 	// The points, one per period that has values, in time order. Empty when
 	// the platform has no values for the resource and metric in the window,
