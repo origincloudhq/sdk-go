@@ -5,7 +5,8 @@
 // source: origincloud/observability/v1beta1/time_series.proto
 
 // The metrics the platform collects for a project's compute instances,
-// health checks, volumes, network interfaces and network load balancers.
+// health checks, volumes, network interfaces, network load balancers and
+// Object Storage buckets.
 
 package observabilityv1beta1
 
@@ -101,8 +102,10 @@ type QueryTimeSeriesRequest struct {
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/networkLoadBalancers/{network_load_balancer}/listeners/{listener}`,
 	// a target group,
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}`,
-	// or a target,
-	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`.
+	// a target,
+	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`,
+	// or a bucket,
+	// `//objectstorage.origincloudapis.eu/projects/{project}/regions/{region}/buckets/{bucket}`.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
 	// The metrics to return, such as
 	// `compute.origincloudapis.eu/instance/cpu_seconds`, at least one, each
@@ -258,8 +261,10 @@ type TimeSeries struct {
 	Metric string `protobuf:"bytes,1,opt,name=metric,proto3" json:"metric,omitempty"`
 	// The resource's full name, as asked.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
-	// The unit of the counter: `seconds`, `bytes`, `operations` or
-	// `connections`. A `RATE` of a `bytes` counter is bytes per second.
+	// The unit of the counter: `seconds`, `bytes`, `operations`,
+	// `connections`, `requests` or `byte_seconds`. A `RATE` of a `bytes`
+	// counter is bytes per second, and of a `byte_seconds` counter the
+	// average bytes stored.
 	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
 	// The points, one per period that has values, in time order. Empty when
 	// the platform has no values for the resource and metric in the window,
