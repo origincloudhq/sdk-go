@@ -16,7 +16,9 @@ import (
 // or by their own id; the role bindings they hold are listed by
 // ListRoleBindings with the parent `organizations/-`. Anyone who may grant
 // roles in an organization can look a user up by email address, to name
-// them in a role binding. A client calls ActivatePendingRoleBindings once a
+// them in a role binding; anyone who may read an organization's role
+// bindings can look up the email address of a user bound in it, to show who
+// a member is. A client calls ActivatePendingRoleBindings once a
 // user has signed in, so the role bindings pending for their address become
 // theirs.
 type UserClient struct {
@@ -66,13 +68,28 @@ func (c *UserClient) GetUser(ctx context.Context, req *GetUserRequest) (*User, e
 	return out, nil
 }
 
-// LookupUser looks up the user whose account has verified an email address, and
-// answers them with their `name` and their full name, `member`, which is
-// how a role binding names them. Needs `iam.role.assign` on
-// `organization`, the permission a binding of the user needs anyway.
-// Refused with `NOT_FOUND` when no enabled account has verified the
-// address, and with `CONFLICT` when more than one has. The answer leaves
-// `given_name` and `family_name` empty: only the user reads those.
+// LookupUser looks up a user in one of two directions, by exactly one of `email` and
+// `member`, always for `organization`:
+//
+//   - By `email`, the address the user's account has verified: answers the
+//     user with their `name`, their full name `member`, which is how a role
+//     binding names them, and the address. Needs `iam.role.assign` on
+//     `organization`, the permission a binding of the user needs anyway.
+//     Refused with `NOT_FOUND` when no enabled account has verified the
+//     address, and with `CONFLICT` when more than one has.
+//   - By `member`, the user's full name: answers the user's `name`,
+//     `member`, `email` and `email_verified`, so a client can show who a
+//     role binding's member, a creator or an audit entry's subject is.
+//     Needs `iam.member.list` on `organization`, the permission that reads
+//     its role bindings. Answered only for a user who holds an active role
+//     binding in the organization, at any of its scopes: the organization,
+//     one of its projects or one of its service accounts. Any other user is
+//     `NOT_FOUND`, worded as for an id no account has, so the answer never
+//     says whether an account exists.
+//
+// Either way only the email address is answered: `given_name` and
+// `family_name` stay empty, since only the user reads those. Neither or
+// both of `email` and `member` is refused with `BAD_REQUEST`.
 func (c *UserClient) LookupUser(ctx context.Context, req *LookupUserRequest) (*User, error) {
 	query, err := core.Query(req)
 	if err != nil {

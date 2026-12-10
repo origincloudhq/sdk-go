@@ -82,13 +82,64 @@ func (QueryTimeSeriesRequest_Statistic) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP(), []int{0, 0}
 }
 
+// How a metric's values behave over time.
+type MetricDescriptor_Kind int32
+
+const (
+	// Not set.
+	MetricDescriptor_KIND_UNSPECIFIED MetricDescriptor_Kind = 0
+	// A running total that grows while it is collected and starts again
+	// from zero when its resource restarts. A query reads its `RATE` or its
+	// `INCREASE` over each period, never its raw total.
+	MetricDescriptor_COUNTER MetricDescriptor_Kind = 1
+)
+
+// Enum value maps for MetricDescriptor_Kind.
+var (
+	MetricDescriptor_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "COUNTER",
+	}
+	MetricDescriptor_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"COUNTER":          1,
+	}
+)
+
+func (x MetricDescriptor_Kind) Enum() *MetricDescriptor_Kind {
+	p := new(MetricDescriptor_Kind)
+	*p = x
+	return p
+}
+
+func (x MetricDescriptor_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MetricDescriptor_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_observability_v1beta1_time_series_proto_enumTypes[1].Descriptor()
+}
+
+func (MetricDescriptor_Kind) Type() protoreflect.EnumType {
+	return &file_origincloud_observability_v1beta1_time_series_proto_enumTypes[1]
+}
+
+func (x MetricDescriptor_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MetricDescriptor_Kind.Descriptor instead.
+func (MetricDescriptor_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP(), []int{6, 0}
+}
+
 // The request for QueryTimeSeries.
 type QueryTimeSeriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The project the resource is in, `projects/{project}`.
+	// The project the resources are in, `projects/{project}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The full name of the resource whose metrics to return, in `parent`: an
-	// instance,
+	// The full names of the resources whose metrics to return, 1 to 20, each
+	// in `parent` and none twice: an instance,
 	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}`,
 	// a health check,
 	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}/healthChecks/{health_check}`,
@@ -106,24 +157,50 @@ type QueryTimeSeriesRequest struct {
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`,
 	// or a bucket,
 	// `//objectstorage.origincloudapis.eu/projects/{project}/regions/{region}/buckets/{bucket}`.
-	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
+	// More than 20, one named twice, or one outside `parent` is refused with
+	// `INVALID_ARGUMENT`. In REST, repeat the query parameter: `resources=…&resources=…`.
+	Resources []string `protobuf:"bytes,2,rep,name=resources,proto3" json:"resources,omitempty"`
 	// The metrics to return, such as
-	// `compute.origincloudapis.eu/instance/cpu_seconds`, at least one, each
-	// one the resource's kind may be queried on. A metric of another kind of
-	// resource, or a name that isn't a metric, is refused with
-	// `INVALID_ARGUMENT`.
+	// `compute.origincloudapis.eu/instance/cpu_seconds`, at least one. Each
+	// is answered for every resource of a kind it may be queried on and left
+	// out for the others. A metric that may be queried on none of the
+	// resources, or a name that isn't a metric, is refused with
+	// `INVALID_ARGUMENT`, naming it.
 	Metrics []string `protobuf:"bytes,3,rep,name=metrics,proto3" json:"metrics,omitempty"`
-	// The start of the window: the first point is at it.
+	// The start of the window: the first point covers the first period after
+	// it, and ends one `period` after it. No point covers time before it.
 	StartTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"`
-	// The end of the window, not before `start_time`.
+	// The end of the window, at least one `period` after `start_time`. The
+	// last point ends at the last whole period's end at or before it: a
+	// window that isn't a multiple of `period` drops its last, partial
+	// period.
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
-	// The length of each period, in whole seconds, at least one: the points
-	// are this far apart, and each covers the period that ends at it. A
-	// value is collected every 30 seconds and a point needs two inside its
-	// period, so a period under 60 seconds often has none.
+	// The length of each period, in whole seconds, at least one and not
+	// longer than the window, or the query is refused with
+	// `INVALID_ARGUMENT`. The window has its length divided by the period,
+	// rounded down, periods. The points are this far apart, and each covers
+	// the period that ends at it. A value is collected every 30 seconds and a
+	// point needs two inside its period, so a period under 60 seconds often
+	// has none.
 	Period *durationpb.Duration `protobuf:"bytes,6,opt,name=period,proto3" json:"period,omitempty"`
 	// How each point is computed.
-	Statistic     QueryTimeSeriesRequest_Statistic `protobuf:"varint,7,opt,name=statistic,proto3,enum=origincloud.observability.v1beta1.QueryTimeSeriesRequest_Statistic" json:"statistic,omitempty"`
+	Statistic QueryTimeSeriesRequest_Statistic `protobuf:"varint,7,opt,name=statistic,proto3,enum=origincloud.observability.v1beta1.QueryTimeSeriesRequest_Statistic" json:"statistic,omitempty"`
+	// The label values to select, each `{label}={value}`, such as
+	// `network=internet`: only the series carrying every one of them are
+	// read, and each answer is still one series per resource and metric,
+	// summed over the labels not selected. Empty selects all of them.
+	//
+	// Each label is one every metric asked has, given once, with one of its
+	// values: a bucket's `requests` have `operation_class` (`read`, `write`,
+	// `list` or `delete`) and `status_class` (`2xx`, `3xx`, `4xx` or `5xx`),
+	// its `received_bytes` and `sent_bytes` have `network` (`internet` or
+	// `platform`), and no other metric has labels. A label a metric asked
+	// doesn't have, a value it doesn't take, a label given twice or an entry
+	// without `=` is refused with `INVALID_ARGUMENT`, naming the label and the
+	// metric. So a query that filters on `network` asks for a bucket's
+	// traffic alone. In REST, repeat the query parameter:
+	// `labelFilters=network=internet`.
+	LabelFilters  []string `protobuf:"bytes,8,rep,name=label_filters,json=labelFilters,proto3" json:"label_filters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,11 +242,11 @@ func (x *QueryTimeSeriesRequest) GetParent() string {
 	return ""
 }
 
-func (x *QueryTimeSeriesRequest) GetResource() string {
+func (x *QueryTimeSeriesRequest) GetResources() []string {
 	if x != nil {
-		return x.Resource
+		return x.Resources
 	}
-	return ""
+	return nil
 }
 
 func (x *QueryTimeSeriesRequest) GetMetrics() []string {
@@ -207,10 +284,18 @@ func (x *QueryTimeSeriesRequest) GetStatistic() QueryTimeSeriesRequest_Statistic
 	return QueryTimeSeriesRequest_STATISTIC_UNSPECIFIED
 }
 
+func (x *QueryTimeSeriesRequest) GetLabelFilters() []string {
+	if x != nil {
+		return x.LabelFilters
+	}
+	return nil
+}
+
 // The response for QueryTimeSeries.
 type QueryTimeSeriesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// One series per metric asked, in the order asked.
+	// One series for each resource asked and each metric asked that may be
+	// queried on it: ordered by resource as asked, then by metric as asked.
 	TimeSeries    []*TimeSeries `protobuf:"bytes,1,rep,name=time_series,json=timeSeries,proto3" json:"time_series,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -387,23 +472,310 @@ func (x *Point) GetValue() float64 {
 	return 0
 }
 
+// The request for ListMetricDescriptors.
+type ListMetricDescriptorsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The project whose metrics to list, `projects/{project}`.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The most metrics to return; the server clamps it, and 0 means its
+	// default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// A previous response's `next_page_token`, for the page after it. The
+	// other fields must be the same as in the request that returned it.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only the metrics whose name starts with this, such as
+	// `network.origincloudapis.eu/` for a service's metrics or
+	// `network.origincloudapis.eu/network_load_balancer/` for those named for
+	// a resource type. Every metric when left empty. A prefix no name starts
+	// with lists none.
+	//
+	// (-- api-linter: core::0132::request-unknown-fields=disabled
+	//
+	//	aip.dev/not-precedent: a list is narrowed by typed fields, not a
+	//	filter string. --)
+	Prefix string `protobuf:"bytes,4,opt,name=prefix,proto3" json:"prefix,omitempty"`
+	// Only the metrics that can be queried on this resource type, written as
+	// a descriptor's `resource_types` are, such as
+	// `network.origincloudapis.eu/Target`. A metric matches when the type is
+	// any of its `resource_types`, not only the one its name is typed by: a
+	// target lists the load balancer's traffic metrics too. Every metric when
+	// left empty. A type no metric can be queried on is refused with
+	// `INVALID_ARGUMENT`.
+	//
+	// (-- api-linter: core::0132::request-unknown-fields=disabled
+	//
+	//	aip.dev/not-precedent: a list is narrowed by typed fields, not a
+	//	filter string. --)
+	ResourceType  string `protobuf:"bytes,5,opt,name=resource_type,json=resourceType,proto3" json:"resource_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMetricDescriptorsRequest) Reset() {
+	*x = ListMetricDescriptorsRequest{}
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMetricDescriptorsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMetricDescriptorsRequest) ProtoMessage() {}
+
+func (x *ListMetricDescriptorsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMetricDescriptorsRequest.ProtoReflect.Descriptor instead.
+func (*ListMetricDescriptorsRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ListMetricDescriptorsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListMetricDescriptorsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListMetricDescriptorsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListMetricDescriptorsRequest) GetPrefix() string {
+	if x != nil {
+		return x.Prefix
+	}
+	return ""
+}
+
+func (x *ListMetricDescriptorsRequest) GetResourceType() string {
+	if x != nil {
+		return x.ResourceType
+	}
+	return ""
+}
+
+// The response for ListMetricDescriptors.
+type ListMetricDescriptorsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The metrics of this page.
+	MetricDescriptors []*MetricDescriptor `protobuf:"bytes,1,rep,name=metric_descriptors,json=metricDescriptors,proto3" json:"metric_descriptors,omitempty"`
+	// The token of the next page, empty on the last.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMetricDescriptorsResponse) Reset() {
+	*x = ListMetricDescriptorsResponse{}
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMetricDescriptorsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMetricDescriptorsResponse) ProtoMessage() {}
+
+func (x *ListMetricDescriptorsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMetricDescriptorsResponse.ProtoReflect.Descriptor instead.
+func (*ListMetricDescriptorsResponse) Descriptor() ([]byte, []int) {
+	return file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListMetricDescriptorsResponse) GetMetricDescriptors() []*MetricDescriptor {
+	if x != nil {
+		return x.MetricDescriptors
+	}
+	return nil
+}
+
+func (x *ListMetricDescriptorsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// A metric a project can query: what it counts, in which unit, on which
+// resource types and with which statistics.
+//
+// (-- api-linter: core::0123::resource-annotation=disabled
+//
+//	aip.dev/not-precedent: named by its metric name, not a resource
+//	name: it is no resource of its own. --)
+type MetricDescriptor struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The metric's name, `{service host}/{resource type}/{counter}`, such as
+	// `network.origincloudapis.eu/network_load_balancer/new_connections`: what
+	// QueryTimeSeries takes in `metrics` and answers in each series' `metric`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The metric's name for people, such as `CPU time`.
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// What the metric counts, and how to read it.
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// The unit of the counter: `seconds`, `bytes`, `operations`,
+	// `connections`, `requests` or `byte_seconds`. A `RATE` of it is that unit
+	// per second.
+	Unit string `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
+	// How the metric's values behave over time.
+	Kind MetricDescriptor_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=origincloud.observability.v1beta1.MetricDescriptor_Kind" json:"kind,omitempty"`
+	// The resource types the metric can be queried on, `{service host}/{Kind}`,
+	// such as `network.origincloudapis.eu/Listener`. A query of it on a
+	// resource of any other type is refused with `INVALID_ARGUMENT`.
+	ResourceTypes []string `protobuf:"bytes,6,rep,name=resource_types,json=resourceTypes,proto3" json:"resource_types,omitempty"`
+	// The statistics QueryTimeSeries reads the metric with.
+	//
+	// (-- api-linter: core::0140::abbreviations=disabled
+	//
+	//	aip.dev/not-precedent: named as the query's `statistic` is. --)
+	Statistics []QueryTimeSeriesRequest_Statistic `protobuf:"varint,7,rep,packed,name=statistics,proto3,enum=origincloud.observability.v1beta1.QueryTimeSeriesRequest_Statistic" json:"statistics,omitempty"`
+	// Whether each value collected of the metric is billed as an ingested
+	// sample. When false, its values are included in its resource's own
+	// price.
+	BilledPerSample bool `protobuf:"varint,8,opt,name=billed_per_sample,json=billedPerSample,proto3" json:"billed_per_sample,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *MetricDescriptor) Reset() {
+	*x = MetricDescriptor{}
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MetricDescriptor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MetricDescriptor) ProtoMessage() {}
+
+func (x *MetricDescriptor) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_observability_v1beta1_time_series_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MetricDescriptor.ProtoReflect.Descriptor instead.
+func (*MetricDescriptor) Descriptor() ([]byte, []int) {
+	return file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MetricDescriptor) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *MetricDescriptor) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *MetricDescriptor) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *MetricDescriptor) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+func (x *MetricDescriptor) GetKind() MetricDescriptor_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return MetricDescriptor_KIND_UNSPECIFIED
+}
+
+func (x *MetricDescriptor) GetResourceTypes() []string {
+	if x != nil {
+		return x.ResourceTypes
+	}
+	return nil
+}
+
+func (x *MetricDescriptor) GetStatistics() []QueryTimeSeriesRequest_Statistic {
+	if x != nil {
+		return x.Statistics
+	}
+	return nil
+}
+
+func (x *MetricDescriptor) GetBilledPerSample() bool {
+	if x != nil {
+		return x.BilledPerSample
+	}
+	return false
+}
+
 var File_origincloud_observability_v1beta1_time_series_proto protoreflect.FileDescriptor
 
 const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\n" +
-	"3origincloud/observability/v1beta1/time_series.proto\x12!origincloud.observability.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8d\x04\n" +
+	"3origincloud/observability/v1beta1/time_series.proto\x12!origincloud.observability.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xba\x04\n" +
 	"\x16QueryTimeSeriesRequest\x12K\n" +
 	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
-	"*resourcemanager.origincloudapis.eu/ProjectR\x06parent\x12&\n" +
-	"\bresource\x18\x02 \x01(\tB\n" +
+	"*resourcemanager.origincloudapis.eu/ProjectR\x06parent\x12(\n" +
+	"\tresources\x18\x02 \x03(\tB\n" +
 	"\xe2A\x01\x02\xfaA\x03\n" +
-	"\x01*R\bresource\x12\x1e\n" +
+	"\x01*R\tresources\x12\x1e\n" +
 	"\ametrics\x18\x03 \x03(\tB\x04\xe2A\x01\x02R\ametrics\x12?\n" +
 	"\n" +
 	"start_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\tstartTime\x12;\n" +
 	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\aendTime\x127\n" +
 	"\x06period\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x06period\x12g\n" +
-	"\tstatistic\x18\a \x01(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x02R\tstatistic\">\n" +
+	"\tstatistic\x18\a \x01(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x02R\tstatistic\x12)\n" +
+	"\rlabel_filters\x18\b \x03(\tB\x04\xe2A\x01\x01R\flabelFilters\">\n" +
 	"\tStatistic\x12\x19\n" +
 	"\x15STATISTIC_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04RATE\x10\x01\x12\f\n" +
@@ -419,9 +791,35 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\x06points\x18\x04 \x03(\v2(.origincloud.observability.v1beta1.PointB\x04\xe2A\x01\x03R\x06points\"`\n" +
 	"\x05Point\x12;\n" +
 	"\bend_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12\x1a\n" +
-	"\x05value\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x05value2\xf6\x01\n" +
+	"\x05value\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x05value\"\xfc\x01\n" +
+	"\x1cListMetricDescriptorsRequest\x12K\n" +
+	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*resourcemanager.origincloudapis.eu/ProjectR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06prefix\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06prefix\x12)\n" +
+	"\rresource_type\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\fresourceType\"\xab\x01\n" +
+	"\x1dListMetricDescriptorsResponse\x12b\n" +
+	"\x12metric_descriptors\x18\x01 \x03(\v23.origincloud.observability.v1beta1.MetricDescriptorR\x11metricDescriptors\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe0\x03\n" +
+	"\x10MetricDescriptor\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12\x18\n" +
+	"\x04unit\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x04unit\x12R\n" +
+	"\x04kind\x18\x05 \x01(\x0e28.origincloud.observability.v1beta1.MetricDescriptor.KindB\x04\xe2A\x01\x03R\x04kind\x12+\n" +
+	"\x0eresource_types\x18\x06 \x03(\tB\x04\xe2A\x01\x03R\rresourceTypes\x12i\n" +
+	"\n" +
+	"statistics\x18\a \x03(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x03R\n" +
+	"statistics\x120\n" +
+	"\x11billed_per_sample\x18\b \x01(\bB\x04\xe2A\x01\x03R\x0fbilledPerSample\")\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aCOUNTER\x10\x012\xd4\x03\n" +
 	"\rMetricService\x12\xbf\x01\n" +
-	"\x0fQueryTimeSeries\x129.origincloud.observability.v1beta1.QueryTimeSeriesRequest\x1a:.origincloud.observability.v1beta1.QueryTimeSeriesResponse\"5\x82\xd3\xe4\x93\x02/\x12-/v1beta1/{parent=projects/*}/timeSeries:query\x1a#\xcaA observability.origincloudapis.eub\x06proto3"
+	"\x0fQueryTimeSeries\x129.origincloud.observability.v1beta1.QueryTimeSeriesRequest\x1a:.origincloud.observability.v1beta1.QueryTimeSeriesResponse\"5\x82\xd3\xe4\x93\x02/\x12-/v1beta1/{parent=projects/*}/timeSeries:query\x12\xdb\x01\n" +
+	"\x15ListMetricDescriptors\x12?.origincloud.observability.v1beta1.ListMetricDescriptorsRequest\x1a@.origincloud.observability.v1beta1.ListMetricDescriptorsResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1beta1/{parent=projects/*}/metricDescriptors\x1a#\xcaA observability.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_observability_v1beta1_time_series_proto_rawDescOnce sync.Once
@@ -435,32 +833,41 @@ func file_origincloud_observability_v1beta1_time_series_proto_rawDescGZIP() []by
 	return file_origincloud_observability_v1beta1_time_series_proto_rawDescData
 }
 
-var file_origincloud_observability_v1beta1_time_series_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_origincloud_observability_v1beta1_time_series_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_origincloud_observability_v1beta1_time_series_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_origincloud_observability_v1beta1_time_series_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_origincloud_observability_v1beta1_time_series_proto_goTypes = []any{
 	(QueryTimeSeriesRequest_Statistic)(0), // 0: origincloud.observability.v1beta1.QueryTimeSeriesRequest.Statistic
-	(*QueryTimeSeriesRequest)(nil),        // 1: origincloud.observability.v1beta1.QueryTimeSeriesRequest
-	(*QueryTimeSeriesResponse)(nil),       // 2: origincloud.observability.v1beta1.QueryTimeSeriesResponse
-	(*TimeSeries)(nil),                    // 3: origincloud.observability.v1beta1.TimeSeries
-	(*Point)(nil),                         // 4: origincloud.observability.v1beta1.Point
-	(*timestamppb.Timestamp)(nil),         // 5: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),           // 6: google.protobuf.Duration
+	(MetricDescriptor_Kind)(0),            // 1: origincloud.observability.v1beta1.MetricDescriptor.Kind
+	(*QueryTimeSeriesRequest)(nil),        // 2: origincloud.observability.v1beta1.QueryTimeSeriesRequest
+	(*QueryTimeSeriesResponse)(nil),       // 3: origincloud.observability.v1beta1.QueryTimeSeriesResponse
+	(*TimeSeries)(nil),                    // 4: origincloud.observability.v1beta1.TimeSeries
+	(*Point)(nil),                         // 5: origincloud.observability.v1beta1.Point
+	(*ListMetricDescriptorsRequest)(nil),  // 6: origincloud.observability.v1beta1.ListMetricDescriptorsRequest
+	(*ListMetricDescriptorsResponse)(nil), // 7: origincloud.observability.v1beta1.ListMetricDescriptorsResponse
+	(*MetricDescriptor)(nil),              // 8: origincloud.observability.v1beta1.MetricDescriptor
+	(*timestamppb.Timestamp)(nil),         // 9: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),           // 10: google.protobuf.Duration
 }
 var file_origincloud_observability_v1beta1_time_series_proto_depIdxs = []int32{
-	5, // 0: origincloud.observability.v1beta1.QueryTimeSeriesRequest.start_time:type_name -> google.protobuf.Timestamp
-	5, // 1: origincloud.observability.v1beta1.QueryTimeSeriesRequest.end_time:type_name -> google.protobuf.Timestamp
-	6, // 2: origincloud.observability.v1beta1.QueryTimeSeriesRequest.period:type_name -> google.protobuf.Duration
-	0, // 3: origincloud.observability.v1beta1.QueryTimeSeriesRequest.statistic:type_name -> origincloud.observability.v1beta1.QueryTimeSeriesRequest.Statistic
-	3, // 4: origincloud.observability.v1beta1.QueryTimeSeriesResponse.time_series:type_name -> origincloud.observability.v1beta1.TimeSeries
-	4, // 5: origincloud.observability.v1beta1.TimeSeries.points:type_name -> origincloud.observability.v1beta1.Point
-	5, // 6: origincloud.observability.v1beta1.Point.end_time:type_name -> google.protobuf.Timestamp
-	1, // 7: origincloud.observability.v1beta1.MetricService.QueryTimeSeries:input_type -> origincloud.observability.v1beta1.QueryTimeSeriesRequest
-	2, // 8: origincloud.observability.v1beta1.MetricService.QueryTimeSeries:output_type -> origincloud.observability.v1beta1.QueryTimeSeriesResponse
-	8, // [8:9] is the sub-list for method output_type
-	7, // [7:8] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	9,  // 0: origincloud.observability.v1beta1.QueryTimeSeriesRequest.start_time:type_name -> google.protobuf.Timestamp
+	9,  // 1: origincloud.observability.v1beta1.QueryTimeSeriesRequest.end_time:type_name -> google.protobuf.Timestamp
+	10, // 2: origincloud.observability.v1beta1.QueryTimeSeriesRequest.period:type_name -> google.protobuf.Duration
+	0,  // 3: origincloud.observability.v1beta1.QueryTimeSeriesRequest.statistic:type_name -> origincloud.observability.v1beta1.QueryTimeSeriesRequest.Statistic
+	4,  // 4: origincloud.observability.v1beta1.QueryTimeSeriesResponse.time_series:type_name -> origincloud.observability.v1beta1.TimeSeries
+	5,  // 5: origincloud.observability.v1beta1.TimeSeries.points:type_name -> origincloud.observability.v1beta1.Point
+	9,  // 6: origincloud.observability.v1beta1.Point.end_time:type_name -> google.protobuf.Timestamp
+	8,  // 7: origincloud.observability.v1beta1.ListMetricDescriptorsResponse.metric_descriptors:type_name -> origincloud.observability.v1beta1.MetricDescriptor
+	1,  // 8: origincloud.observability.v1beta1.MetricDescriptor.kind:type_name -> origincloud.observability.v1beta1.MetricDescriptor.Kind
+	0,  // 9: origincloud.observability.v1beta1.MetricDescriptor.statistics:type_name -> origincloud.observability.v1beta1.QueryTimeSeriesRequest.Statistic
+	2,  // 10: origincloud.observability.v1beta1.MetricService.QueryTimeSeries:input_type -> origincloud.observability.v1beta1.QueryTimeSeriesRequest
+	6,  // 11: origincloud.observability.v1beta1.MetricService.ListMetricDescriptors:input_type -> origincloud.observability.v1beta1.ListMetricDescriptorsRequest
+	3,  // 12: origincloud.observability.v1beta1.MetricService.QueryTimeSeries:output_type -> origincloud.observability.v1beta1.QueryTimeSeriesResponse
+	7,  // 13: origincloud.observability.v1beta1.MetricService.ListMetricDescriptors:output_type -> origincloud.observability.v1beta1.ListMetricDescriptorsResponse
+	12, // [12:14] is the sub-list for method output_type
+	10, // [10:12] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_observability_v1beta1_time_series_proto_init() }
@@ -473,8 +880,8 @@ func file_origincloud_observability_v1beta1_time_series_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_observability_v1beta1_time_series_proto_rawDesc), len(file_origincloud_observability_v1beta1_time_series_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   4,
+			NumEnums:      2,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

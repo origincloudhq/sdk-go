@@ -12,6 +12,7 @@ var resourceServices = []string{
 	"kms",
 	"location",
 	"network",
+	"objectstorage",
 	"pvs",
 	"resourcemanager",
 	"secretmanager",

@@ -7,6 +7,7 @@ import (
 	context "context"
 	core "go.origincloud.eu/sdk/core"
 	proto "google.golang.org/protobuf/proto"
+	iter "iter"
 	http "net/http"
 )
 
@@ -14,9 +15,10 @@ import (
 //
 // The metrics the platform collects for a project's compute instances,
 // health checks, volumes, network interfaces, network load balancers and
-// Object Storage buckets: CPU time, a health check's history, network
-// traffic, volume reads and writes, a load balancer's connections, bytes and
-// targets' health, and a bucket's requests, traffic and stored bytes.
+// Object Storage buckets, and the list of them: CPU time, a health check's
+// history, network traffic, volume reads and writes, a load balancer's
+// connections, bytes and targets' health, and a bucket's requests, traffic
+// and stored bytes.
 //
 // A metric is named `{service host}/{resource type}/{counter}`, such as
 // `network.origincloudapis.eu/network_load_balancer/new_connections`: the
@@ -67,19 +69,29 @@ func (c *MetricClient) Service() *core.Service {
 	return c.service
 }
 
-// QueryTimeSeries returns a resource's time series for the metrics asked, one per
-// metric, in the order asked. Needs `observability.metric.get` on the
-// resource.
+// QueryTimeSeries returns the time series of up to 20 resources for the metrics asked:
+// one series for each resource and metric the metric may be queried on,
+// ordered by resource as asked, then by metric as asked. One query can mix
+// kinds, such as an instance with its volumes and network interfaces:
+// a metric is answered for the resources of its kind and left out for the
+// others. Needs `observability.metric.get` on every resource: if one is
+// denied, the whole query is refused with `PERMISSION_DENIED`, naming the
+// first denied resource.
 //
 // A query is limited in what it costs. Its points, the window's length
-// divided by `period`, plus one, for each of its metrics, are at most
-// 11,000 in all, and an organization may run 60 queries a minute and 4 at
-// a time. A query over any of these limits is refused with
-// `FAILED_PRECONDITION`, the same message for all three: one within the
-// points limit succeeds when sent again a few seconds later.
+// divided by `period`, rounded down, for each series it returns, are at
+// most 11,000 in all, and an organization may run 60 queries a minute and 4 at
+// a time, however many resources each names. A query over the points
+// limit is refused with `INVALID_ARGUMENT`, naming its points and the
+// limit: it fails the same way whenever it is sent, so ask for a longer
+// `period`, a shorter window, or fewer metrics or resources. A query over
+// the rate or the concurrency limit is refused with `RESOURCE_EXHAUSTED`,
+// HTTP 429 and the reason `RATE_LIMITED`, naming the limit: send it again
+// after the delay its `RetryInfo` gives as `retryDelay`, and its
+// `Retry-After` header in whole seconds.
 //
-// Each query answered is billed as one request, however many series or
-// points it returns; a refused one isn't.
+// Each query answered is billed as one request, however many resources,
+// series or points it returns; a refused one isn't.
 func (c *MetricClient) QueryTimeSeries(ctx context.Context, req *QueryTimeSeriesRequest) (*QueryTimeSeriesResponse, error) {
 	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
@@ -107,4 +119,62 @@ func (c *MetricClient) QueryTimeSeries(ctx context.Context, req *QueryTimeSeries
 		return nil, err
 	}
 	return out, nil
+}
+
+// ListMetricDescriptors lists the metrics a project can query, each with its unit, the resource
+// types it can be queried on and the statistics it can be read with, in a
+// fixed order. Needs `observability.metric.list` on the project. Every
+// project lists the same metrics today. A listing isn't billed.
+func (c *MetricClient) ListMetricDescriptors(ctx context.Context, req *ListMetricDescriptorsRequest) (*ListMetricDescriptorsResponse, error) {
+	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("parent", n1, "projects/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetParent() {
+		req = proto.Clone(req).(*ListMetricDescriptorsRequest)
+		req.Parent = n1
+	}
+	query, err := core.Query(req, "parent")
+	if err != nil {
+		return nil, err
+	}
+	out := new(ListMetricDescriptorsResponse)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1 + "/metricDescriptors",
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// AllMetricDescriptors returns everything ListMetricDescriptors lists from req's page on, fetching
+// the next page as the loop reaches it. A page that fails ends the sequence
+// with its error.
+func (c *MetricClient) AllMetricDescriptors(ctx context.Context, req *ListMetricDescriptorsRequest) iter.Seq2[*MetricDescriptor, error] {
+	return func(yield func(*MetricDescriptor, error) bool) {
+		req := proto.Clone(req).(*ListMetricDescriptorsRequest)
+		for {
+			page, err := c.ListMetricDescriptors(ctx, req)
+			if err != nil {
+				yield(nil, err)
+				return
+			}
+			for _, item := range page.GetMetricDescriptors() {
+				if !yield(item, nil) {
+					return
+				}
+			}
+			if page.GetNextPageToken() == "" {
+				return
+			}
+			req.PageToken = page.GetNextPageToken()
+		}
+	}
 }

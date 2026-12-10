@@ -7,6 +7,7 @@
 package iamv1beta1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -164,11 +165,16 @@ func (x *GetUserRequest) GetName() string {
 // The request for LookupUser.
 type LookupUserRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The email address the user's account has verified, matched exactly,
-	// case aside.
-	Email string `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	// Whom to look up: exactly one of these.
+	//
+	// Types that are valid to be assigned to Key:
+	//
+	//	*LookupUserRequest_Email
+	//	*LookupUserRequest_Member
+	Key isLookupUserRequest_Key `protobuf_oneof:"key"`
 	// The full name of the organization the caller looks the user up for,
-	// where it needs `iam.role.assign`:
+	// where it needs `iam.role.assign` to look up by `email` and
+	// `iam.member.list` to look up by `member`:
 	// `//resourcemanager.origincloudapis.eu/organizations/{organization}`.
 	Organization  string `protobuf:"bytes,2,opt,name=organization,proto3" json:"organization,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -205,9 +211,27 @@ func (*LookupUserRequest) Descriptor() ([]byte, []int) {
 	return file_origincloud_iam_v1beta1_user_proto_rawDescGZIP(), []int{2}
 }
 
+func (x *LookupUserRequest) GetKey() isLookupUserRequest_Key {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
 func (x *LookupUserRequest) GetEmail() string {
 	if x != nil {
-		return x.Email
+		if x, ok := x.Key.(*LookupUserRequest_Email); ok {
+			return x.Email
+		}
+	}
+	return ""
+}
+
+func (x *LookupUserRequest) GetMember() string {
+	if x != nil {
+		if x, ok := x.Key.(*LookupUserRequest_Member); ok {
+			return x.Member
+		}
 	}
 	return ""
 }
@@ -218,6 +242,31 @@ func (x *LookupUserRequest) GetOrganization() string {
 	}
 	return ""
 }
+
+type isLookupUserRequest_Key interface {
+	isLookupUserRequest_Key()
+}
+
+type LookupUserRequest_Email struct {
+	// The email address the user's account has verified, matched exactly,
+	// case aside. Looking a user up by it needs `iam.role.assign` on
+	// `organization`.
+	Email string `protobuf:"bytes,1,opt,name=email,proto3,oneof"`
+}
+
+type LookupUserRequest_Member struct {
+	// The user's full name, `//iam.origincloudapis.eu/users/{user}`, whose
+	// email address to answer. Looking a user up by it needs
+	// `iam.member.list` on `organization`, and finds only a user who holds
+	// an active role binding there. A service account or a service agent is
+	// refused: their names are read with GetServiceAccount and from their
+	// id.
+	Member string `protobuf:"bytes,3,opt,name=member,proto3,oneof"`
+}
+
+func (*LookupUserRequest_Email) isLookupUserRequest_Key() {}
+
+func (*LookupUserRequest_Member) isLookupUserRequest_Key() {}
 
 // The request for ActivatePendingRoleBindings.
 type ActivatePendingRoleBindingsRequest struct {
@@ -270,7 +319,7 @@ var File_origincloud_iam_v1beta1_user_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_user_proto_rawDesc = "" +
 	"\n" +
-	"\"origincloud/iam/v1beta1/user.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xb0\x02\n" +
+	"\"origincloud/iam/v1beta1/user.proto\x12\x17origincloud.iam.v1beta1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xb0\x02\n" +
 	"\x04User\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12<\n" +
 	"\x06member\x18\x02 \x01(\tB$\xe2A\x01\x03\xfaA\x1d\n" +
@@ -284,18 +333,21 @@ const file_origincloud_iam_v1beta1_user_proto_rawDesc = "" +
 	"\x1biam.origincloudapis.eu/User\x12\fusers/{user}*\x05users2\x04user\"J\n" +
 	"\x0eGetUserRequest\x128\n" +
 	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
-	"\x1biam.origincloudapis.eu/UserR\x04name\"\x8d\x01\n" +
-	"\x11LookupUserRequest\x12\x1a\n" +
-	"\x05email\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05email\x12\\\n" +
+	"\x1biam.origincloudapis.eu/UserR\x04name\"\xdd\x01\n" +
+	"\x11LookupUserRequest\x12\x1c\n" +
+	"\x05email\x18\x01 \x01(\tB\x04\xe2A\x01\x02H\x00R\x05email\x12>\n" +
+	"\x06member\x18\x03 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
+	"\x1biam.origincloudapis.eu/UserH\x00R\x06member\x12\\\n" +
 	"\forganization\x18\x02 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
-	"/resourcemanager.origincloudapis.eu/OrganizationR\forganization\"^\n" +
+	"/resourcemanager.origincloudapis.eu/OrganizationR\forganizationB\f\n" +
+	"\x03key\x12\x05\xbaH\x02\b\x01\"^\n" +
 	"\"ActivatePendingRoleBindingsRequest\x128\n" +
 	"\x04name\x18\x01 \x01(\tB$\xe2A\x01\x02\xfaA\x1d\n" +
-	"\x1biam.origincloudapis.eu/UserR\x04name2\xf4\x03\n" +
+	"\x1biam.origincloudapis.eu/UserR\x04name2\x8a\x04\n" +
 	"\vUserService\x12y\n" +
-	"\aGetUser\x12'.origincloud.iam.v1beta1.GetUserRequest\x1a\x1d.origincloud.iam.v1beta1.User\"&\xdaA\x04name\x82\xd3\xe4\x93\x02\x19\x12\x17/v1beta1/{name=users/*}\x12\x8b\x01\n" +
+	"\aGetUser\x12'.origincloud.iam.v1beta1.GetUserRequest\x1a\x1d.origincloud.iam.v1beta1.User\"&\xdaA\x04name\x82\xd3\xe4\x93\x02\x19\x12\x17/v1beta1/{name=users/*}\x12\xa1\x01\n" +
 	"\n" +
-	"LookupUser\x12*.origincloud.iam.v1beta1.LookupUserRequest\x1a\x1d.origincloud.iam.v1beta1.User\"2\xdaA\x12email,organization\x82\xd3\xe4\x93\x02\x17\x12\x15/v1beta1/users:lookup\x12\xc0\x01\n" +
+	"LookupUser\x12*.origincloud.iam.v1beta1.LookupUserRequest\x1a\x1d.origincloud.iam.v1beta1.User\"H\xdaA\x12email,organization\xdaA\x13member,organization\x82\xd3\xe4\x93\x02\x17\x12\x15/v1beta1/users:lookup\x12\xc0\x01\n" +
 	"\x1bActivatePendingRoleBindings\x12;.origincloud.iam.v1beta1.ActivatePendingRoleBindingsRequest\x1a\x1d.origincloud.iam.v1beta1.User\"E\xdaA\x04name\x82\xd3\xe4\x93\x028:\x01*\"3/v1beta1/{name=users/*}:activatePendingRoleBindings\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
@@ -335,6 +387,10 @@ func init() { file_origincloud_iam_v1beta1_user_proto_init() }
 func file_origincloud_iam_v1beta1_user_proto_init() {
 	if File_origincloud_iam_v1beta1_user_proto != nil {
 		return
+	}
+	file_origincloud_iam_v1beta1_user_proto_msgTypes[2].OneofWrappers = []any{
+		(*LookupUserRequest_Email)(nil),
+		(*LookupUserRequest_Member)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
