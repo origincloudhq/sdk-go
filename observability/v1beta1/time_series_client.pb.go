@@ -27,7 +27,9 @@ import (
 // counter, a running total that grows while the instance runs. A query
 // never returns the raw total: for each period of the window it asks for,
 // it returns the counter's average per-second increase over the period
-// (`RATE`) or its total increase (`INCREASE`). The platform collects a value
+// (`RATE`) or its total increase (`INCREASE`), and each series names the
+// unit its values are in for the statistic asked, such as `bytes/s` under
+// `RATE` and `bytes` under `INCREASE`. The platform collects a value
 // for each counter every 30 seconds while the instance runs, and keeps the
 // values for 90 days. A volume or a network interface is measured through
 // the instance it is attached to, so it has values only while attached to a
@@ -121,7 +123,7 @@ func (c *MetricClient) QueryTimeSeries(ctx context.Context, req *QueryTimeSeries
 	return out, nil
 }
 
-// ListMetricDescriptors lists the metrics a project can query, each with its unit, the resource
+// ListMetricDescriptors lists the metrics a project can query, each with its units, the resource
 // types it can be queried on and the statistics it can be read with, in a
 // fixed order. Needs `observability.metric.list` on the project. Every
 // project lists the same metrics today. A listing isn't billed.

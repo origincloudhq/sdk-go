@@ -346,10 +346,16 @@ type TimeSeries struct {
 	Metric string `protobuf:"bytes,1,opt,name=metric,proto3" json:"metric,omitempty"`
 	// The resource's full name, as asked.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
-	// The unit of the counter: `seconds`, `bytes`, `operations`,
-	// `connections`, `requests` or `byte_seconds`. A `RATE` of a `bytes`
-	// counter is bytes per second, and of a `byte_seconds` counter the
-	// average bytes stored.
+	// The unit the points' values are in, for the statistic asked: the
+	// metric's descriptor's `unit` under `INCREASE`, its `rate_unit` under
+	// `RATE`. Under `INCREASE` it is `seconds`, `bytes`, `operations`,
+	// `connections`, `requests` or `byte_seconds`. Under `RATE` it is
+	// `bytes/s`, `operations/s`, `connections/s` or `requests/s` for a count
+	// per second; `bytes` for the average bytes stored; `vcpus` for the
+	// average number of busy vCPUs; `connections` for the average number of
+	// connections open at once; `targets` for the average number of healthy
+	// or unhealthy targets, from 0 to 1 on a single target; or `ratio` for a
+	// health check's share of the period, from 0 to 1.
 	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
 	// The points, one per period that has values, in time order. Empty when
 	// the platform has no values for the resource and metric in the window,
@@ -422,7 +428,7 @@ type Point struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The end of the period.
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
-	// The statistic's value, in the series' `unit`, per second for `RATE`.
+	// The statistic's value, in the series' `unit`.
 	Value         float64 `protobuf:"fixed64,2,opt,name=value,proto3" json:"value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -648,9 +654,9 @@ type MetricDescriptor struct {
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// What the metric counts, and how to read it.
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// The unit of the counter: `seconds`, `bytes`, `operations`,
-	// `connections`, `requests` or `byte_seconds`. A `RATE` of it is that unit
-	// per second.
+	// The unit of the counter, which a series read with `INCREASE` is in:
+	// `seconds`, `bytes`, `operations`, `connections`, `requests` or
+	// `byte_seconds`.
 	Unit string `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
 	// How the metric's values behave over time.
 	Kind MetricDescriptor_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=origincloud.observability.v1beta1.MetricDescriptor_Kind" json:"kind,omitempty"`
@@ -668,8 +674,16 @@ type MetricDescriptor struct {
 	// sample. When false, its values are included in its resource's own
 	// price.
 	BilledPerSample bool `protobuf:"varint,8,opt,name=billed_per_sample,json=billedPerSample,proto3" json:"billed_per_sample,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The unit a series read with `RATE` is in, the counter's average
+	// per-second increase: `bytes/s`, `operations/s`, `connections/s` or
+	// `requests/s` for a count; `bytes` for a `byte_seconds` counter, the
+	// average bytes stored; and for a counter of `seconds` what its rate
+	// counts: `vcpus`, busy vCPUs; `connections`, connections open at once;
+	// `targets`, healthy or unhealthy targets, from 0 to 1 on a single
+	// target; or `ratio`, a health check's share of the period, from 0 to 1.
+	RateUnit      string `protobuf:"bytes,9,opt,name=rate_unit,json=rateUnit,proto3" json:"rate_unit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MetricDescriptor) Reset() {
@@ -758,6 +772,13 @@ func (x *MetricDescriptor) GetBilledPerSample() bool {
 	return false
 }
 
+func (x *MetricDescriptor) GetRateUnit() string {
+	if x != nil {
+		return x.RateUnit
+	}
+	return ""
+}
+
 var File_origincloud_observability_v1beta1_time_series_proto protoreflect.FileDescriptor
 
 const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
@@ -802,7 +823,7 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\rresource_type\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\fresourceType\"\xab\x01\n" +
 	"\x1dListMetricDescriptorsResponse\x12b\n" +
 	"\x12metric_descriptors\x18\x01 \x03(\v23.origincloud.observability.v1beta1.MetricDescriptorR\x11metricDescriptors\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe0\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x83\x04\n" +
 	"\x10MetricDescriptor\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
@@ -813,7 +834,8 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\n" +
 	"statistics\x18\a \x03(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x03R\n" +
 	"statistics\x120\n" +
-	"\x11billed_per_sample\x18\b \x01(\bB\x04\xe2A\x01\x03R\x0fbilledPerSample\")\n" +
+	"\x11billed_per_sample\x18\b \x01(\bB\x04\xe2A\x01\x03R\x0fbilledPerSample\x12!\n" +
+	"\trate_unit\x18\t \x01(\tB\x04\xe2A\x01\x03R\brateUnit\")\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aCOUNTER\x10\x012\xd4\x03\n" +
