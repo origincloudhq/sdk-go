@@ -123,6 +123,53 @@ func (c *MetricClient) QueryTimeSeries(ctx context.Context, req *QueryTimeSeries
 	return out, nil
 }
 
+// QueryTopTimeSeries returns a project's busiest resources of one kind for a metric, each
+// with its time series, and the project's total, such as the 5 instances
+// that used the most CPU time and the CPU time of all its instances. The
+// resources are ranked by the metric's increase over the whole window,
+// highest first. The kinds are compute instances, network interfaces and
+// volumes: the metric's kind. Needs `observability.metric.get` on the
+// project; holding it on some of the project's resources isn't enough.
+//
+// Only the series that name their resource by its full name are read: the
+// values collected before resources were named that way aren't ranked or
+// summed.
+//
+// A query is limited in what it costs, as `QueryTimeSeries` is, and counts
+// against the same limits as one query: its points, the window's length
+// divided by `period`, rounded down, for each ranked series and for the
+// total, `limit` + 1 series in all, are at most 11,000. Each query
+// answered is billed as one request, however many series it returns; a
+// refused one isn't.
+func (c *MetricClient) QueryTopTimeSeries(ctx context.Context, req *QueryTopTimeSeriesRequest) (*QueryTopTimeSeriesResponse, error) {
+	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("parent", n1, "projects/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetParent() {
+		req = proto.Clone(req).(*QueryTopTimeSeriesRequest)
+		req.Parent = n1
+	}
+	query, err := core.Query(req, "parent")
+	if err != nil {
+		return nil, err
+	}
+	out := new(QueryTopTimeSeriesResponse)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1 + "/timeSeries:queryTop",
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ListMetricDescriptors lists the metrics a project can query, each with its units, the resource
 // types it can be queried on and the statistics it can be read with, in a
 // fixed order. Needs `observability.metric.list` on the project. Every
