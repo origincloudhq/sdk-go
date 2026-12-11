@@ -192,8 +192,8 @@ type QueryTimeSeriesRequest struct {
 	//
 	// Each label is one every metric asked has, given once, with one of its
 	// values: a bucket's `requests` have `operation_class` (`read`, `write`,
-	// `list` or `delete`) and `status_class` (`2xx`, `3xx`, `4xx` or `5xx`),
-	// its `received_bytes` and `sent_bytes` have `network` (`internet` or
+	// `list` or `delete`), `status_class` (`2xx`, `3xx`, `4xx` or `5xx`) and
+	// `answered_by` (`storage` or `gateway`), its `received_bytes` and `sent_bytes` have `network` (`internet` or
 	// `platform`), and no other metric has labels. A label a metric asked
 	// doesn't have, a value it doesn't take, a label given twice or an entry
 	// without `=` is refused with `INVALID_ARGUMENT`, naming the label and the
