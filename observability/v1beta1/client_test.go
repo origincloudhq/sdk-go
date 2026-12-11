@@ -44,12 +44,15 @@ func newClient(t *testing.T, rec *recorder, opts ...core.Option) *observabilityv
 	return observabilityv1beta1.NewMetricClient(client)
 }
 
-const instance = "projects/p/zones/eu-central1-az1/instances/i-1"
+const (
+	instance = "//compute.origincloudapis.eu/projects/p/zones/eu-central1-az1/instances/i-1"
+	volume   = "//pvs.origincloudapis.eu/projects/p/zones/eu-central1-az1/volumes/vol-1"
+)
 
 func query() *observabilityv1beta1.QueryTimeSeriesRequest {
 	return &observabilityv1beta1.QueryTimeSeriesRequest{
 		Parent:    "projects/p",
-		Resource:  instance,
+		Resources: []string{instance, volume},
 		Metrics:   []string{"oc_compute_instance_cpu_seconds_total", "oc_compute_instance_network_receive_bytes_total"},
 		StartTime: timestamppb.New(time.Date(2026, 11, 4, 9, 0, 0, 0, time.UTC)),
 		EndTime:   timestamppb.New(time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)),
@@ -75,7 +78,7 @@ func TestAQueryGoesToTheRegionsHost(t *testing.T) {
 	}
 }
 
-// Every field is a query parameter: each metric one, the times as RFC 3339
+// Every field is a query parameter: each resource and each metric one, the times as RFC 3339
 // and the period as a JSON duration.
 func TestAQueryIsSentAsItsHTTPRuleSays(t *testing.T) {
 	rec := &recorder{body: `{}`}
@@ -84,7 +87,7 @@ func TestAQueryIsSentAsItsHTTPRuleSays(t *testing.T) {
 	}
 	got := rec.urls[0]
 	want := url.Values{
-		"resource":  {instance},
+		"resources": {instance, volume},
 		"metrics":   {"oc_compute_instance_cpu_seconds_total", "oc_compute_instance_network_receive_bytes_total"},
 		"startTime": {"2026-11-04T09:00:00Z"},
 		"endTime":   {"2026-11-04T10:00:00Z"},
