@@ -446,8 +446,15 @@ type Instance struct {
 	// stops, or it is terminated. `STOP` when left unspecified at launch.
 	// Changeable at any time before the instance is terminated.
 	ShutdownBehavior ShutdownBehavior `protobuf:"varint,20,opt,name=shutdown_behavior,json=shutdownBehavior,proto3,enum=origincloud.compute.v1beta1.ShutdownBehavior" json:"shutdown_behavior,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The instance's version, which changes whenever its state, state
+	// reason, type, tags, service account or shutdown behavior does. Given
+	// to UpdateInstance, the update is refused with `CONFLICT` unless the
+	// instance is still this version: read it again and retry with the
+	// current one. Left empty, the update applies to whatever version the
+	// instance has.
+	Etag          string `protobuf:"bytes,21,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -611,6 +618,13 @@ func (x *Instance) GetShutdownBehavior() ShutdownBehavior {
 		return x.ShutdownBehavior
 	}
 	return ShutdownBehavior_SHUTDOWN_BEHAVIOR_UNSPECIFIED
+}
+
+func (x *Instance) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
 }
 
 // An instance's boot volume.
@@ -1139,7 +1153,8 @@ func (x *LaunchInstanceRequest) GetLaunchTemplate() string {
 // The request for UpdateInstance.
 type UpdateInstanceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The instance, by its name, with the fields to change.
+	// The instance, by its name, with the fields to change, and optionally
+	// the `etag` it must still have.
 	Instance *Instance `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
 	// The fields to change: any of `instance_type`, `tags`,
 	// `service_account` and `shutdown_behavior`. `*` is all four, so an empty
@@ -1693,7 +1708,7 @@ var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xbe\r\n" +
+	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xd8\r\n" +
 	"\bInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12U\n" +
 	"\rinstance_type\x18\x03 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
@@ -1727,7 +1742,8 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	")compute.origincloudapis.eu/LaunchTemplateR\x0elaunchTemplate\x12N\n" +
 	"\vlocal_disks\x18\x13 \x03(\v2&.origincloud.compute.v1beta1.LocalDiskB\x05\xe2A\x02\x05\x01R\n" +
 	"localDisks\x12`\n" +
-	"\x11shutdown_behavior\x18\x14 \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x1a7\n" +
+	"\x11shutdown_behavior\x18\x14 \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\x18\n" +
+	"\x04etag\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +

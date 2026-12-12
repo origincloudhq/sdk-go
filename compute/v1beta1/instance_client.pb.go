@@ -209,8 +209,11 @@ func (c *InstanceClient) LaunchInstance(ctx context.Context, req *LaunchInstance
 // `instance_type` needs the
 // instance `STOPPED`, and is refused with `FAILED_PRECONDITION`
 // otherwise; it takes effect at the next start. A larger type is checked
-// against the same vCPU quota a launch is. The operation is done once the
-// instance shows the change.
+// against the same vCPU quota a launch is. With the instance's `etag`,
+// refused with `CONFLICT` unless the instance still has it, so a change
+// read from an older version, such as a tag map edited and written back
+// whole, can't overwrite another writer's. The operation is done once
+// the instance shows the change.
 //
 // It answers with an operation to wait on, whose result is the Instance.
 func (c *InstanceClient) UpdateInstance(ctx context.Context, req *UpdateInstanceRequest) (*core.Operation[*Instance], error) {
