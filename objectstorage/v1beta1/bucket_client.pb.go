@@ -15,7 +15,7 @@ import (
 // ObjectStorageClient calls ObjectStorageService.
 //
 // Buckets: creating, reading, listing and deleting them, and switching
-// whether they accept HMAC keys.
+// whether they accept HMAC keys and whether their objects are public.
 type ObjectStorageClient struct {
 	service *core.Service
 }
@@ -236,6 +236,48 @@ func (c *ObjectStorageClient) SetBucketHmacKeyAccess(ctx context.Context, req *S
 	if err := c.service.Call(ctx, core.Request{
 		Method:     http.MethodPost,
 		Path:       "/v1beta1/" + p1 + ":setHmacKeyAccess",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SetBucketPublicAccess switches whether anyone may read a bucket's objects without a
+// credential, and returns the bucket. A new bucket starts `PRIVATE`.
+// Setting the value the bucket already has succeeds and changes nothing.
+// A bucket that doesn't exist, or was deleted, is refused with
+// `NOT_FOUND`. A bucket the platform blocked for abuse (`blocked`) can be
+// made `PRIVATE`, but not `PUBLIC_READ`: refused with
+// `FAILED_PRECONDITION`. Needs `objectstorage.bucket.set_public_access`
+// on the bucket, a permission of its own: whoever may create, delete or
+// write to a bucket can't publish it without it.
+//
+// `PUBLIC_READ` opens `GetObject` and `HeadObject` to anonymous requests,
+// never the bucket's listing and never a write. Anything stored in the
+// bucket is then readable by anyone who knows or guesses its key.
+func (c *ObjectStorageClient) SetBucketPublicAccess(ctx context.Context, req *SetBucketPublicAccessRequest) (*Bucket, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*SetBucketPublicAccessRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*SetBucketPublicAccessRequest)
+		req.Name = n1
+	}
+	out := new(Bucket)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":setPublicAccess",
 		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {
