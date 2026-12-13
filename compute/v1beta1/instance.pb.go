@@ -452,9 +452,17 @@ type Instance struct {
 	// instance is still this version: read it again and retry with the
 	// current one. Left empty, the update applies to whatever version the
 	// instance has.
-	Etag          string `protobuf:"bytes,21,opt,name=etag,proto3" json:"etag,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Etag string `protobuf:"bytes,21,opt,name=etag,proto3" json:"etag,omitempty"`
+	// The full name of the placement group the instance was launched into,
+	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/placementGroups/{placement_group}`:
+	// one of the instance's project, in the instance's zone. Empty for an
+	// instance in none. A `SPREAD_HOSTS` group's instances never share a host
+	// while they hold one: a launch that can't be placed on a host without
+	// another of the group's instances is refused with `RESOURCE_EXHAUSTED`,
+	// never placed anyway. Fixed at launch.
+	PlacementGroup string `protobuf:"bytes,22,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -623,6 +631,13 @@ func (x *Instance) GetShutdownBehavior() ShutdownBehavior {
 func (x *Instance) GetEtag() string {
 	if x != nil {
 		return x.Etag
+	}
+	return ""
+}
+
+func (x *Instance) GetPlacementGroup() string {
+	if x != nil {
+		return x.PlacementGroup
 	}
 	return ""
 }
@@ -1708,7 +1723,7 @@ var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xd8\r\n" +
+	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb6\x0e\n" +
 	"\bInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12U\n" +
 	"\rinstance_type\x18\x03 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
@@ -1743,7 +1758,9 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\vlocal_disks\x18\x13 \x03(\v2&.origincloud.compute.v1beta1.LocalDiskB\x05\xe2A\x02\x05\x01R\n" +
 	"localDisks\x12`\n" +
 	"\x11shutdown_behavior\x18\x14 \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\x18\n" +
-	"\x04etag\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x1a7\n" +
+	"\x04etag\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12\\\n" +
+	"\x0fplacement_group\x18\x16 \x01(\tB3\xe2A\x02\x05\x01\xfaA+\n" +
+	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +
