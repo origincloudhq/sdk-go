@@ -875,9 +875,19 @@ type LaunchTemplateData struct {
 	// on the instance can read it, so it is no place for a secret. It is
 	// kept with the instance and the template version, and no response
 	// returns it. Left empty, the instance gets none.
-	UserData      []byte `protobuf:"bytes,12,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UserData []byte `protobuf:"bytes,12,opt,name=user_data,json=userData,proto3" json:"user_data,omitempty"`
+	// The full name of a placement group of the instance's project to launch
+	// the instance into,
+	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/placementGroups/{placement_group}`,
+	// in the launch's zone: a launch in another zone is refused. With a
+	// `SPREAD_HOSTS` group, the instance is placed on a host that holds no
+	// other instance of the group, and the launch is refused with
+	// `RESOURCE_EXHAUSTED`, naming the group, when no such host has room: so
+	// a group holds at most as many running instances as the zone has hosts
+	// for the instance type. Empty for an instance in none.
+	PlacementGroup string `protobuf:"bytes,13,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *LaunchTemplateData) Reset() {
@@ -992,6 +1002,13 @@ func (x *LaunchTemplateData) GetUserData() []byte {
 		return x.UserData
 	}
 	return nil
+}
+
+func (x *LaunchTemplateData) GetPlacementGroup() string {
+	if x != nil {
+		return x.PlacementGroup
+	}
+	return ""
 }
 
 // A disk on the machine an instance runs on.
@@ -1336,7 +1353,7 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf9\a\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd6\b\n" +
 	"\x12LaunchTemplateData\x12U\n" +
 	"\rinstance_type\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\finstanceType\x12?\n" +
@@ -1358,7 +1375,9 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	" \x03(\v2&.origincloud.compute.v1beta1.LocalDiskB\x04\xe2A\x01\x01R\n" +
 	"localDisks\x12`\n" +
 	"\x11shutdown_behavior\x18\v \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\"\n" +
-	"\tuser_data\x18\f \x01(\fB\x05\xe2A\x02\x01\x04R\buserData\x1a7\n" +
+	"\tuser_data\x18\f \x01(\fB\x05\xe2A\x02\x01\x04R\buserData\x12[\n" +
+	"\x0fplacement_group\x18\r \x01(\tB2\xe2A\x01\x01\xfaA+\n" +
+	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
