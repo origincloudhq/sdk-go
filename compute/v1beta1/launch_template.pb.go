@@ -833,12 +833,14 @@ type LaunchTemplateData struct {
 	// `image_family`.
 	ImageFamily string `protobuf:"bytes,3,opt,name=image_family,json=imageFamily,proto3" json:"image_family,omitempty"`
 	// The full name of the key pair whose public key is installed for
-	// `login_user`, in the launch's project.
+	// `login_user`, in the launch's project. Left empty, the instance is
+	// launched without one: its login user is still created, with no SSH key
+	// installed, so nobody can log in to it over SSH.
 	KeyPair string `protobuf:"bytes,4,opt,name=key_pair,json=keyPair,proto3" json:"key_pair,omitempty"`
 	// The account to log in as: a user created at first boot that holds the
-	// key pair. A POSIX user name of at most 32 lowercase letters, digits,
-	// underscores and hyphens, starting with a letter or an underscore, and
-	// not `root`. The image's `default_user` when left empty.
+	// key pair, when there is one. A POSIX user name of at most 32 lowercase
+	// letters, digits, underscores and hyphens, starting with a letter or an
+	// underscore, and not `root`. The image's `default_user` when left empty.
 	LoginUser string `protobuf:"bytes,5,opt,name=login_user,json=loginUser,proto3" json:"login_user,omitempty"`
 	// The boot volume's size and storage class. The image's size on the
 	// default storage class when left out.
@@ -1363,7 +1365,7 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	" compute.origincloudapis.eu/ImageR\x05image\x12R\n" +
 	"\fimage_family\x18\x03 \x01(\tB/\xe2A\x01\x01\xfaA(\n" +
 	"&compute.origincloudapis.eu/ImageFamilyR\vimageFamily\x12F\n" +
-	"\bkey_pair\x18\x04 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\bkey_pair\x18\x04 \x01(\tB+\xe2A\x01\x01\xfaA$\n" +
 	"\"compute.origincloudapis.eu/KeyPairR\akeyPair\x12#\n" +
 	"\n" +
 	"login_user\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tloginUser\x12\\\n" +
