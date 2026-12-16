@@ -50,7 +50,9 @@ const (
 	// answering. If the change was refused, `state_reason` says why while
 	// it is tried again.
 	Cluster_UPDATING Cluster_State = 3
-	// Being deleted.
+	// Being deleted: its node pools first, then its control plane.
+	// `state_reason` says how far that has got, such as `deleting 2 node
+	// pools, 5 nodes left`, then `removing the control plane`.
 	Cluster_DELETING Cluster_State = 4
 	// Its control plane couldn't be brought up or removed; `state_reason`
 	// says why. It can be deleted again.
@@ -116,8 +118,9 @@ type Cluster struct {
 	KubernetesVersion string `protobuf:"bytes,2,opt,name=kubernetes_version,json=kubernetesVersion,proto3" json:"kubernetes_version,omitempty"`
 	// Where the cluster is in its lifecycle.
 	State Cluster_State `protobuf:"varint,3,opt,name=state,proto3,enum=origincloud.kubernetes.v1beta1.Cluster_State" json:"state,omitempty"`
-	// Why the cluster is `FAILED`, or why the change an `UPDATING` cluster is
-	// making was refused; empty otherwise.
+	// Why the cluster is `FAILED`, why the change an `UPDATING` cluster is
+	// making was refused, or how far a `DELETING` cluster's delete has got;
+	// empty otherwise.
 	StateReason string `protobuf:"bytes,4,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	// The URL of the cluster's Kubernetes API server, `https://{host}:{port}`.
 	// Empty until the cluster is first `RUNNING`; it doesn't change after.
