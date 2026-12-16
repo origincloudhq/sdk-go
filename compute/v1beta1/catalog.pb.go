@@ -169,7 +169,11 @@ type ImageFamily struct {
 	SupportEndTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=support_end_time,json=supportEndTime,proto3" json:"support_end_time,omitempty"`
 	// Whether an instance can be launched from the family now. Instances
 	// launched from a family no longer offered are unaffected.
-	Available     bool `protobuf:"varint,8,opt,name=available,proto3" json:"available,omitempty"`
+	Available bool `protobuf:"varint,8,opt,name=available,proto3" json:"available,omitempty"`
+	// Whether the family is offered for picking. A family that isn't listed
+	// is made for one purpose, such as the nodes of a Kubernetes cluster, and
+	// still launches by name.
+	Listed        bool `protobuf:"varint,9,opt,name=listed,proto3" json:"listed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -256,6 +260,13 @@ func (x *ImageFamily) GetSupportEndTime() *timestamppb.Timestamp {
 func (x *ImageFamily) GetAvailable() bool {
 	if x != nil {
 		return x.Available
+	}
+	return false
+}
+
+func (x *ImageFamily) GetListed() bool {
+	if x != nil {
+		return x.Listed
 	}
 	return false
 }
@@ -501,7 +512,8 @@ func (*ListImageFamiliesRequest) Descriptor() ([]byte, []int) {
 //	aip.dev/not-precedent: a platform-bounded catalog of a few families. --)
 type ListImageFamiliesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every image family, by name.
+	// Every image family, those not listed included, in the order the
+	// platform offers them.
 	ImageFamilies []*ImageFamily `protobuf:"bytes,1,rep,name=image_families,json=imageFamilies,proto3" json:"image_families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -560,7 +572,7 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\x16storage_bandwidth_mbit\x18\a \x01(\x05B\x04\xe2A\x01\x03R\x14storageBandwidthMbit\x12E\n" +
 	"\x1cstorage_burst_bandwidth_mbit\x18\b \x01(\x05B\x04\xe2A\x01\x03R\x19storageBurstBandwidthMbit\x12\"\n" +
 	"\tavailable\x18\t \x01(\bB\x04\xe2A\x01\x03R\tavailable:h\xeaAe\n" +
-	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceType\"\xa8\x03\n" +
+	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceType\"\xc6\x03\n" +
 	"\vImageFamily\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
@@ -570,7 +582,8 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"os_version\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\tosVersion\x12J\n" +
 	"\x10support_end_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0esupportEndTime\x12\"\n" +
-	"\tavailable\x18\b \x01(\bB\x04\xe2A\x01\x03R\tavailable:e\xeaAb\n" +
+	"\tavailable\x18\b \x01(\bB\x04\xe2A\x01\x03R\tavailable\x12\x1c\n" +
+	"\x06listed\x18\t \x01(\bB\x04\xe2A\x01\x03R\x06listed:e\xeaAb\n" +
 	"&compute.origincloudapis.eu/ImageFamily\x12\x1cimageFamilies/{image_family}*\rimageFamilies2\vimageFamily\"^\n" +
 	"\x16GetInstanceTypeRequest\x12D\n" +
 	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +

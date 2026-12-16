@@ -37,31 +37,47 @@ func (c *FederatedCredentialClient) Service() *core.Service {
 }
 
 // GetFederatedCredential returns a federated credential, deleted or not. Needs
-// `iam.service_account.list` on the organization.
+// `iam.service_account.get` on the service account.
 func (c *FederatedCredentialClient) GetFederatedCredential(ctx context.Context, req *GetFederatedCredentialRequest) (*FederatedCredential, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/federatedCredentials/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetFederatedCredentialRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/federatedCredentials/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/federatedCredentials/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/federatedCredentials/*", "projects/*/serviceAccounts/*/federatedCredentials/*"}},
+		)
 	}
 	out := new(FederatedCredential)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -69,31 +85,47 @@ func (c *FederatedCredentialClient) GetFederatedCredential(ctx context.Context, 
 
 // ListFederatedCredentials lists a service account's federated credentials, oldest first. Deleted
 // ones are listed only when `show_deleted` is set. Needs
-// `iam.service_account.list` on the organization.
+// `iam.service_account.get` on the service account.
 func (c *FederatedCredentialClient) ListFederatedCredentials(ctx context.Context, req *ListFederatedCredentialsRequest) (*ListFederatedCredentialsResponse, error) {
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*ListFederatedCredentialsRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/federatedCredentials",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/federatedCredentials",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(ListFederatedCredentialsResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1 + "/federatedCredentials",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -127,7 +159,7 @@ func (c *FederatedCredentialClient) AllFederatedCredentials(ctx context.Context,
 // CreateFederatedCredential creates a federated credential on an active `WORKLOAD` service
 // account. Anyone whose token matches it acts as the service account, so
 // creating one needs `iam.service_account.create` and
-// `iam.service_account.act_as` on the organization: the right to act as
+// `iam.service_account.act_as` on the service account: the right to act as
 // the account yourself. Refused with `INVALID_ARGUMENT` when a condition
 // contains `*`, or when no condition names an identity that never
 // changes: `repository_id` or `repository_owner_id` for GitHub Actions'
@@ -140,30 +172,47 @@ func (c *FederatedCredentialClient) CreateFederatedCredential(ctx context.Contex
 		req = proto.Clone(req).(*CreateFederatedCredentialRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*CreateFederatedCredentialRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent", "federatedCredential")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "federatedCredential")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/federatedCredentials",
+			Body:       req.GetFederatedCredential(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "federatedCredential")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/federatedCredentials",
+			Body:       req.GetFederatedCredential(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(FederatedCredential)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/federatedCredentials",
-		Body:       req.GetFederatedCredential(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -172,35 +221,51 @@ func (c *FederatedCredentialClient) CreateFederatedCredential(ctx context.Contex
 // DeleteFederatedCredential deletes a federated credential: no token is exchanged for it from then
 // on, and an access token already exchanged for it is refused on its
 // next request. It stays readable as `DELETED`. Deleting a deleted one
-// succeeds. Needs `iam.service_account.revoke` on the organization.
+// succeeds. Needs `iam.service_account.revoke` on the service account.
 func (c *FederatedCredentialClient) DeleteFederatedCredential(ctx context.Context, req *DeleteFederatedCredentialRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteFederatedCredentialRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/federatedCredentials/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*DeleteFederatedCredentialRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/federatedCredentials/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/federatedCredentials/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/federatedCredentials/*", "projects/*/serviceAccounts/*/federatedCredentials/*"}},
+		)
 	}
 	out := new(emptypb.Empty)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

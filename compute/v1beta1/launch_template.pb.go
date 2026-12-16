@@ -844,10 +844,12 @@ type LaunchTemplateData struct {
 	// default storage class when left out.
 	BootVolume *LaunchTemplateBootVolume `protobuf:"bytes,6,opt,name=boot_volume,json=bootVolume,proto3" json:"boot_volume,omitempty"`
 	// The full name of the service account the instance runs as,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`: a
-	// `WORKLOAD` service account of the project's organization that isn't
-	// deleted. Launching with one needs `iam.service_account.act_as` on the
-	// organization as well. Empty for an instance that runs as none.
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`
+	// or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`:
+	// a `WORKLOAD` service account of the project's organization, or of one
+	// of its projects, that isn't deleted. Launching with one needs
+	// `iam.service_account.act_as` on the service account as well. Empty for
+	// an instance that runs as none.
 	ServiceAccount string `protobuf:"bytes,7,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Labels of your own for the instance, at most 50. The `origin:name` tag
 	// is the name the console shows.

@@ -111,8 +111,8 @@ func (c *UserClient) LookupUser(ctx context.Context, req *LookupUserRequest) (*U
 // once the caller's account has verified it, and returns the caller's
 // profile, as GetUser does. Each binding becomes active under its own
 // name with the caller as its member, while whoever created it still
-// holds every permission of its role in the organization; otherwise it
-// is dropped. An address not yet verified activates nothing. Calling it
+// holds every permission of its role under its parent, the organization
+// or the project; otherwise it is dropped. An address not yet verified activates nothing. Calling it
 // again activates only what has been granted to the address since. A
 // service account caller is refused with `BAD_REQUEST`; any user but the
 // caller is `NOT_FOUND`.

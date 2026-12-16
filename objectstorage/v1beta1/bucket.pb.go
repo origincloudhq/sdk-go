@@ -147,6 +147,69 @@ func (Bucket_PublicAccess) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{0, 1}
 }
 
+// Whether a bucket serves requests yet.
+type Bucket_State int32
+
+const (
+	// Not set.
+	Bucket_STATE_UNSPECIFIED Bucket_State = 0
+	// The bucket's encryption key or storage is still being set up, usually
+	// for a few seconds after CreateBucket. Every S3 request on it is
+	// answered `503 ServiceUnavailable` with `Retry-After`; retry it.
+	Bucket_CREATING Bucket_State = 1
+	// The bucket serves S3 requests.
+	Bucket_ACTIVE Bucket_State = 2
+	// Setting up the bucket's encryption key or storage was refused;
+	// `state_reason` says why and what to do. The platform keeps trying, and
+	// the bucket becomes `ACTIVE` by itself once the cause is fixed. Every S3
+	// request on it is answered `409 InvalidBucketState`, which retrying
+	// doesn't change.
+	Bucket_FAILED Bucket_State = 3
+)
+
+// Enum value maps for Bucket_State.
+var (
+	Bucket_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "CREATING",
+		2: "ACTIVE",
+		3: "FAILED",
+	}
+	Bucket_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"CREATING":          1,
+		"ACTIVE":            2,
+		"FAILED":            3,
+	}
+)
+
+func (x Bucket_State) Enum() *Bucket_State {
+	p := new(Bucket_State)
+	*p = x
+	return p
+}
+
+func (x Bucket_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Bucket_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes[2].Descriptor()
+}
+
+func (Bucket_State) Type() protoreflect.EnumType {
+	return &file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes[2]
+}
+
+func (x Bucket_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Bucket_State.Descriptor instead.
+func (Bucket_State) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{0, 2}
+}
+
 // A bucket: a name in its region's shared namespace, and the objects stored
 // under it.
 type Bucket struct {
@@ -197,7 +260,23 @@ type Bucket struct {
 	// SetBucketPublicAccess. `PUBLIC_READ` opens `GetObject` and `HeadObject`
 	// to anonymous requests, never the listing or a write: anything in the
 	// bucket is then readable by anyone who knows or guesses its key.
-	PublicAccess  Bucket_PublicAccess `protobuf:"varint,11,opt,name=public_access,json=publicAccess,proto3,enum=origincloud.objectstorage.v1beta1.Bucket_PublicAccess" json:"public_access,omitempty"`
+	PublicAccess Bucket_PublicAccess `protobuf:"varint,11,opt,name=public_access,json=publicAccess,proto3,enum=origincloud.objectstorage.v1beta1.Bucket_PublicAccess" json:"public_access,omitempty"`
+	// The bucket's static website; unset when it has none. Changed only by
+	// SetBucketWebsite. The site is served only while `public_access` is
+	// `PUBLIC_READ`: a website bucket made `PRIVATE` keeps its configuration,
+	// and its site stops being served until it is made public again.
+	Website *Bucket_Website `protobuf:"bytes,12,opt,name=website,proto3" json:"website,omitempty"`
+	// The URL of the bucket's static website,
+	// `https://{bucket}.website.{region}.origincloud.zone/`; set exactly when
+	// `website` is. The site is served there only while the bucket is
+	// `PUBLIC_READ`.
+	WebsiteUri string `protobuf:"bytes,13,opt,name=website_uri,json=websiteUri,proto3" json:"website_uri,omitempty"`
+	// Whether the bucket serves requests yet. Independent of `blocked`: a
+	// blocked bucket is refused whatever its state.
+	State Bucket_State `protobuf:"varint,14,opt,name=state,proto3,enum=origincloud.objectstorage.v1beta1.Bucket_State" json:"state,omitempty"`
+	// Why the bucket is `FAILED`, and what fixes it; empty in any other
+	// state.
+	StateReason   string `protobuf:"bytes,15,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -307,6 +386,34 @@ func (x *Bucket) GetPublicAccess() Bucket_PublicAccess {
 		return x.PublicAccess
 	}
 	return Bucket_PUBLIC_ACCESS_UNSPECIFIED
+}
+
+func (x *Bucket) GetWebsite() *Bucket_Website {
+	if x != nil {
+		return x.Website
+	}
+	return nil
+}
+
+func (x *Bucket) GetWebsiteUri() string {
+	if x != nil {
+		return x.WebsiteUri
+	}
+	return ""
+}
+
+func (x *Bucket) GetState() Bucket_State {
+	if x != nil {
+		return x.State
+	}
+	return Bucket_STATE_UNSPECIFIED
+}
+
+func (x *Bucket) GetStateReason() string {
+	if x != nil {
+		return x.StateReason
+	}
+	return ""
 }
 
 // The request for GetBucket.
@@ -770,11 +877,137 @@ func (x *SetBucketPublicAccessRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for SetBucketWebsite.
+type SetBucketWebsiteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The bucket whose website to set or remove.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The website to serve from the bucket. Unset, or with neither field
+	// set, removes the bucket's website.
+	Website *Bucket_Website `protobuf:"bytes,2,opt,name=website,proto3" json:"website,omitempty"`
+	// A UUID; a repeat with the same id within a day returns the bucket as
+	// the first request left it instead of setting the website again.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetBucketWebsiteRequest) Reset() {
+	*x = SetBucketWebsiteRequest{}
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetBucketWebsiteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetBucketWebsiteRequest) ProtoMessage() {}
+
+func (x *SetBucketWebsiteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetBucketWebsiteRequest.ProtoReflect.Descriptor instead.
+func (*SetBucketWebsiteRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SetBucketWebsiteRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetBucketWebsiteRequest) GetWebsite() *Bucket_Website {
+	if x != nil {
+		return x.Website
+	}
+	return nil
+}
+
+func (x *SetBucketWebsiteRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// A bucket's static website: which object answers a path ending in `/`,
+// and which answers a key that doesn't exist.
+type Bucket_Website struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The object name suffix served for `/` and for every path ending in
+	// `/`: `/docs/` serves the object `docs/{index_document}`. `index.html`
+	// when not given. A single name: not empty, no `/`, at most 1024 bytes.
+	IndexDocument string `protobuf:"bytes,1,opt,name=index_document,json=indexDocument,proto3" json:"index_document,omitempty"`
+	// The key of the object served, with status 404, for a key that doesn't
+	// exist, such as `404.html`. Unset, a missing key is a plain 404. An
+	// object key with no `.` or `..` segment, at most 1024 bytes.
+	ErrorDocument string `protobuf:"bytes,2,opt,name=error_document,json=errorDocument,proto3" json:"error_document,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Bucket_Website) Reset() {
+	*x = Bucket_Website{}
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Bucket_Website) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Bucket_Website) ProtoMessage() {}
+
+func (x *Bucket_Website) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Bucket_Website.ProtoReflect.Descriptor instead.
+func (*Bucket_Website) Descriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *Bucket_Website) GetIndexDocument() string {
+	if x != nil {
+		return x.IndexDocument
+	}
+	return ""
+}
+
+func (x *Bucket_Website) GetErrorDocument() string {
+	if x != nil {
+		return x.ErrorDocument
+	}
+	return ""
+}
+
 var File_origincloud_objectstorage_v1beta1_bucket_proto protoreflect.FileDescriptor
 
 const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/objectstorage/v1beta1/bucket.proto\x12!origincloud.objectstorage.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\b\n" +
+	".origincloud/objectstorage/v1beta1/bucket.proto\x12!origincloud.objectstorage.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\v\n" +
 	"\x06Bucket\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -790,7 +1023,15 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"\fobject_count\x18\t \x01(\x03B\x04\xe2A\x01\x03H\x01R\vobjectCount\x88\x01\x01\x12L\n" +
 	"\x11usage_update_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0fusageUpdateTime\x12a\n" +
-	"\rpublic_access\x18\v \x01(\x0e26.origincloud.objectstorage.v1beta1.Bucket.PublicAccessB\x04\xe2A\x01\x03R\fpublicAccess\x1a7\n" +
+	"\rpublic_access\x18\v \x01(\x0e26.origincloud.objectstorage.v1beta1.Bucket.PublicAccessB\x04\xe2A\x01\x03R\fpublicAccess\x12Q\n" +
+	"\awebsite\x18\f \x01(\v21.origincloud.objectstorage.v1beta1.Bucket.WebsiteB\x04\xe2A\x01\x03R\awebsite\x12%\n" +
+	"\vwebsite_uri\x18\r \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"websiteUri\x12K\n" +
+	"\x05state\x18\x0e \x01(\x0e2/.origincloud.objectstorage.v1beta1.Bucket.StateB\x04\xe2A\x01\x03R\x05state\x12'\n" +
+	"\fstate_reason\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\vstateReason\x1ac\n" +
+	"\aWebsite\x12+\n" +
+	"\x0eindex_document\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\rindexDocument\x12+\n" +
+	"\x0eerror_document\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\rerrorDocument\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"I\n" +
@@ -802,7 +1043,14 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"\fPublicAccess\x12\x1d\n" +
 	"\x19PUBLIC_ACCESS_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aPRIVATE\x10\x01\x12\x0f\n" +
-	"\vPUBLIC_READ\x10\x02:s\xeaAp\n" +
+	"\vPUBLIC_READ\x10\x02\"D\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bCREATING\x10\x01\x12\n" +
+	"\n" +
+	"\x06ACTIVE\x10\x02\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x03:s\xeaAp\n" +
 	"'objectstorage.origincloudapis.eu/Bucket\x124projects/{project}/regions/{region}/buckets/{bucket}*\abuckets2\x06bucketB\x0f\n" +
 	"\r_stored_bytesB\x0f\n" +
 	"\r_object_count\"X\n" +
@@ -839,14 +1087,21 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"'objectstorage.origincloudapis.eu/BucketR\x04name\x12a\n" +
 	"\rpublic_access\x18\x02 \x01(\x0e26.origincloud.objectstorage.v1beta1.Bucket.PublicAccessB\x04\xe2A\x01\x02R\fpublicAccess\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xe7\t\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xdf\x01\n" +
+	"\x17SetBucketWebsiteRequest\x12D\n" +
+	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
+	"'objectstorage.origincloudapis.eu/BucketR\x04name\x12Q\n" +
+	"\awebsite\x18\x02 \x01(\v21.origincloud.objectstorage.v1beta1.Bucket.WebsiteB\x04\xe2A\x01\x01R\awebsite\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb8\v\n" +
 	"\x14ObjectStorageService\x12\xaa\x01\n" +
 	"\tGetBucket\x123.origincloud.objectstorage.v1beta1.GetBucketRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"=\xdaA\x04name\x82\xd3\xe4\x93\x020\x12./v1beta1/{name=projects/*/regions/*/buckets/*}\x12\xbd\x01\n" +
 	"\vListBuckets\x125.origincloud.objectstorage.v1beta1.ListBucketsRequest\x1a6.origincloud.objectstorage.v1beta1.ListBucketsResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1beta1/{parent=projects/*/regions/*}/buckets\x12\xcb\x01\n" +
 	"\fCreateBucket\x126.origincloud.objectstorage.v1beta1.CreateBucketRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"X\xdaA\x17parent,bucket,bucket_id\x82\xd3\xe4\x93\x028:\x06bucket\"./v1beta1/{parent=projects/*/regions/*}/buckets\x12\x9d\x01\n" +
 	"\fDeleteBucket\x126.origincloud.objectstorage.v1beta1.DeleteBucketRequest\x1a\x16.google.protobuf.Empty\"=\xdaA\x04name\x82\xd3\xe4\x93\x020*./v1beta1/{name=projects/*/regions/*/buckets/*}\x12\xe8\x01\n" +
 	"\x16SetBucketHmacKeyAccess\x12@.origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"a\xdaA\x14name,hmac_key_access\x82\xd3\xe4\x93\x02D:\x01*\"?/v1beta1/{name=projects/*/regions/*/buckets/*}:setHmacKeyAccess\x12\xe3\x01\n" +
-	"\x15SetBucketPublicAccess\x12?.origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"^\xdaA\x12name,public_access\x82\xd3\xe4\x93\x02C:\x01*\">/v1beta1/{name=projects/*/regions/*/buckets/*}:setPublicAccess\x1a#\xcaA objectstorage.origincloudapis.eub\x06proto3"
+	"\x15SetBucketPublicAccess\x12?.origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"^\xdaA\x12name,public_access\x82\xd3\xe4\x93\x02C:\x01*\">/v1beta1/{name=projects/*/regions/*/buckets/*}:setPublicAccess\x12\xce\x01\n" +
+	"\x10SetBucketWebsite\x12:.origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"S\xdaA\fname,website\x82\xd3\xe4\x93\x02>:\x01*\"9/v1beta1/{name=projects/*/regions/*/buckets/*}:setWebsite\x1a#\xcaA objectstorage.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescOnce sync.Once
@@ -860,52 +1115,60 @@ func file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP() []byte {
 	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescData
 }
 
-var file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_origincloud_objectstorage_v1beta1_bucket_proto_goTypes = []any{
 	(Bucket_HmacKeyAccess)(0),             // 0: origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
 	(Bucket_PublicAccess)(0),              // 1: origincloud.objectstorage.v1beta1.Bucket.PublicAccess
-	(*Bucket)(nil),                        // 2: origincloud.objectstorage.v1beta1.Bucket
-	(*GetBucketRequest)(nil),              // 3: origincloud.objectstorage.v1beta1.GetBucketRequest
-	(*ListBucketsRequest)(nil),            // 4: origincloud.objectstorage.v1beta1.ListBucketsRequest
-	(*ListBucketsResponse)(nil),           // 5: origincloud.objectstorage.v1beta1.ListBucketsResponse
-	(*CreateBucketRequest)(nil),           // 6: origincloud.objectstorage.v1beta1.CreateBucketRequest
-	(*DeleteBucketRequest)(nil),           // 7: origincloud.objectstorage.v1beta1.DeleteBucketRequest
-	(*SetBucketHmacKeyAccessRequest)(nil), // 8: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
-	(*SetBucketPublicAccessRequest)(nil),  // 9: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
-	nil,                                   // 10: origincloud.objectstorage.v1beta1.Bucket.TagsEntry
-	(*timestamppb.Timestamp)(nil),         // 11: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                 // 12: google.protobuf.Empty
+	(Bucket_State)(0),                     // 2: origincloud.objectstorage.v1beta1.Bucket.State
+	(*Bucket)(nil),                        // 3: origincloud.objectstorage.v1beta1.Bucket
+	(*GetBucketRequest)(nil),              // 4: origincloud.objectstorage.v1beta1.GetBucketRequest
+	(*ListBucketsRequest)(nil),            // 5: origincloud.objectstorage.v1beta1.ListBucketsRequest
+	(*ListBucketsResponse)(nil),           // 6: origincloud.objectstorage.v1beta1.ListBucketsResponse
+	(*CreateBucketRequest)(nil),           // 7: origincloud.objectstorage.v1beta1.CreateBucketRequest
+	(*DeleteBucketRequest)(nil),           // 8: origincloud.objectstorage.v1beta1.DeleteBucketRequest
+	(*SetBucketHmacKeyAccessRequest)(nil), // 9: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
+	(*SetBucketPublicAccessRequest)(nil),  // 10: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
+	(*SetBucketWebsiteRequest)(nil),       // 11: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
+	(*Bucket_Website)(nil),                // 12: origincloud.objectstorage.v1beta1.Bucket.Website
+	nil,                                   // 13: origincloud.objectstorage.v1beta1.Bucket.TagsEntry
+	(*timestamppb.Timestamp)(nil),         // 14: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                 // 15: google.protobuf.Empty
 }
 var file_origincloud_objectstorage_v1beta1_bucket_proto_depIdxs = []int32{
-	11, // 0: origincloud.objectstorage.v1beta1.Bucket.create_time:type_name -> google.protobuf.Timestamp
-	11, // 1: origincloud.objectstorage.v1beta1.Bucket.update_time:type_name -> google.protobuf.Timestamp
-	10, // 2: origincloud.objectstorage.v1beta1.Bucket.tags:type_name -> origincloud.objectstorage.v1beta1.Bucket.TagsEntry
+	14, // 0: origincloud.objectstorage.v1beta1.Bucket.create_time:type_name -> google.protobuf.Timestamp
+	14, // 1: origincloud.objectstorage.v1beta1.Bucket.update_time:type_name -> google.protobuf.Timestamp
+	13, // 2: origincloud.objectstorage.v1beta1.Bucket.tags:type_name -> origincloud.objectstorage.v1beta1.Bucket.TagsEntry
 	0,  // 3: origincloud.objectstorage.v1beta1.Bucket.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
-	11, // 4: origincloud.objectstorage.v1beta1.Bucket.block_time:type_name -> google.protobuf.Timestamp
-	11, // 5: origincloud.objectstorage.v1beta1.Bucket.usage_update_time:type_name -> google.protobuf.Timestamp
+	14, // 4: origincloud.objectstorage.v1beta1.Bucket.block_time:type_name -> google.protobuf.Timestamp
+	14, // 5: origincloud.objectstorage.v1beta1.Bucket.usage_update_time:type_name -> google.protobuf.Timestamp
 	1,  // 6: origincloud.objectstorage.v1beta1.Bucket.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
-	2,  // 7: origincloud.objectstorage.v1beta1.ListBucketsResponse.buckets:type_name -> origincloud.objectstorage.v1beta1.Bucket
-	2,  // 8: origincloud.objectstorage.v1beta1.CreateBucketRequest.bucket:type_name -> origincloud.objectstorage.v1beta1.Bucket
-	0,  // 9: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
-	1,  // 10: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
-	3,  // 11: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:input_type -> origincloud.objectstorage.v1beta1.GetBucketRequest
-	4,  // 12: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:input_type -> origincloud.objectstorage.v1beta1.ListBucketsRequest
-	6,  // 13: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:input_type -> origincloud.objectstorage.v1beta1.CreateBucketRequest
-	7,  // 14: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:input_type -> origincloud.objectstorage.v1beta1.DeleteBucketRequest
-	8,  // 15: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
-	9,  // 16: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
-	2,  // 17: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	5,  // 18: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:output_type -> origincloud.objectstorage.v1beta1.ListBucketsResponse
-	2,  // 19: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	12, // 20: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:output_type -> google.protobuf.Empty
-	2,  // 21: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	2,  // 22: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	17, // [17:23] is the sub-list for method output_type
-	11, // [11:17] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	12, // 7: origincloud.objectstorage.v1beta1.Bucket.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
+	2,  // 8: origincloud.objectstorage.v1beta1.Bucket.state:type_name -> origincloud.objectstorage.v1beta1.Bucket.State
+	3,  // 9: origincloud.objectstorage.v1beta1.ListBucketsResponse.buckets:type_name -> origincloud.objectstorage.v1beta1.Bucket
+	3,  // 10: origincloud.objectstorage.v1beta1.CreateBucketRequest.bucket:type_name -> origincloud.objectstorage.v1beta1.Bucket
+	0,  // 11: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
+	1,  // 12: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
+	12, // 13: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
+	4,  // 14: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:input_type -> origincloud.objectstorage.v1beta1.GetBucketRequest
+	5,  // 15: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:input_type -> origincloud.objectstorage.v1beta1.ListBucketsRequest
+	7,  // 16: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:input_type -> origincloud.objectstorage.v1beta1.CreateBucketRequest
+	8,  // 17: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:input_type -> origincloud.objectstorage.v1beta1.DeleteBucketRequest
+	9,  // 18: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
+	10, // 19: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
+	11, // 20: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:input_type -> origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
+	3,  // 21: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	6,  // 22: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:output_type -> origincloud.objectstorage.v1beta1.ListBucketsResponse
+	3,  // 23: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	15, // 24: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:output_type -> google.protobuf.Empty
+	3,  // 25: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	3,  // 26: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	3,  // 27: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	21, // [21:28] is the sub-list for method output_type
+	14, // [14:21] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_objectstorage_v1beta1_bucket_proto_init() }
@@ -919,8 +1182,8 @@ func file_origincloud_objectstorage_v1beta1_bucket_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc), len(file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   9,
+			NumEnums:      3,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

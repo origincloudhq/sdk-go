@@ -136,7 +136,7 @@ func (ServiceAccount_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_iam_v1beta1_service_account_proto_rawDescGZIP(), []int{0, 1}
 }
 
-// A credential of an organization for software.
+// An identity of an organization or a project for software.
 type ServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The service account's resource name.
@@ -144,13 +144,15 @@ type ServiceAccount struct {
 	// A name of your own, shown in the console; at most 100 characters.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// The service account's full name,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`
+	// or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// which a role binding names it by as a member.
 	Member string `protobuf:"bytes,3,opt,name=member,proto3" json:"member,omitempty"`
 	// Where the service account is in its lifecycle.
 	State ServiceAccount_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.iam.v1beta1.ServiceAccount_State" json:"state,omitempty"`
 	// The full name of who created the service account: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}` for a platform
 	// service agent, or `//iam.origincloudapis.eu/services/{service}` for a
 	// change the platform made itself.
@@ -301,8 +303,8 @@ func (x *GetServiceAccountRequest) GetName() string {
 // The request for ListServiceAccounts.
 type ListServiceAccountsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The organization whose service accounts to list,
-	// `organizations/{organization}`.
+	// The organization or the project whose own service accounts to list,
+	// `organizations/{organization}` or `projects/{project}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The most service accounts to return; the server clamps it, and 0 means
 	// its default.
@@ -431,8 +433,8 @@ func (x *ListServiceAccountsResponse) GetNextPageToken() string {
 // The request for CreateServiceAccount.
 type CreateServiceAccountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The organization to create the service account in,
-	// `organizations/{organization}`.
+	// The organization or the project to create the service account in,
+	// `organizations/{organization}` or `projects/{project}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The service account to create: its `display_name` and `type`.
 	ServiceAccount *ServiceAccount `protobuf:"bytes,2,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
@@ -556,7 +558,7 @@ var File_origincloud_iam_v1beta1_service_account_proto protoreflect.FileDescript
 
 const file_origincloud_iam_v1beta1_service_account_proto_rawDesc = "" +
 	"\n" +
-	"-origincloud/iam/v1beta1/service_account.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x06\n" +
+	"-origincloud/iam/v1beta1/service_account.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd4\x06\n" +
 	"\x0eServiceAccount\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\vdisplayName\x12F\n" +
@@ -580,8 +582,8 @@ const file_origincloud_iam_v1beta1_service_account_proto_rawDesc = "" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\v\n" +
-	"\aDELETED\x10\x02:\x8c\x01\xeaA\x88\x01\n" +
-	"%iam.origincloudapis.eu/ServiceAccount\x12>organizations/{organization}/serviceAccounts/{service_account}*\x0fserviceAccounts2\x0eserviceAccountJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\v\x10\fR\tclient_idR\rclient_secretR\x12secret_expire_time\"^\n" +
+	"\aDELETED\x10\x02:\xc2\x01\xeaA\xbe\x01\n" +
+	"%iam.origincloudapis.eu/ServiceAccount\x12>organizations/{organization}/serviceAccounts/{service_account}\x124projects/{project}/serviceAccounts/{service_account}*\x0fserviceAccounts2\x0eserviceAccountJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\v\x10\fR\tclient_idR\rclient_secretR\x12secret_expire_time\"^\n" +
 	"\x18GetServiceAccountRequest\x12B\n" +
 	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%iam.origincloudapis.eu/ServiceAccountR\x04name\"\xd5\x01\n" +
@@ -603,12 +605,12 @@ const file_origincloud_iam_v1beta1_service_account_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%iam.origincloudapis.eu/ServiceAccountR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb3\x06\n" +
-	"\x15ServiceAccountService\x12\xb1\x01\n" +
-	"\x11GetServiceAccount\x121.origincloud.iam.v1beta1.GetServiceAccountRequest\x1a'.origincloud.iam.v1beta1.ServiceAccount\"@\xdaA\x04name\x82\xd3\xe4\x93\x023\x121/v1beta1/{name=organizations/*/serviceAccounts/*}\x12\xc4\x01\n" +
-	"\x13ListServiceAccounts\x123.origincloud.iam.v1beta1.ListServiceAccountsRequest\x1a4.origincloud.iam.v1beta1.ListServiceAccountsResponse\"B\xdaA\x06parent\x82\xd3\xe4\x93\x023\x121/v1beta1/{parent=organizations/*}/serviceAccounts\x12\xda\x01\n" +
-	"\x14CreateServiceAccount\x124.origincloud.iam.v1beta1.CreateServiceAccountRequest\x1a'.origincloud.iam.v1beta1.ServiceAccount\"c\xdaA\x16parent,service_account\x82\xd3\xe4\x93\x02D:\x0fservice_account\"1/v1beta1/{parent=organizations/*}/serviceAccounts\x12\xa6\x01\n" +
-	"\x14DeleteServiceAccount\x124.origincloud.iam.v1beta1.DeleteServiceAccountRequest\x1a\x16.google.protobuf.Empty\"@\xdaA\x04name\x82\xd3\xe4\x93\x023*1/v1beta1/{name=organizations/*/serviceAccounts/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x86\b\n" +
+	"\x15ServiceAccountService\x12\xe1\x01\n" +
+	"\x11GetServiceAccount\x121.origincloud.iam.v1beta1.GetServiceAccountRequest\x1a'.origincloud.iam.v1beta1.ServiceAccount\"p\xdaA\x04name\x82\xd3\xe4\x93\x02cZ.\x12,/v1beta1/{name=projects/*/serviceAccounts/*}\x121/v1beta1/{name=organizations/*/serviceAccounts/*}\x12\xf4\x01\n" +
+	"\x13ListServiceAccounts\x123.origincloud.iam.v1beta1.ListServiceAccountsRequest\x1a4.origincloud.iam.v1beta1.ListServiceAccountsResponse\"r\xdaA\x06parent\x82\xd3\xe4\x93\x02cZ.\x12,/v1beta1/{parent=projects/*}/serviceAccounts\x121/v1beta1/{parent=organizations/*}/serviceAccounts\x12\x9d\x02\n" +
+	"\x14CreateServiceAccount\x124.origincloud.iam.v1beta1.CreateServiceAccountRequest\x1a'.origincloud.iam.v1beta1.ServiceAccount\"\xa5\x01\xdaA\x16parent,service_account\x82\xd3\xe4\x93\x02\x85\x01:\x0fservice_accountZ?:\x0fservice_account\",/v1beta1/{parent=projects/*}/serviceAccounts\"1/v1beta1/{parent=organizations/*}/serviceAccounts\x12\xd6\x01\n" +
+	"\x14DeleteServiceAccount\x124.origincloud.iam.v1beta1.DeleteServiceAccountRequest\x1a\x16.google.protobuf.Empty\"p\xdaA\x04name\x82\xd3\xe4\x93\x02cZ.*,/v1beta1/{name=projects/*/serviceAccounts/*}*1/v1beta1/{name=organizations/*/serviceAccounts/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_iam_v1beta1_service_account_proto_rawDescOnce sync.Once

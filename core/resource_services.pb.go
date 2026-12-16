@@ -10,6 +10,7 @@ var resourceServices = []string{
 	"dns",
 	"iam",
 	"kms",
+	"kubernetes",
 	"location",
 	"network",
 	"objectstorage",

@@ -420,10 +420,12 @@ type Instance struct {
 	// `network_interfaces`; an interface not attached yet has none.
 	InterfaceAddresses []*InterfaceAddresses `protobuf:"bytes,16,rep,name=interface_addresses,json=interfaceAddresses,proto3" json:"interface_addresses,omitempty"`
 	// The full name of the service account the instance runs as,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`: a
-	// `WORKLOAD` service account of the instance's organization that isn't
-	// deleted. Launching with one, or updating the instance to one, needs
-	// `iam.service_account.act_as` on the organization as well; an update
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`
+	// or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`:
+	// a `WORKLOAD` service account of the instance's organization, or of one
+	// of its projects, that isn't deleted. Launching with one, or updating
+	// the instance to one, needs `iam.service_account.act_as` on the service
+	// account as well; an update
 	// that leaves it empty removes it, and a terminated instance's can't
 	// change. Empty for an instance that runs as none.
 	ServiceAccount string `protobuf:"bytes,17,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`

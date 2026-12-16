@@ -94,6 +94,7 @@ type HmacKey struct {
 	State HmacKey_State `protobuf:"varint,3,opt,name=state,proto3,enum=origincloud.iam.v1beta1.HmacKey_State" json:"state,omitempty"`
 	// The full name of who created the key: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}` for a platform
 	// service agent, or `//iam.origincloudapis.eu/services/{service}` for a
 	// change the platform made itself.
@@ -258,7 +259,8 @@ func (x *GetHmacKeyRequest) GetName() string {
 type ListHmacKeysRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The service account whose keys to list,
-	// `organizations/{organization}/serviceAccounts/{service_account}`.
+	// `organizations/{organization}/serviceAccounts/{service_account}` or
+	// `projects/{project}/serviceAccounts/{service_account}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The most keys to return; the server clamps it, and 0 means its
 	// default.
@@ -388,7 +390,8 @@ func (x *ListHmacKeysResponse) GetNextPageToken() string {
 type CreateHmacKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The `EXTERNAL` service account to create the key for,
-	// `organizations/{organization}/serviceAccounts/{service_account}`.
+	// `organizations/{organization}/serviceAccounts/{service_account}` or
+	// `projects/{project}/serviceAccounts/{service_account}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The key to create. Every field of it is the platform's: send it empty,
 	// `{}`.
@@ -575,7 +578,7 @@ var File_origincloud_iam_v1beta1_hmac_key_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_hmac_key_proto_rawDesc = "" +
 	"\n" +
-	"&origincloud/iam/v1beta1/hmac_key.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xee\x04\n" +
+	"&origincloud/iam/v1beta1/hmac_key.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb8\x05\n" +
 	"\aHmacKey\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
 	"\raccess_key_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vaccessKeyId\x12B\n" +
@@ -594,8 +597,8 @@ const file_origincloud_iam_v1beta1_hmac_key_proto_rawDesc = "" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\v\n" +
-	"\aDELETED\x10\x02:\x8b\x01\xeaA\x87\x01\n" +
-	"\x1eiam.origincloudapis.eu/HmacKey\x12Rorganizations/{organization}/serviceAccounts/{service_account}/hmacKeys/{hmac_key}*\bhmacKeys2\ahmacKey\"P\n" +
+	"\aDELETED\x10\x02:\xd5\x01\xeaA\xd1\x01\n" +
+	"\x1eiam.origincloudapis.eu/HmacKey\x12Rorganizations/{organization}/serviceAccounts/{service_account}/hmacKeys/{hmac_key}\x12Hprojects/{project}/serviceAccounts/{service_account}/hmacKeys/{hmac_key}*\bhmacKeys2\ahmacKey\"P\n" +
 	"\x11GetHmacKeyRequest\x12;\n" +
 	"\x04name\x18\x01 \x01(\tB'\xe2A\x01\x02\xfaA \n" +
 	"\x1eiam.origincloudapis.eu/HmacKeyR\x04name\"\xc7\x01\n" +
@@ -622,14 +625,14 @@ const file_origincloud_iam_v1beta1_hmac_key_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB'\xe2A\x01\x02\xfaA \n" +
 	"\x1eiam.origincloudapis.eu/HmacKeyR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb7\a\n" +
-	"\x0eHmacKeyService\x12\xa7\x01\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xf9\t\n" +
+	"\x0eHmacKeyService\x12\xe3\x01\n" +
 	"\n" +
-	"GetHmacKey\x12*.origincloud.iam.v1beta1.GetHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>\x12</v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}\x12\xba\x01\n" +
-	"\fListHmacKeys\x12,.origincloud.iam.v1beta1.ListHmacKeysRequest\x1a-.origincloud.iam.v1beta1.ListHmacKeysResponse\"M\xdaA\x06parent\x82\xd3\xe4\x93\x02>\x12</v1beta1/{parent=organizations/*/serviceAccounts/*}/hmacKeys\x12\xc2\x01\n" +
-	"\rCreateHmacKey\x12-.origincloud.iam.v1beta1.CreateHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"`\xdaA\x0fparent,hmac_key\x82\xd3\xe4\x93\x02H:\bhmac_key\"</v1beta1/{parent=organizations/*/serviceAccounts/*}/hmacKeys\x12\xb7\x01\n" +
-	"\rRotateHmacKey\x12-.origincloud.iam.v1beta1.RotateHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"U\xdaA\x04name\x82\xd3\xe4\x93\x02H:\x01*\"C/v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}:rotate\x12\xa3\x01\n" +
-	"\rDeleteHmacKey\x12-.origincloud.iam.v1beta1.DeleteHmacKeyRequest\x1a\x16.google.protobuf.Empty\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>*</v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
+	"GetHmacKey\x12*.origincloud.iam.v1beta1.GetHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"\x86\x01\xdaA\x04name\x82\xd3\xe4\x93\x02yZ9\x127/v1beta1/{name=projects/*/serviceAccounts/*/hmacKeys/*}\x12</v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}\x12\xf6\x01\n" +
+	"\fListHmacKeys\x12,.origincloud.iam.v1beta1.ListHmacKeysRequest\x1a-.origincloud.iam.v1beta1.ListHmacKeysResponse\"\x88\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02yZ9\x127/v1beta1/{parent=projects/*/serviceAccounts/*}/hmacKeys\x12</v1beta1/{parent=organizations/*/serviceAccounts/*}/hmacKeys\x12\x89\x02\n" +
+	"\rCreateHmacKey\x12-.origincloud.iam.v1beta1.CreateHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"\xa6\x01\xdaA\x0fparent,hmac_key\x82\xd3\xe4\x93\x02\x8d\x01:\bhmac_keyZC:\bhmac_key\"7/v1beta1/{parent=projects/*/serviceAccounts/*}/hmacKeys\"</v1beta1/{parent=organizations/*/serviceAccounts/*}/hmacKeys\x12\xfe\x01\n" +
+	"\rRotateHmacKey\x12-.origincloud.iam.v1beta1.RotateHmacKeyRequest\x1a .origincloud.iam.v1beta1.HmacKey\"\x9b\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\x8d\x01:\x01*ZC:\x01*\">/v1beta1/{name=projects/*/serviceAccounts/*/hmacKeys/*}:rotate\"C/v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}:rotate\x12\xdf\x01\n" +
+	"\rDeleteHmacKey\x12-.origincloud.iam.v1beta1.DeleteHmacKeyRequest\x1a\x16.google.protobuf.Empty\"\x86\x01\xdaA\x04name\x82\xd3\xe4\x93\x02yZ9*7/v1beta1/{name=projects/*/serviceAccounts/*/hmacKeys/*}*</v1beta1/{name=organizations/*/serviceAccounts/*/hmacKeys/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_iam_v1beta1_hmac_key_proto_rawDescOnce sync.Once
