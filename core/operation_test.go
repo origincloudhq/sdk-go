@@ -109,3 +109,35 @@ func TestResultOfAnOperationThatIsntDone(t *testing.T) {
 		t.Fatal("Result() of a running operation succeeded")
 	}
 }
+
+// A zonal service's operations are named in their zone, a regional
+// service's in their region: Wait waits on either at its own name.
+func TestWaitWaitsOnAZonalOrARegionalOperation(t *testing.T) {
+	response, _ := anypb.New(&structpb.Struct{})
+	for _, name := range []string{operationName, "projects/p/regions/eu-central1/operations/op-1"} {
+		client := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPost || r.URL.Path != "/v1beta1/"+name+":wait" {
+				t.Errorf("%s: %s %s", name, r.Method, r.URL.Path)
+			}
+			writeOperation(t, w, &longrunningpb.Operation{Name: name, Done: true, Result: &longrunningpb.Operation_Response{Response: response}})
+		})
+		op := NewOperation[*structpb.Struct](client.Service("kubernetes", true), &longrunningpb.Operation{Name: name})
+		if _, err := op.Wait(context.Background()); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// A name of neither form is refused without a call.
+func TestWaitRefusesAnOperationNameOfNoKnownForm(t *testing.T) {
+	client := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected call %s %s", r.Method, r.URL)
+	})
+	for _, name := range []string{"operations/op-1", "projects/p/operations/op-1", "projects/p/zones/z/operations/..", "projects/p/regions/r/volumes/v"} {
+		op := NewOperation[*structpb.Struct](client.Service("pvs", true), &longrunningpb.Operation{Name: name})
+		_, err := op.Wait(context.Background())
+		if err == nil || !strings.Contains(err.Error(), "projects/*/zones/*/operations/*, projects/*/regions/*/operations/*") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}

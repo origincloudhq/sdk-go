@@ -93,8 +93,8 @@ func TestEachRoleBindingBindingIsSentAsItsHTTPRuleSays(t *testing.T) {
 	ctx := context.Background()
 
 	if _, err := bindings.CreateRoleBinding(ctx, &iamv1beta1.CreateRoleBindingRequest{
-		Parent:      "organizations/o",
-		RoleBinding: &iamv1beta1.RoleBinding{Member: "user:ada@example.com", Role: "roles/viewer", Project: "projects/p"},
+		Parent:      "projects/p",
+		RoleBinding: &iamv1beta1.RoleBinding{Member: "user:ada@example.com", Role: "roles/viewer"},
 		RequestId:   "given",
 	}); err != nil {
 		t.Fatal(err)
@@ -107,8 +107,8 @@ func TestEachRoleBindingBindingIsSentAsItsHTTPRuleSays(t *testing.T) {
 	}
 
 	created, listed, deleted := rec.calls[0], rec.calls[1], rec.calls[2]
-	if q := created.url.Query(); created.method != "POST" || created.url.Path != "/v1beta1/organizations/o/roleBindings" ||
-		!sameJSON(created.body, `{"member":"user:ada@example.com","role":"roles/viewer","project":"projects/p"}`) ||
+	if q := created.url.Query(); created.method != "POST" || created.url.Path != "/v1beta1/projects/p/roleBindings" ||
+		!sameJSON(created.body, `{"member":"user:ada@example.com","role":"roles/viewer"}`) ||
 		q.Get("requestId") != "given" || len(q) != 1 {
 		t.Errorf("create: %s %s %s", created.method, created.url, created.body)
 	}

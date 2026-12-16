@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
@@ -13,6 +14,10 @@ import (
 
 // The longest the API waits for an operation in one call.
 const maxWaitPerCall = time.Minute
+
+// The forms of an operation's name: a zonal service's operations are named
+// in their zone, a regional service's in their region.
+var operationPatterns = []string{"projects/*/zones/*/operations/*", "projects/*/regions/*/operations/*"}
 
 // An Operation is a mutation the API accepted and carries out after
 // answering. Its result, of type T, is the resource it acted on, or
@@ -60,7 +65,7 @@ func (o *Operation[T]) Wait(ctx context.Context) (T, error) {
 			var zero T
 			return zero, fmt.Errorf("origincloud: %w", err)
 		}
-		path, err := PathValue("operation name", o.op.GetName(), "projects/*/zones/*/operations/*")
+		path, err := operationPath(o.op.GetName())
 		if err != nil {
 			var zero T
 			return zero, err
@@ -82,6 +87,17 @@ func (o *Operation[T]) Wait(ctx context.Context) (T, error) {
 		o.op = waited
 	}
 	return o.Result()
+}
+
+// operationPath returns name, an operation's relative name, as the path
+// segments of a request, checking it has one of the operationPatterns.
+func operationPath(name string) (string, error) {
+	for _, pattern := range operationPatterns {
+		if PathMatches(name, pattern) {
+			return EscapePath(name), nil
+		}
+	}
+	return "", fmt.Errorf("origincloud: operation name must have one of the forms %s, got %q", strings.Join(operationPatterns, ", "), name)
 }
 
 // Result returns the result of an operation that is done, or the [*Error]
