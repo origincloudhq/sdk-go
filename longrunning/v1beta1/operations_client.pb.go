@@ -15,7 +15,9 @@ import (
 //
 // The long-running operations of a service: what its creates, updates and
 // deletes answer with, until their resource settles. Every service serves
-// this at its own host, for the operations its own methods return.
+// this at its own host, for the operations its own methods return: a zonal
+// service's are `projects/{project}/zones/{zone}/operations/{operation}`, a
+// regional service's `projects/{project}/regions/{region}/operations/{operation}`.
 //
 // An operation is done when its resource reaches the state its method
 // promises, or failed when it can't get there; that outcome never changes
@@ -33,29 +35,45 @@ func NewOperationClient(service *core.Service) *OperationClient {
 
 // GetOperation returns an operation as it is now.
 func (c *OperationClient) GetOperation(ctx context.Context, req *GetOperationRequest) (*longrunningpb.Operation, error) {
-	n1, err := c.service.RelativeName("name", req.GetName())
+	n0, err := c.service.RelativeName("name", req.GetName())
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "projects/*/zones/*/operations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetOperationRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "projects/*/zones/*/operations/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/regions/*/operations/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"projects/*/zones/*/operations/*", "projects/*/regions/*/operations/*"}},
+		)
 	}
 	out := new(longrunningpb.Operation)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -65,25 +83,37 @@ func (c *OperationClient) GetOperation(ctx context.Context, req *GetOperationReq
 // comes first, and returns it as it is then. It only reads, so a client
 // may repeat it after a transport error.
 func (c *OperationClient) WaitOperation(ctx context.Context, req *WaitOperationRequest) (*longrunningpb.Operation, error) {
-	n1, err := c.service.RelativeName("name", req.GetName())
+	n0, err := c.service.RelativeName("name", req.GetName())
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "projects/*/zones/*/operations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*WaitOperationRequest)
-		req.Name = n1
+		req.Name = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "projects/*/zones/*/operations/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":wait",
+			Body:       req,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/regions/*/operations/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":wait",
+			Body:       req,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"projects/*/zones/*/operations/*", "projects/*/regions/*/operations/*"}},
+		)
 	}
 	out := new(longrunningpb.Operation)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + ":wait",
-		Body:       req,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

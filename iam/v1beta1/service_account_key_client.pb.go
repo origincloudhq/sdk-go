@@ -40,31 +40,47 @@ func (c *ServiceAccountKeyClient) Service() *core.Service {
 
 // GetServiceAccountKey returns a service account key's public metadata, deleted or not; never
 // its private key. Needs `iam.service_account_key.get` on the
-// organization.
+// service account.
 func (c *ServiceAccountKeyClient) GetServiceAccountKey(ctx context.Context, req *GetServiceAccountKeyRequest) (*ServiceAccountKey, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/keys/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetServiceAccountKeyRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/keys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/keys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/keys/*", "projects/*/serviceAccounts/*/keys/*"}},
+		)
 	}
 	out := new(ServiceAccountKey)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -73,31 +89,47 @@ func (c *ServiceAccountKeyClient) GetServiceAccountKey(ctx context.Context, req 
 // ListServiceAccountKeys lists a service account's keys, oldest first, by their public
 // metadata; never a private key. Deleted ones are listed only when
 // `show_deleted` is set. Needs `iam.service_account_key.list` on the
-// organization.
+// service account.
 func (c *ServiceAccountKeyClient) ListServiceAccountKeys(ctx context.Context, req *ListServiceAccountKeysRequest) (*ListServiceAccountKeysResponse, error) {
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*ListServiceAccountKeysRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/keys",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/keys",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(ListServiceAccountKeysResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1 + "/keys",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -132,7 +164,7 @@ func (c *ServiceAccountKeyClient) AllServiceAccountKeys(ctx context.Context, req
 // returns its private key in `credentials_file`, in this response only:
 // store it now. Whoever holds the file acts as the service account, so
 // creating a key needs `iam.service_account_key.create` and
-// `iam.service_account.act_as` on the organization. A service account has
+// `iam.service_account.act_as` on the service account. A service account has
 // at most 10 keys that aren't deleted; an 11th is refused with
 // `CONFLICT`. A `WORKLOAD` service account never has a key: it is refused
 // with `INVALID_ARGUMENT`.
@@ -141,30 +173,47 @@ func (c *ServiceAccountKeyClient) CreateServiceAccountKey(ctx context.Context, r
 		req = proto.Clone(req).(*CreateServiceAccountKeyRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*CreateServiceAccountKeyRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent", "serviceAccountKey")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "serviceAccountKey")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/keys",
+			Body:       req.GetServiceAccountKey(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "serviceAccountKey")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/keys",
+			Body:       req.GetServiceAccountKey(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(ServiceAccountKey)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/keys",
-		Body:       req.GetServiceAccountKey(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -173,35 +222,51 @@ func (c *ServiceAccountKeyClient) CreateServiceAccountKey(ctx context.Context, r
 // DeleteServiceAccountKey deletes a service account key: no assertion signed with it is
 // exchanged from then on. It stays readable as `DELETED`. Deleting a
 // deleted one succeeds. Needs `iam.service_account_key.delete` on the
-// organization.
+// service account.
 func (c *ServiceAccountKeyClient) DeleteServiceAccountKey(ctx context.Context, req *DeleteServiceAccountKeyRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteServiceAccountKeyRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/keys/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*DeleteServiceAccountKeyRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/keys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/keys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/keys/*", "projects/*/serviceAccounts/*/keys/*"}},
+		)
 	}
 	out := new(emptypb.Empty)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

@@ -101,6 +101,7 @@ type FederatedCredential struct {
 	State FederatedCredential_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.iam.v1beta1.FederatedCredential_State" json:"state,omitempty"`
 	// The full name of who created the federated credential: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}` for a platform
 	// service agent, or `//iam.origincloudapis.eu/services/{service}` for a
 	// change the platform made itself.
@@ -256,7 +257,8 @@ func (x *GetFederatedCredentialRequest) GetName() string {
 type ListFederatedCredentialsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The service account whose federated credentials to list,
-	// `organizations/{organization}/serviceAccounts/{service_account}`.
+	// `organizations/{organization}/serviceAccounts/{service_account}` or
+	// `projects/{project}/serviceAccounts/{service_account}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The most federated credentials to return; the server clamps it, and 0
 	// means its default.
@@ -386,7 +388,8 @@ func (x *ListFederatedCredentialsResponse) GetNextPageToken() string {
 type CreateFederatedCredentialRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The `WORKLOAD` service account to create the federated credential on,
-	// `organizations/{organization}/serviceAccounts/{service_account}`.
+	// `organizations/{organization}/serviceAccounts/{service_account}` or
+	// `projects/{project}/serviceAccounts/{service_account}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The federated credential to create: its `display_name`, `issuer`,
 	// `conditions`, and optionally its `audience`.
@@ -511,7 +514,7 @@ var File_origincloud_iam_v1beta1_federated_credential_proto protoreflect.FileDes
 
 const file_origincloud_iam_v1beta1_federated_credential_proto_rawDesc = "" +
 	"\n" +
-	"2origincloud/iam/v1beta1/federated_credential.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x06\n" +
+	"2origincloud/iam/v1beta1/federated_credential.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa0\a\n" +
 	"\x13FederatedCredential\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\vdisplayName\x12\x1d\n" +
@@ -535,8 +538,8 @@ const file_origincloud_iam_v1beta1_federated_credential_proto_rawDesc = "" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\v\n" +
-	"\aDELETED\x10\x02:\xc7\x01\xeaA\xc3\x01\n" +
-	"*iam.origincloudapis.eu/FederatedCredential\x12jorganizations/{organization}/serviceAccounts/{service_account}/federatedCredentials/{federated_credential}*\x14federatedCredentials2\x13federatedCredential\"h\n" +
+	"\aDELETED\x10\x02:\xa9\x02\xeaA\xa5\x02\n" +
+	"*iam.origincloudapis.eu/FederatedCredential\x12jorganizations/{organization}/serviceAccounts/{service_account}/federatedCredentials/{federated_credential}\x12`projects/{project}/serviceAccounts/{service_account}/federatedCredentials/{federated_credential}*\x14federatedCredentials2\x13federatedCredential\"h\n" +
 	"\x1dGetFederatedCredentialRequest\x12G\n" +
 	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
 	"*iam.origincloudapis.eu/FederatedCredentialR\x04name\"\xdf\x01\n" +
@@ -558,12 +561,13 @@ const file_origincloud_iam_v1beta1_federated_credential_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
 	"*iam.origincloudapis.eu/FederatedCredentialR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xd6\a\n" +
-	"\x1aFederatedCredentialService\x12\xd7\x01\n" +
-	"\x16GetFederatedCredential\x126.origincloud.iam.v1beta1.GetFederatedCredentialRequest\x1a,.origincloud.iam.v1beta1.FederatedCredential\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{name=organizations/*/serviceAccounts/*/federatedCredentials/*}\x12\xea\x01\n" +
-	"\x18ListFederatedCredentials\x128.origincloud.iam.v1beta1.ListFederatedCredentialsRequest\x1a9.origincloud.iam.v1beta1.ListFederatedCredentialsResponse\"Y\xdaA\x06parent\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{parent=organizations/*/serviceAccounts/*}/federatedCredentials\x12\x8b\x02\n" +
-	"\x19CreateFederatedCredential\x129.origincloud.iam.v1beta1.CreateFederatedCredentialRequest\x1a,.origincloud.iam.v1beta1.FederatedCredential\"\x84\x01\xdaA\x1bparent,federated_credential\x82\xd3\xe4\x93\x02`:\x14federated_credential\"H/v1beta1/{parent=organizations/*/serviceAccounts/*}/federatedCredentials\x12\xc7\x01\n" +
-	"\x19DeleteFederatedCredential\x129.origincloud.iam.v1beta1.DeleteFederatedCredentialRequest\x1a\x16.google.protobuf.Empty\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J*H/v1beta1/{name=organizations/*/serviceAccounts/*/federatedCredentials/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x8f\n" +
+	"\n" +
+	"\x1aFederatedCredentialService\x12\xa0\x02\n" +
+	"\x16GetFederatedCredential\x126.origincloud.iam.v1beta1.GetFederatedCredentialRequest\x1a,.origincloud.iam.v1beta1.FederatedCredential\"\x9f\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\x91\x01ZE\x12C/v1beta1/{name=projects/*/serviceAccounts/*/federatedCredentials/*}\x12H/v1beta1/{name=organizations/*/serviceAccounts/*/federatedCredentials/*}\x12\xb3\x02\n" +
+	"\x18ListFederatedCredentials\x128.origincloud.iam.v1beta1.ListFederatedCredentialsRequest\x1a9.origincloud.iam.v1beta1.ListFederatedCredentialsResponse\"\xa1\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02\x91\x01ZE\x12C/v1beta1/{parent=projects/*/serviceAccounts/*}/federatedCredentials\x12H/v1beta1/{parent=organizations/*/serviceAccounts/*}/federatedCredentials\x12\xe9\x02\n" +
+	"\x19CreateFederatedCredential\x129.origincloud.iam.v1beta1.CreateFederatedCredentialRequest\x1a,.origincloud.iam.v1beta1.FederatedCredential\"\xe2\x01\xdaA\x1bparent,federated_credential\x82\xd3\xe4\x93\x02\xbd\x01:\x14federated_credentialZ[:\x14federated_credential\"C/v1beta1/{parent=projects/*/serviceAccounts/*}/federatedCredentials\"H/v1beta1/{parent=organizations/*/serviceAccounts/*}/federatedCredentials\x12\x90\x02\n" +
+	"\x19DeleteFederatedCredential\x129.origincloud.iam.v1beta1.DeleteFederatedCredentialRequest\x1a\x16.google.protobuf.Empty\"\x9f\x01\xdaA\x04name\x82\xd3\xe4\x93\x02\x91\x01ZE*C/v1beta1/{name=projects/*/serviceAccounts/*/federatedCredentials/*}*H/v1beta1/{name=organizations/*/serviceAccounts/*/federatedCredentials/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_iam_v1beta1_federated_credential_proto_rawDescOnce sync.Once

@@ -44,9 +44,9 @@ import (
 //
 // Keys are managed with `iam.hmac_key.get`, `iam.hmac_key.list`,
 // `iam.hmac_key.create`, `iam.hmac_key.rotate` and `iam.hmac_key.delete` on
-// the service account's organization. Creating or rotating one hands out
-// the account's identity, so it needs `iam.service_account.act_as` on the
-// organization as well.
+// the service account: a role binding on its project or its organization.
+// Creating or rotating one hands out the account's identity, so it needs
+// `iam.service_account.act_as` on the service account as well.
 type HmacKeyClient struct {
 	service *core.Service
 }
@@ -63,31 +63,47 @@ func (c *HmacKeyClient) Service() *core.Service {
 }
 
 // GetHmacKey returns an HMAC key, deleted or not; never its secret. Needs
-// `iam.hmac_key.get` on the organization.
+// `iam.hmac_key.get` on the service account.
 func (c *HmacKeyClient) GetHmacKey(ctx context.Context, req *GetHmacKeyRequest) (*HmacKey, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/hmacKeys/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetHmacKeyRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/hmacKeys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/hmacKeys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/hmacKeys/*", "projects/*/serviceAccounts/*/hmacKeys/*"}},
+		)
 	}
 	out := new(HmacKey)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -95,31 +111,47 @@ func (c *HmacKeyClient) GetHmacKey(ctx context.Context, req *GetHmacKeyRequest) 
 
 // ListHmacKeys lists a service account's HMAC keys, oldest first; never a secret.
 // Deleted ones are listed only when `show_deleted` is set. Needs
-// `iam.hmac_key.list` on the organization.
+// `iam.hmac_key.list` on the service account.
 func (c *HmacKeyClient) ListHmacKeys(ctx context.Context, req *ListHmacKeysRequest) (*ListHmacKeysResponse, error) {
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*ListHmacKeysRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/hmacKeys",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/hmacKeys",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(ListHmacKeysResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1 + "/hmacKeys",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -154,7 +186,7 @@ func (c *HmacKeyClient) AllHmacKeys(ctx context.Context, req *ListHmacKeysReques
 // returns its secret in `secret`, in this response only: store it now.
 // Whoever holds the secret signs S3 requests as the service account, so
 // creating a key needs `iam.hmac_key.create` and
-// `iam.service_account.act_as` on the organization. A service account has
+// `iam.service_account.act_as` on the service account. A service account has
 // at most 10 keys that aren't deleted; an 11th is refused with
 // `CONFLICT`. A `WORKLOAD` service account never has a key: it is refused
 // with `INVALID_ARGUMENT`.
@@ -163,30 +195,47 @@ func (c *HmacKeyClient) CreateHmacKey(ctx context.Context, req *CreateHmacKeyReq
 		req = proto.Clone(req).(*CreateHmacKeyRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "iam")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*CreateHmacKeyRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent", "hmacKey")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "hmacKey")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/hmacKeys",
+			Body:       req.GetHmacKey(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "parent", "hmacKey")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/hmacKeys",
+			Body:       req.GetHmacKey(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(HmacKey)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/hmacKeys",
-		Body:       req.GetHmacKey(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -200,31 +249,43 @@ func (c *HmacKeyClient) CreateHmacKey(ctx context.Context, req *CreateHmacKeyReq
 // deleted in the same step, rotating never exceeds the limit of 10 keys.
 // Rotating a deleted key is refused with `CONFLICT`. Needs
 // `iam.hmac_key.rotate` and `iam.service_account.act_as` on the
-// organization.
+// service account.
 func (c *HmacKeyClient) RotateHmacKey(ctx context.Context, req *RotateHmacKeyRequest) (*HmacKey, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*RotateHmacKeyRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/hmacKeys/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*RotateHmacKeyRequest)
-		req.Name = n1
+		req.Name = n0
+	}
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/hmacKeys/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":rotate",
+			Body:       req,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/hmacKeys/*"):
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + ":rotate",
+			Body:       req,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/hmacKeys/*", "projects/*/serviceAccounts/*/hmacKeys/*"}},
+		)
 	}
 	out := new(HmacKey)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + ":rotate",
-		Body:       req,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -234,35 +295,51 @@ func (c *HmacKeyClient) RotateHmacKey(ctx context.Context, req *RotateHmacKeyReq
 // refused from then on. A request the S3 endpoint is already serving
 // finishes. The key stays readable as `DELETED`, and its access key id is
 // never given to another key. Deleting a deleted key succeeds. Needs
-// `iam.hmac_key.delete` on the organization.
+// `iam.hmac_key.delete` on the service account.
 func (c *HmacKeyClient) DeleteHmacKey(ctx context.Context, req *DeleteHmacKeyRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteHmacKeyRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*/hmacKeys/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*DeleteHmacKeyRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*/hmacKeys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*/hmacKeys/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*/hmacKeys/*", "projects/*/serviceAccounts/*/hmacKeys/*"}},
+		)
 	}
 	out := new(emptypb.Empty)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

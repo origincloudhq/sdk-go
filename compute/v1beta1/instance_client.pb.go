@@ -405,7 +405,7 @@ func (c *InstanceClient) GetInstanceUserData(ctx context.Context, req *GetInstan
 // a script, `packages` and `runcmd`, only once per instance, at its first
 // boot. Needs `compute.instance.set_user_data` on the instance and, for
 // an instance that runs as a service account,
-// `iam.service_account.act_as` on the organization as well: user data
+// `iam.service_account.act_as` on the service account as well: user data
 // runs as root, which can use the account's credentials. The operation
 // is done once the change is recorded, and resolves to the instance,
 // which doesn't show its user data.

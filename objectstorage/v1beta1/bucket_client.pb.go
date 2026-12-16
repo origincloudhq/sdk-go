@@ -14,8 +14,9 @@ import (
 
 // ObjectStorageClient calls ObjectStorageService.
 //
-// Buckets: creating, reading, listing and deleting them, and switching
-// whether they accept HMAC keys and whether their objects are public.
+// Buckets: creating, reading, listing and deleting them, switching
+// whether they accept HMAC keys and whether their objects are public, and
+// configuring their static website.
 type ObjectStorageClient struct {
 	service *core.Service
 }
@@ -278,6 +279,56 @@ func (c *ObjectStorageClient) SetBucketPublicAccess(ctx context.Context, req *Se
 	if err := c.service.Call(ctx, core.Request{
 		Method:     http.MethodPost,
 		Path:       "/v1beta1/" + p1 + ":setPublicAccess",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SetBucketWebsite sets or removes a bucket's static website, and returns the bucket. The
+// site is served at the bucket's `website_uri`,
+// `https://{bucket}.website.{region}.origincloud.zone/`. An unset or
+// empty `website` removes the site; removing it from a bucket that has
+// none succeeds and changes nothing, as does setting the configuration
+// the bucket has already.
+//
+// A website is served only while the bucket is `PUBLIC_READ`: setting
+// one on a `PRIVATE` bucket is refused with `FAILED_PRECONDITION`, "make
+// the bucket public first". Making a website bucket `PRIVATE` later is
+// allowed: the site stops being served, and its configuration is kept, so
+// making the bucket public again serves it again. A bucket whose name has
+// a dot can't have a website, because the website host's certificate
+// covers one label: `FAILED_PRECONDITION`. A bucket the platform blocked
+// for abuse (`blocked`) can have its website removed, but not set:
+// `FAILED_PRECONDITION`. A bucket that doesn't exist, or was deleted, is
+// refused with `NOT_FOUND`. Needs `objectstorage.bucket.set_website` on
+// the bucket, a permission of its own.
+//
+// S3's `PutBucketWebsite` and `GetBucketWebsite` aren't supported on the
+// S3 endpoint; this method is the only way to configure a website.
+func (c *ObjectStorageClient) SetBucketWebsite(ctx context.Context, req *SetBucketWebsiteRequest) (*Bucket, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*SetBucketWebsiteRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*SetBucketWebsiteRequest)
+		req.Name = n1
+	}
+	out := new(Bucket)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":setWebsite",
 		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {

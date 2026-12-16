@@ -8,7 +8,8 @@
 //
 // A role is a predefined, named set of permissions; a role binding grants
 // one to a user, a service account or a platform service agent,
-// organization-wide, in one project or on one service account.
+// organization-wide or in one project, optionally only on a list of
+// resources there.
 // An organization's audit log records each change to who may do what in it.
 
 package iamv1beta1
@@ -40,8 +41,8 @@ const (
 	RoleBinding_STATE_UNSPECIFIED RoleBinding_State = 0
 	// The member holds the role.
 	RoleBinding_ACTIVE RoleBinding_State = 1
-	// An invitation to an email address with no account yet: it grants
-	// nothing until someone signs up with the address and verifies it.
+	// An invitation to an email address: it grants nothing until an
+	// account that verified the address accepts it.
 	RoleBinding_PENDING RoleBinding_State = 2
 )
 
@@ -86,14 +87,16 @@ func (RoleBinding_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{0, 0}
 }
 
-// One role granted to one member, organization-wide, in one project or on
-// one service account, optionally only on a list of resources there. Only
+// One role granted to one member, on its parent: an organization, or one
+// of its projects. Optionally only on a list of resources there. Only
 // its list of resources can be changed, with UpdateRoleBinding; to change
 // anything else, delete the binding and create another.
 type RoleBinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The binding's resource name. A pending binding keeps its name when it
-	// becomes active.
+	// The binding's resource name, under the place it grants on:
+	// `organizations/{organization}/roleBindings/{role_binding}` or
+	// `projects/{project}/roleBindings/{role_binding}`. A pending binding
+	// keeps its name when it becomes active.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The full name of who holds the role: a user,
 	// `//iam.origincloudapis.eu/users/{user}`, one of the organization's
@@ -112,22 +115,6 @@ type RoleBinding struct {
 	// An organization's role binds anywhere in it, a project's only in that
 	// project.
 	Role string `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
-	// The full name of the project the binding is limited to, one of the
-	// organization's: `//resourcemanager.origincloudapis.eu/projects/{project}`.
-	// Empty for a binding on the whole organization, which covers every
-	// project in it, and for a binding on one service account.
-	Project string `protobuf:"bytes,5,opt,name=project,proto3" json:"project,omitempty"`
-	// The full name of the service account the binding is limited to, one of
-	// the organization's active accounts:
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
-	// Such a binding grants its role on that account alone, and nothing on
-	// the organization or its projects. Only a role whose every permission
-	// acts on one service account can be bound so:
-	// `roles/iam.service-account-token-creator`, which lets the member get an
-	// access token for that account and no other. Empty for a binding on the
-	// whole organization or a project; never set together with `project`.
-	// The binding is removed when the account is deleted.
-	ServiceAccount string `protobuf:"bytes,9,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// The full name of who created the binding: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}` for a platform
@@ -142,12 +129,10 @@ type RoleBinding struct {
 	// organization or project, such as
 	// `//secretmanager.origincloudapis.eu/projects/{project}/regions/{region}/secrets/{secret}`,
 	// in name order; at most 100. The binding grants its role on these
-	// resources alone, and nothing on the rest of its scope or on the
+	// resources alone, and nothing on the rest of its parent or on the
 	// organization or the project itself. Empty for a binding on its whole
-	// scope. Each entry must be a resource of the binding's organization, in
-	// the binding's project if `project` is set, of a kind that can be
-	// listed. Never set together with `service_account`, nor on a pending
-	// binding. A resource deleted after the binding was created stays listed,
+	// parent. Each entry must be a resource in the binding's parent, of a
+	// kind that can be listed. Never set on a pending binding. A resource deleted after the binding was created stays listed,
 	// and the binding covers a resource created later under the same name.
 	// The one field UpdateRoleBinding changes.
 	Resources     []string `protobuf:"bytes,10,rep,name=resources,proto3" json:"resources,omitempty"`
@@ -202,20 +187,6 @@ func (x *RoleBinding) GetMember() string {
 func (x *RoleBinding) GetRole() string {
 	if x != nil {
 		return x.Role
-	}
-	return ""
-}
-
-func (x *RoleBinding) GetProject() string {
-	if x != nil {
-		return x.Project
-	}
-	return ""
-}
-
-func (x *RoleBinding) GetServiceAccount() string {
-	if x != nil {
-		return x.ServiceAccount
 	}
 	return ""
 }
@@ -297,9 +268,10 @@ func (x *GetRoleBindingRequest) GetName() string {
 // The request for ListRoleBindings.
 type ListRoleBindingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The organization whose bindings to list, `organizations/{organization}`,
-	// or `organizations/-` for the caller's own bindings in every
-	// organization.
+	// Whose bindings to list: an organization's, its projects' included,
+	// `organizations/{organization}`; one project's,
+	// `projects/{project}`; or `organizations/-` for the caller's own
+	// bindings in every organization.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Only the bindings of this member, by its full name, as a binding's
 	// `member` names it, or a pending binding's `user:{email}`, matched
@@ -309,9 +281,10 @@ type ListRoleBindingsRequest struct {
 	//
 	//	aip.dev/not-precedent: a typed filter, in place of a filter string. --)
 	Member string `protobuf:"bytes,2,opt,name=member,proto3" json:"member,omitempty"`
-	// Only the bindings limited to this project, by its full name,
+	// Only the bindings under this project, by its full name,
 	// `//resourcemanager.origincloudapis.eu/projects/{project}`. Every
-	// binding, organization-wide or not, when empty.
+	// binding, the organization's and its projects', when empty. Must be
+	// empty when the parent is a project.
 	//
 	// (-- api-linter: core::0132::request-unknown-fields=disabled
 	//
@@ -322,26 +295,16 @@ type ListRoleBindingsRequest struct {
 	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// A previous response's `next_page_token`, for the page after it.
 	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Only the bindings limited to this service account, by its full name,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
-	// Every binding, whatever its scope, when empty. Can't be set together
-	// with `project`: no binding is limited to both.
-	//
-	// (-- api-linter: core::0132::request-unknown-fields=disabled
-	//
-	//	aip.dev/not-precedent: a typed filter, in place of a filter string. --)
-	ServiceAccount string `protobuf:"bytes,6,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Only the active bindings that apply to this resource, by its full
 	// name, such as
 	// `//secretmanager.origincloudapis.eu/projects/{project}/regions/{region}/secrets/{secret}`:
 	// those that list it in `resources`, and those with `resources` empty on
 	// the organization or on the resource's project, which cover it as a
-	// whole. A binding on a service account applies to no resource here, and
-	// a pending binding to none until it is active. Every binding when empty.
+	// whole. A pending binding applies to none until it is active. Every binding when empty.
 	// Combines with the other filters. Refused with `BAD_REQUEST` when it
 	// isn't a full name or names a kind of resource a binding can't list:
 	// only the bindings on its organization or project apply to such a
-	// resource, which the `project` filter, or none, lists.
+	// resource, which the project's list, or the organization's, holds.
 	//
 	// (-- api-linter: core::0132::request-unknown-fields=disabled
 	//
@@ -416,13 +379,6 @@ func (x *ListRoleBindingsRequest) GetPageToken() string {
 	return ""
 }
 
-func (x *ListRoleBindingsRequest) GetServiceAccount() string {
-	if x != nil {
-		return x.ServiceAccount
-	}
-	return ""
-}
-
 func (x *ListRoleBindingsRequest) GetResource() string {
 	if x != nil {
 		return x.Resource
@@ -488,11 +444,12 @@ func (x *ListRoleBindingsResponse) GetNextPageToken() string {
 // The request for CreateRoleBinding.
 type CreateRoleBindingRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The organization to create the binding in,
-	// `organizations/{organization}`.
+	// Where the binding grants: an organization,
+	// `organizations/{organization}`, or one of its projects,
+	// `projects/{project}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// The binding to create: its member and role, and optionally its
-	// project or its service account.
+	// The binding to create: its member and role, and optionally its list
+	// of resources.
 	RoleBinding *RoleBinding `protobuf:"bytes,2,opt,name=role_binding,json=roleBinding,proto3" json:"role_binding,omitempty"`
 	// A UUID. A repeat of the request with the same `request_id` within a
 	// day returns the binding the first request created, as it is now,
@@ -680,17 +637,13 @@ var File_origincloud_iam_v1beta1_role_binding_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/iam/v1beta1/role_binding.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\x05\n" +
+	"*origincloud/iam/v1beta1/role_binding.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\x04\n" +
 	"\vRoleBinding\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12#\n" +
 	"\x06member\x18\x03 \x01(\tB\v\xe2A\x02\x02\x05\xfaA\x03\n" +
 	"\x01*R\x06member\x129\n" +
 	"\x04role\x18\x04 \x01(\tB%\xe2A\x02\x02\x05\xfaA\x1d\n" +
-	"\x1biam.origincloudapis.eu/RoleR\x04role\x12N\n" +
-	"\aproject\x18\x05 \x01(\tB4\xe2A\x02\x01\x05\xfaA,\n" +
-	"*resourcemanager.origincloudapis.eu/ProjectR\aproject\x12X\n" +
-	"\x0fservice_account\x18\t \x01(\tB/\xe2A\x02\x01\x05\xfaA'\n" +
-	"%iam.origincloudapis.eu/ServiceAccountR\x0eserviceAccount\x12$\n" +
+	"\x1biam.origincloudapis.eu/RoleR\x04role\x12$\n" +
 	"\acreator\x18\x06 \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12A\n" +
@@ -704,11 +657,12 @@ const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\v\n" +
-	"\aPENDING\x10\x02:|\xeaAy\n" +
-	"\"iam.origincloudapis.eu/RoleBinding\x128organizations/{organization}/roleBindings/{role_binding}*\froleBindings2\vroleBinding\"X\n" +
+	"\aPENDING\x10\x02:\xad\x01\xeaA\xa9\x01\n" +
+	"\"iam.origincloudapis.eu/RoleBinding\x128organizations/{organization}/roleBindings/{role_binding}\x12.projects/{project}/roleBindings/{role_binding}*\froleBindings2\vroleBindingJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
+	"R\aprojectR\x0fservice_account\"X\n" +
 	"\x15GetRoleBindingRequest\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
-	"\"iam.origincloudapis.eu/RoleBindingR\x04name\"\x9a\x03\n" +
+	"\"iam.origincloudapis.eu/RoleBindingR\x04name\"\xd8\x02\n" +
 	"\x17ListRoleBindingsRequest\x12C\n" +
 	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\x12\"iam.origincloudapis.eu/RoleBindingR\x06parent\x12\"\n" +
 	"\x06member\x18\x02 \x01(\tB\n" +
@@ -718,12 +672,10 @@ const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"*resourcemanager.origincloudapis.eu/ProjectR\aproject\x12!\n" +
 	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12W\n" +
-	"\x0fservice_account\x18\x06 \x01(\tB.\xe2A\x01\x01\xfaA'\n" +
-	"%iam.origincloudapis.eu/ServiceAccountR\x0eserviceAccount\x12&\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12&\n" +
 	"\bresource\x18\a \x01(\tB\n" +
 	"\xe2A\x01\x01\xfaA\x03\n" +
-	"\x01*R\bresource\"\x8d\x01\n" +
+	"\x01*R\bresourceJ\x04\b\x06\x10\aR\x0fservice_account\"\x8d\x01\n" +
 	"\x18ListRoleBindingsResponse\x12I\n" +
 	"\rrole_bindings\x18\x01 \x03(\v2$.origincloud.iam.v1beta1.RoleBindingR\froleBindings\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdb\x01\n" +
@@ -742,13 +694,13 @@ const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"iam.origincloudapis.eu/RoleBindingR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xda\a\n" +
-	"\x12RoleBindingService\x12\xa5\x01\n" +
-	"\x0eGetRoleBinding\x12..origincloud.iam.v1beta1.GetRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"=\xdaA\x04name\x82\xd3\xe4\x93\x020\x12./v1beta1/{name=organizations/*/roleBindings/*}\x12\xb8\x01\n" +
-	"\x10ListRoleBindings\x120.origincloud.iam.v1beta1.ListRoleBindingsRequest\x1a1.origincloud.iam.v1beta1.ListRoleBindingsResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1beta1/{parent=organizations/*}/roleBindings\x12\xc8\x01\n" +
-	"\x11CreateRoleBinding\x121.origincloud.iam.v1beta1.CreateRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"Z\xdaA\x13parent,role_binding\x82\xd3\xe4\x93\x02>:\frole_binding\"./v1beta1/{parent=organizations/*}/roleBindings\x12\x9d\x01\n" +
-	"\x11DeleteRoleBinding\x121.origincloud.iam.v1beta1.DeleteRoleBindingRequest\x1a\x16.google.protobuf.Empty\"=\xdaA\x04name\x82\xd3\xe4\x93\x020*./v1beta1/{name=organizations/*/roleBindings/*}\x12\xda\x01\n" +
-	"\x11UpdateRoleBinding\x121.origincloud.iam.v1beta1.UpdateRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"l\xdaA\x18role_binding,update_mask\x82\xd3\xe4\x93\x02K:\frole_binding2;/v1beta1/{role_binding.name=organizations/*/roleBindings/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xe7\t\n" +
+	"\x12RoleBindingService\x12\xd2\x01\n" +
+	"\x0eGetRoleBinding\x12..origincloud.iam.v1beta1.GetRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"j\xdaA\x04name\x82\xd3\xe4\x93\x02]Z+\x12)/v1beta1/{name=projects/*/roleBindings/*}\x12./v1beta1/{name=organizations/*/roleBindings/*}\x12\xe5\x01\n" +
+	"\x10ListRoleBindings\x120.origincloud.iam.v1beta1.ListRoleBindingsRequest\x1a1.origincloud.iam.v1beta1.ListRoleBindingsResponse\"l\xdaA\x06parent\x82\xd3\xe4\x93\x02]Z+\x12)/v1beta1/{parent=projects/*}/roleBindings\x12./v1beta1/{parent=organizations/*}/roleBindings\x12\x84\x02\n" +
+	"\x11CreateRoleBinding\x121.origincloud.iam.v1beta1.CreateRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"\x95\x01\xdaA\x13parent,role_binding\x82\xd3\xe4\x93\x02y:\frole_bindingZ9:\frole_binding\")/v1beta1/{parent=projects/*}/roleBindings\"./v1beta1/{parent=organizations/*}/roleBindings\x12\xca\x01\n" +
+	"\x11DeleteRoleBinding\x121.origincloud.iam.v1beta1.DeleteRoleBindingRequest\x1a\x16.google.protobuf.Empty\"j\xdaA\x04name\x82\xd3\xe4\x93\x02]Z+*)/v1beta1/{name=projects/*/roleBindings/*}*./v1beta1/{name=organizations/*/roleBindings/*}\x12\xa4\x02\n" +
+	"\x11UpdateRoleBinding\x121.origincloud.iam.v1beta1.UpdateRoleBindingRequest\x1a$.origincloud.iam.v1beta1.RoleBinding\"\xb5\x01\xdaA\x18role_binding,update_mask\x82\xd3\xe4\x93\x02\x93\x01:\frole_bindingZF:\frole_binding26/v1beta1/{role_binding.name=projects/*/roleBindings/*}2;/v1beta1/{role_binding.name=organizations/*/roleBindings/*}\x1a\x19\xcaA\x16iam.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_iam_v1beta1_role_binding_proto_rawDescOnce sync.Once

@@ -15,13 +15,19 @@ import (
 // RoleBindingClient calls RoleBindingService.
 //
 // Role bindings: each grants one role to one member, in a whole
-// organization, in one of its projects or on one of its service accounts.
-// A binding on an organization or a project can be limited further, to a
-// list of resources within it. A member's access is the union
-// of its bindings. Each binding is managed on its own, so creating,
-// updating or deleting one never touches another, whoever made it. Of a
-// binding, only `resources` can change; its member, role and scope never
-// do.
+// organization or in one of its projects. A binding belongs to the place
+// it grants on, and its name says which:
+// `organizations/{organization}/roleBindings/{role_binding}` grants on the
+// organization and every project in it,
+// `projects/{project}/roleBindings/{role_binding}` on that project alone.
+// Every call on a binding is checked on that parent, so a member granted
+// `iam.role.assign` in one project can manage that project's bindings, and
+// no other. A binding can be limited further, to a list of resources
+// within its organization or project, such as one of its service
+// accounts. A member's access is the union of its bindings. Each binding
+// is managed on its own, so creating, updating or deleting one never
+// touches another, whoever made it. Of a binding, only `resources` can
+// change; its member, role and parent never do.
 //
 // A binding's `resources` lists the full names of the resources it grants
 // its role on, such as one secret of a project. A binding with `resources`
@@ -49,21 +55,25 @@ import (
 //     compute makes no new grants on the organization's keys.
 //
 // A user known only by an email address can be granted a role as
-// `user:{email}`. If one enabled account has verified the address, the
-// binding is made to that account and names it by its full name, as if
-// it had been named so. If none has, the binding is pending, and the
-// platform sends the address an invitation email. `UserService.LookupUser`
-// answers the account's name without granting anything.
+// `user:{email}`. Under an organization, if one enabled account has
+// verified the address, the binding is made to that account and names it
+// by its full name, as if it had been named so. If none has, the binding
+// is pending, and the platform sends the address an invitation email.
+// Under a project, the binding is always pending and the address is
+// always sent an invitation, whether or not an account has verified it,
+// so the answer doesn't tell which. `UserService.LookupUser` answers the
+// account's name without granting anything.
 //
 // A binding is `ACTIVE` or `PENDING`. A pending binding is an invitation:
-// a role granted to an email address that has no account yet. An address
-// holds at most one pending binding of a role in an organization. It grants
-// nothing and counts toward no permission check. When someone signs up
-// with that address and verifies it, the binding becomes active under the
-// same name, and its member becomes the new user. It is activated only
-// while whoever created it still holds every permission of the role in
-// the organization; otherwise it is dropped. A pending binding is always
-// on the whole organization.
+// a role granted to an email address, on the whole organization or the
+// whole project it is under. An address holds at most one pending binding
+// of a role under one parent. It grants nothing and counts toward no
+// permission check. When an account that verified the address signs in,
+// or calls `UserService.ActivatePendingRoleBindings`, the binding becomes
+// active under the same name, and its member becomes that user. It is
+// activated only while whoever created it still holds every permission of
+// the role under its parent; otherwise it is dropped. Deleting a project
+// removes the pending bindings under it.
 type RoleBindingClient struct {
 	service *core.Service
 }
@@ -79,67 +89,108 @@ func (c *RoleBindingClient) Service() *core.Service {
 	return c.service
 }
 
-// GetRoleBinding returns a role binding. Needs `iam.member.list` on the organization.
+// GetRoleBinding returns a role binding. Needs `iam.member.list` on its parent, the
+// organization or the project.
 func (c *RoleBindingClient) GetRoleBinding(ctx context.Context, req *GetRoleBindingRequest) (*RoleBinding, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/roleBindings/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetRoleBindingRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roleBindings/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roleBindings/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/roleBindings/*", "projects/*/roleBindings/*"}},
+		)
 	}
 	out := new(RoleBinding)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// ListRoleBindings lists an organization's role bindings, active and pending, oldest
-// first, optionally only a member's, a project's or a service account's,
-// or only those that apply to one resource.
-// Needs
-// `iam.member.list` on the organization. With the parent
-// `organizations/-` it lists the caller's own active bindings in every
-// organization and needs no permission; `member` must be empty there.
+// ListRoleBindings lists role bindings, oldest first, optionally only a member's, or only
+// those that apply to one resource.
+//
+// With an organization as the parent, lists every binding in it, active
+// and pending: the organization's own and those of each of its projects.
+// That list can be limited to one project's with `project`. Needs
+// `iam.member.list` on the organization.
+//
+// With a project as the parent, lists that project's bindings alone,
+// never the organization's, though those apply in the project too.
+// Needs `iam.member.list` on the project; `project` must be empty.
+//
+// With the parent `organizations/-`, lists the caller's own active
+// bindings in every organization and needs no permission; `member` must
+// be empty there.
 func (c *RoleBindingClient) ListRoleBindings(ctx context.Context, req *ListRoleBindingsRequest) (*ListRoleBindingsResponse, error) {
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*ListRoleBindingsRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roleBindings",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roleBindings",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}},
+		)
 	}
 	out := new(ListRoleBindingsResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1 + "/roleBindings",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -170,79 +221,101 @@ func (c *RoleBindingClient) AllRoleBindings(ctx context.Context, req *ListRoleBi
 	}
 }
 
-// CreateRoleBinding grants a role to a member. Needs `iam.role.assign` on the
-// organization, for a project binding as well, and every permission of
-// the role at the binding's scope: a permission held on the organization
-// counts for any scope, one held on a project only for that project. A
+// CreateRoleBinding grants a role to a member, on the parent: the organization, or one of
+// its projects. Needs `iam.role.assign` on the parent, and every
+// permission of the role there: a permission held on the organization
+// counts for any parent, one held on a project only for that project. A
 // binding with `resources` needs every permission of the role on each
 // resource it lists: a permission held on the resource's scope counts,
 // and so does one held through a binding that lists the resource.
 // Refused with `NOT_FOUND` when `member` names a user without an enabled
-// account or a service account of another organization, and when
-// `service_account` names an account the organization doesn't have.
-// Refused with `CONFLICT` when the member already holds the role at that
-// scope with the same `resources`, and, for now, also with other
-// `resources`: a member holds a role at one scope in one binding. Refused
+// account or a service account of another organization.
+// Refused with `CONFLICT` when the member already holds the role under
+// that parent with the same `resources`; a binding with other `resources`
+// stands beside it. Refused
 // with `BAD_REQUEST`, naming the entry, when an entry of `resources` isn't
 // a full name, is a resource of a kind that can't be listed, is outside
-// the binding's organization or project, or is listed twice; when
-// `resources` has more than 100 entries, is set together with
-// `service_account`, or lists a kind of resource none of the role's
-// permissions applies to. Refused with `BAD_REQUEST` when the member is a
-// deleted service
-// account, names no service agent the platform has, or is a service
-// agent and the role isn't one its service needs; when both `project`
-// and `service_account` are set; when `service_account` names a deleted
-// account; and when the role has a permission that doesn't act on one
-// service account, which only `roles/iam.service-account-token-creator`
-// has none of.
+// the parent, or is listed twice; when
+// `resources` has more than 100 entries, or lists a kind of resource
+// none of the role's permissions applies to. Refused with `BAD_REQUEST`
+// when the member is a deleted service account, names no service agent
+// the platform has, or is a service agent and the role isn't one its
+// service needs. To let a member get an access token for one service
+// account, bind `roles/iam.service-account-token-creator` with
+// `resources` listing that account.
 //
-// With `member` set to `user:{email}`, the account that verified the
-// address is bound, as above. If no enabled account has verified it, the
-// binding is created `PENDING`, organization-wide, and an invitation
-// email is sent to the address. That also needs `iam.member.create` on
-// the organization, and is refused with `BAD_REQUEST` when `project`,
-// `service_account` or `resources` is set and with `CONFLICT` when the address already holds a pending
-// binding of the role in the organization. An address more than one
-// account has verified is refused with `CONFLICT`. Repeated under its
-// `request_id`, the call answers with the binding it created, pending or
-// since activated.
+// With `member` set to `user:{email}` under an organization, the account
+// that verified the address is bound, as above. If no enabled account has
+// verified it, the binding is created `PENDING` and an invitation email
+// is sent to the address. That also needs `iam.member.create` on the
+// organization, and is refused with `BAD_REQUEST` when `resources` is
+// set. An address more than one account has verified is refused with
+// `CONFLICT`.
+//
+// With `member` set to `user:{email}` under a project, the binding is
+// always created `PENDING` and an invitation email is sent to the
+// address, whether or not an account has verified it. That needs
+// `iam.member.create` on the project as well, checked before the address
+// is looked up, and is refused with `BAD_REQUEST` when `resources` is
+// set.
+//
+// A pending binding is refused with `CONFLICT` when the address already
+// holds a pending binding of the role under the same parent. Repeated
+// under its `request_id`, the call answers with the binding it created,
+// pending or since activated.
 func (c *RoleBindingClient) CreateRoleBinding(ctx context.Context, req *CreateRoleBindingRequest) (*RoleBinding, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*CreateRoleBindingRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*CreateRoleBindingRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent", "roleBinding")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent", "roleBinding")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roleBindings",
+			Body:       req.GetRoleBinding(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent", "roleBinding")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/roleBindings",
+			Body:       req.GetRoleBinding(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}},
+		)
 	}
 	out := new(RoleBinding)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/roleBindings",
-		Body:       req.GetRoleBinding(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// DeleteRoleBinding removes a role binding. Needs `iam.role.revoke` on the organization
-// and every permission of the role at the binding's scope, as
+// DeleteRoleBinding removes a role binding. Needs `iam.role.revoke` on its parent and
+// every permission of the role there, as
 // CreateRoleBinding does. Refused with `CONFLICT`, removing nothing,
 // when it is the organization's last organization-wide binding of
 // `roles/owner`: bind another owner first. Deleting a pending binding
@@ -253,29 +326,45 @@ func (c *RoleBindingClient) DeleteRoleBinding(ctx context.Context, req *DeleteRo
 		req = proto.Clone(req).(*DeleteRoleBindingRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/roleBindings/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*DeleteRoleBindingRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roleBindings/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roleBindings/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/roleBindings/*", "projects/*/roleBindings/*"}},
+		)
 	}
 	out := new(emptypb.Empty)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -286,19 +375,22 @@ func (c *RoleBindingClient) DeleteRoleBinding(ctx context.Context, req *DeleteRo
 // other field of a binding can change. The new list replaces the old one
 // at once: the member keeps the role on every entry in both throughout,
 // gains it on the entries added and loses it on those removed. An empty
-// list widens the binding to its whole scope. The new list is checked as
+// list widens the binding to its whole parent. The new list is checked as
 // on CreateRoleBinding, and refused with `BAD_REQUEST` for the same
 // entries.
 //
-// Needs `iam.role.assign` on the organization, and every permission of
-// the role on each resource of the new list and of the old one, as
+// Needs `iam.role.assign` on the binding's parent, and every permission
+// of the role on each resource of the new list and of the old one, as
 // CreateRoleBinding and DeleteRoleBinding need: a permission held on the
-// binding's scope counts, and so does one held through a binding that
-// lists the resource; for a binding on its whole scope, only one held on
-// that scope counts. Refused with `NOT_FOUND` when the organization has no
-// such binding, and with `BAD_REQUEST` when `update_mask` is empty or names
+// parent counts, and so does one held through a binding that lists the
+// resource; for a binding on its whole parent, only one held there
+// counts. Refused with `NOT_FOUND` when the parent has no such binding,
+// and with `BAD_REQUEST` when `update_mask` is empty or names
 // another field, and for a pending binding, which is on the whole
-// organization until it is active. Recorded in the audit log, naming the
+// organization until it is active. Refused with `CONFLICT`, naming it,
+// when another binding of the role to the member under the same parent
+// already has the new list, or, for an empty list, is on the whole
+// parent. Recorded in the audit log, naming the
 // entries added and removed, unless the list stayed the same. Repeated
 // under its `request_id`, the call answers with the binding as it is now
 // and changes nothing.
@@ -307,30 +399,47 @@ func (c *RoleBindingClient) UpdateRoleBinding(ctx context.Context, req *UpdateRo
 		req = proto.Clone(req).(*UpdateRoleBindingRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("roleBinding.name", req.GetRoleBinding().GetName(), "iam")
+	n0, err := c.service.RelativeName("roleBinding.name", req.GetRoleBinding().GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("roleBinding.name", n1, "organizations/*/roleBindings/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetRoleBinding().GetName() {
+	if n0 != req.GetRoleBinding().GetName() {
 		req = proto.Clone(req).(*UpdateRoleBindingRequest)
-		req.RoleBinding.Name = n1
+		req.RoleBinding.Name = n0
 	}
-	query, err := core.Query(req, "roleBinding.name", "roleBinding")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/roleBindings/*"):
+		query, err := core.Query(req, "roleBinding.name", "roleBinding")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPatch,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Body:       req.GetRoleBinding(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/roleBindings/*"):
+		query, err := core.Query(req, "roleBinding.name", "roleBinding")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPatch,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Body:       req.GetRoleBinding(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "roleBinding.name", Value: n0, Patterns: []string{"organizations/*/roleBindings/*", "projects/*/roleBindings/*"}},
+		)
 	}
 	out := new(RoleBinding)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPatch,
-		Path:       "/v1beta1/" + p1,
-		Body:       req.GetRoleBinding(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil

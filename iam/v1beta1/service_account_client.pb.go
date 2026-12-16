@@ -14,9 +14,14 @@ import (
 
 // ServiceAccountClient calls ServiceAccountService.
 //
-// Service accounts: an organization's identities for software, which never
-// log in interactively. A new service account holds no role: grant it one
-// with a role binding on its `member`. Software with an OIDC token of its
+// Service accounts: identities for software, which never log in
+// interactively. A service account belongs to an organization or to one of
+// its projects, and never moves. Access to a project's service account can
+// be granted on that project alone: a role binding on a project reaches the
+// project's own service accounts and no other, one on the organization
+// reaches every service account in it. A new service account holds no role:
+// grant it one with a role binding on its `member`, in its organization or
+// any of its projects. Software with an OIDC token of its
 // own, such as a CI job, acts as a `WORKLOAD` service account through a
 // federated credential (FederatedCredentialService). Software with none,
 // such as a job on a server of your own, acts as an `EXTERNAL` one with a
@@ -38,63 +43,96 @@ func (c *ServiceAccountClient) Service() *core.Service {
 }
 
 // GetServiceAccount returns a service account, deleted or not. Needs
-// `iam.service_account.list` on the organization.
+// `iam.service_account.get` on the service account.
 func (c *ServiceAccountClient) GetServiceAccount(ctx context.Context, req *GetServiceAccountRequest) (*ServiceAccount, error) {
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*GetServiceAccountRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(ServiceAccount)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// ListServiceAccounts lists an organization's service accounts, oldest first. Deleted ones
-// are listed only when `show_deleted` is set. Needs
-// `iam.service_account.list` on the organization.
+// ListServiceAccounts lists the service accounts of an organization or a project, oldest
+// first: an organization's list holds its own service accounts, not its
+// projects'. Deleted ones are listed only when `show_deleted` is set.
+// Needs `iam.service_account.list` on the organization or the project.
 func (c *ServiceAccountClient) ListServiceAccounts(ctx context.Context, req *ListServiceAccountsRequest) (*ListServiceAccountsResponse, error) {
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*ListServiceAccountsRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/serviceAccounts",
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodGet,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/serviceAccounts",
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}},
+		)
 	}
 	out := new(ListServiceAccountsResponse)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodGet,
-		Path:       "/v1beta1/" + p1 + "/serviceAccounts",
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -125,38 +163,56 @@ func (c *ServiceAccountClient) AllServiceAccounts(ctx context.Context, req *List
 	}
 }
 
-// CreateServiceAccount creates a service account. It has no credential yet: give a
-// `WORKLOAD` one a federated credential, an `EXTERNAL` one a key. Needs
-// `iam.service_account.create` on the organization.
+// CreateServiceAccount creates a service account in an organization or a project. It has no
+// credential yet: give a `WORKLOAD` one a federated credential, an
+// `EXTERNAL` one a key. Needs `iam.service_account.create` on the
+// organization or the project.
 func (c *ServiceAccountClient) CreateServiceAccount(ctx context.Context, req *CreateServiceAccountRequest) (*ServiceAccount, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*CreateServiceAccountRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
+	n0, err := c.service.RelativeName("parent", req.GetParent(), "resourcemanager")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("parent", n1, "organizations/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetParent() {
+	if n0 != req.GetParent() {
 		req = proto.Clone(req).(*CreateServiceAccountRequest)
-		req.Parent = n1
+		req.Parent = n0
 	}
-	query, err := core.Query(req, "parent", "serviceAccount")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*"):
+		query, err := core.Query(req, "parent", "serviceAccount")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/serviceAccounts",
+			Body:       req.GetServiceAccount(),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*"):
+		query, err := core.Query(req, "parent", "serviceAccount")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodPost,
+			Path:       "/v1beta1/" + core.EscapePath(n0) + "/serviceAccounts",
+			Body:       req.GetServiceAccount(),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "parent", Value: n0, Patterns: []string{"organizations/*", "projects/*"}},
+		)
 	}
 	out := new(ServiceAccount)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodPost,
-		Path:       "/v1beta1/" + p1 + "/serviceAccounts",
-		Body:       req.GetServiceAccount(),
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -166,36 +222,52 @@ func (c *ServiceAccountClient) CreateServiceAccount(ctx context.Context, req *Cr
 // then on, an access token it already holds is refused on its next
 // request, and every role binding it holds, in any organization, is
 // removed. It stays readable as `DELETED`. Deleting a deleted service
-// account succeeds. Needs `iam.service_account.revoke` on the
-// organization.
+// account succeeds. Needs `iam.service_account.revoke` on the service
+// account.
 func (c *ServiceAccountClient) DeleteServiceAccount(ctx context.Context, req *DeleteServiceAccountRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteServiceAccountRequest)
 		req.RequestId = core.NewRequestID()
 	}
-	n1, err := c.service.RelativeName("name", req.GetName(), "iam")
+	n0, err := c.service.RelativeName("name", req.GetName(), "iam")
 	if err != nil {
 		return nil, err
 	}
-	p1, err := core.PathValue("name", n1, "organizations/*/serviceAccounts/*")
-	if err != nil {
-		return nil, err
-	}
-	if n1 != req.GetName() {
+	if n0 != req.GetName() {
 		req = proto.Clone(req).(*DeleteServiceAccountRequest)
-		req.Name = n1
+		req.Name = n0
 	}
-	query, err := core.Query(req, "name")
-	if err != nil {
-		return nil, err
+	var request core.Request
+	switch {
+	case core.PathMatches(n0, "organizations/*/serviceAccounts/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	case core.PathMatches(n0, "projects/*/serviceAccounts/*"):
+		query, err := core.Query(req, "name")
+		if err != nil {
+			return nil, err
+		}
+		request = core.Request{
+			Method:     http.MethodDelete,
+			Path:       "/v1beta1/" + core.EscapePath(n0),
+			Query:      query,
+			Idempotent: true,
+		}
+	default:
+		return nil, core.UnmatchedPath(
+			core.PathField{Field: "name", Value: n0, Patterns: []string{"organizations/*/serviceAccounts/*", "projects/*/serviceAccounts/*"}},
+		)
 	}
 	out := new(emptypb.Empty)
-	if err := c.service.Call(ctx, core.Request{
-		Method:     http.MethodDelete,
-		Path:       "/v1beta1/" + p1,
-		Query:      query,
-		Idempotent: true,
-	}, out); err != nil {
+	if err := c.service.Call(ctx, request, out); err != nil {
 		return nil, err
 	}
 	return out, nil
