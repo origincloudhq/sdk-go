@@ -196,10 +196,16 @@ func (c *ClusterClient) UpdateCluster(ctx context.Context, req *UpdateClusterReq
 	return out, nil
 }
 
-// DeleteCluster deletes a cluster: its control plane, its endpoint and the data in its
-// datastore, for good. Needs `kubernetes.cluster.delete` on the cluster.
-// The cluster is `DELETING` at once; the operation is done once it is
-// gone, after which reading it answers `NOT_FOUND`.
+// DeleteCluster deletes a cluster: its node pools and their nodes, then its control
+// plane, its endpoint and the data in its datastore, for good. Needs
+// `kubernetes.cluster.delete` on the cluster. The cluster and every one
+// of its node pools are `DELETING` at once, and the pools' running
+// operations fail; the control plane is removed only once no node pool
+// is left, and `state_reason` says how far the delete has got. The
+// operation is done once the cluster is gone, after which reading it
+// answers `NOT_FOUND`. If a node pool can't be removed, the cluster is
+// `FAILED`, naming the node pool and why, its control plane kept, and
+// the operation fails; delete it again once that is resolved.
 //
 // It answers with an operation to wait on, which has no result.
 func (c *ClusterClient) DeleteCluster(ctx context.Context, req *DeleteClusterRequest) (*core.Operation[*emptypb.Empty], error) {
