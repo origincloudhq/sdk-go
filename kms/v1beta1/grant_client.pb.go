@@ -17,10 +17,10 @@ import (
 // A key's grants.
 //
 // Making, renewing and deleting a grant needs `kms.grant.create`,
-// `kms.grant.update` and `kms.grant.delete` on the key's project, which the
+// `kms.grant.update` and `kms.grant.delete` on the key, which the
 // platform's own services hold where you let them use your keys; none of
 // them lets the holder use the key itself. Reading and listing need
-// `kms.grant.get` and `kms.grant.list`.
+// `kms.grant.get` and `kms.grant.list` on the key.
 type GrantClient struct {
 	service *core.Service
 }
@@ -39,7 +39,7 @@ func (c *GrantClient) Service() *core.Service {
 // GetGrant returns a grant that hasn't expired; an expired one is `NOT_FOUND`. A
 // grant made moments ago may be refused with `SERVICE_UNAVAILABLE`,
 // retryable, until its zone's change arrives. Needs `kms.grant.get` on
-// the project.
+// the key.
 func (c *GrantClient) GetGrant(ctx context.Context, req *GetGrantRequest) (*Grant, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -71,7 +71,7 @@ func (c *GrantClient) GetGrant(ctx context.Context, req *GetGrantRequest) (*Gran
 
 // ListGrants lists a key's grants that haven't expired, in every zone, ordered by
 // name. A grant made moments ago may be missing from the list until its
-// zone's change arrives. Needs `kms.grant.list` on the project.
+// zone's change arrives. Needs `kms.grant.list` on the key.
 func (c *GrantClient) ListGrants(ctx context.Context, req *ListGrantsRequest) (*ListGrantsResponse, error) {
 	n1, err := c.service.RelativeName("parent", req.GetParent(), "kms")
 	if err != nil {
@@ -131,7 +131,7 @@ func (c *GrantClient) AllGrants(ctx context.Context, req *ListGrantsRequest) ite
 // the region's, an empty encryption context, or a `ttl` outside 1 to 60
 // minutes, with `CONFLICT` for a key that isn't enabled, and with
 // `FORBIDDEN` for an encryption context retired on the key. Needs
-// `kms.grant.create` on the project.
+// `kms.grant.create` on the key.
 func (c *GrantClient) CreateGrant(ctx context.Context, req *CreateGrantRequest) (*Grant, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*CreateGrantRequest)
@@ -169,7 +169,7 @@ func (c *GrantClient) CreateGrant(ctx context.Context, req *CreateGrantRequest) 
 // RenewGrant extends a grant that hasn't expired to `ttl` from now. An expired
 // grant isn't renewed: `CONFLICT`, and a new one is made instead. A grant
 // whose encryption context was retired on the key since isn't renewed
-// either: `FORBIDDEN`. Needs `kms.grant.update` on the project.
+// either: `FORBIDDEN`. Needs `kms.grant.update` on the key.
 func (c *GrantClient) RenewGrant(ctx context.Context, req *RenewGrantRequest) (*Grant, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -195,7 +195,7 @@ func (c *GrantClient) RenewGrant(ctx context.Context, req *RenewGrantRequest) (*
 }
 
 // DeleteGrant ends a grant before it expires: from then on it opens nothing. Needs
-// `kms.grant.delete` on the project.
+// `kms.grant.delete` on the key.
 func (c *GrantClient) DeleteGrant(ctx context.Context, req *DeleteGrantRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteGrantRequest)
