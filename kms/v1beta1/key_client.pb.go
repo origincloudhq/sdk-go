@@ -21,6 +21,11 @@ import (
 // context it was made with. A signing key signs with ECDSA over P-256 and
 // SHA-256 (ASN.1 DER signatures) or with Ed25519; its public keys are read
 // with GetPublicKey.
+//
+// Creating and listing keys need their permission on the project. Every
+// other method needs its permission on the key, which a role binding on
+// the organization or the project gives for each of its keys, and one
+// limited to a list of `resources` for the keys it lists alone.
 type KeyClient struct {
 	service *core.Service
 }
@@ -36,7 +41,7 @@ func (c *KeyClient) Service() *core.Service {
 	return c.service
 }
 
-// GetKey returns a key, deleted or not. Needs `kms.key.get` on the project.
+// GetKey returns a key, deleted or not. Needs `kms.key.get` on the key.
 func (c *KeyClient) GetKey(ctx context.Context, req *GetKeyRequest) (*Key, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -168,7 +173,7 @@ func (c *KeyClient) CreateKey(ctx context.Context, req *CreateKeyRequest) (*Key,
 // deleted key can't be changed: undelete it first. A key the platform
 // manages (`platform_managed`) is refused with `FORBIDDEN`, even when the
 // request would change nothing. Needs
-// `kms.key.update` on the project.
+// `kms.key.update` on the key.
 func (c *KeyClient) UpdateKey(ctx context.Context, req *UpdateKeyRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*UpdateKeyRequest)
@@ -208,7 +213,7 @@ func (c *KeyClient) UpdateKey(ctx context.Context, req *UpdateKeyRequest) (*Key,
 // `destroy_delay`. Until then UndeleteKey restores it, disabled. After it,
 // nothing it encrypted can ever be decrypted again. Deleting a deleted key
 // succeeds and changes nothing. A key the platform manages is refused with
-// `FORBIDDEN`, deleted or not. Needs `kms.key.delete` on the project.
+// `FORBIDDEN`, deleted or not. Needs `kms.key.delete` on the key.
 func (c *KeyClient) DeleteKey(ctx context.Context, req *DeleteKeyRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*DeleteKeyRequest)
@@ -246,7 +251,7 @@ func (c *KeyClient) DeleteKey(ctx context.Context, req *DeleteKeyRequest) (*Key,
 // `DISABLED`, to be enabled with UpdateKey. Refused with `CONFLICT` for a
 // key that isn't deleted, or whose `purge_time` has passed, and with
 // `FORBIDDEN` for a key the platform manages. Needs `kms.key.undelete` on
-// the project, which `kms.key.delete` doesn't include.
+// the key, which `kms.key.delete` doesn't include.
 func (c *KeyClient) UndeleteKey(ctx context.Context, req *UndeleteKeyRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*UndeleteKeyRequest)
@@ -280,7 +285,7 @@ func (c *KeyClient) UndeleteKey(ctx context.Context, req *UndeleteKeyRequest) (*
 // and signatures use it, and every earlier version still decrypts and
 // its public key stays readable. Refused with `CONFLICT` for a key that
 // isn't enabled, and with `FORBIDDEN` for a key the platform manages.
-// Needs `kms.key.rotate` on the project.
+// Needs `kms.key.rotate` on the key.
 func (c *KeyClient) RotateKey(ctx context.Context, req *RotateKeyRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*RotateKeyRequest)
@@ -320,7 +325,7 @@ func (c *KeyClient) RotateKey(ctx context.Context, req *RotateKeyRequest) (*Key,
 // changes nothing. Refused with `FORBIDDEN` for a key the platform doesn't
 // manage and for anyone but a platform service agent, and with
 // `BAD_REQUEST` for an empty context. Needs `kms.key.retire_context` on
-// the project, which no customer role holds.
+// the key, which no customer role holds.
 func (c *KeyClient) RetireEncryptionContext(ctx context.Context, req *RetireEncryptionContextRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*RetireEncryptionContextRequest)
@@ -355,7 +360,7 @@ func (c *KeyClient) RetireEncryptionContext(ctx context.Context, req *RetireEncr
 // with a data key from GenerateDataKey. Refused with `CONFLICT` for a key
 // that isn't enabled, with `BAD_REQUEST` for a signing key, and with
 // `FORBIDDEN` under a context retired on the key. Needs `kms.key.encrypt`
-// on the project.
+// on the key.
 func (c *KeyClient) Encrypt(ctx context.Context, req *EncryptRequest) (*EncryptResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -385,7 +390,7 @@ func (c *KeyClient) Encrypt(ctx context.Context, req *EncryptRequest) (*EncryptR
 // ciphertext that doesn't decrypt under this key and context, with
 // `CONFLICT` for a key that isn't enabled, and with `FORBIDDEN` under a
 // context retired on the key, whatever the ciphertext. Needs
-// `kms.key.decrypt` on the project.
+// `kms.key.decrypt` on the key.
 func (c *KeyClient) Decrypt(ctx context.Context, req *DecryptRequest) (*DecryptResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -415,7 +420,7 @@ func (c *KeyClient) Decrypt(ctx context.Context, req *DecryptRequest) (*DecryptR
 // Encrypt your data with the plaintext, keep only the ciphertext beside
 // it, and recover the data key with Decrypt when you need it. Refused
 // with `FORBIDDEN` under a context retired on the key. Needs
-// `kms.key.generate_data_key` on the project.
+// `kms.key.generate_data_key` on the key.
 func (c *KeyClient) GenerateDataKey(ctx context.Context, req *GenerateDataKeyRequest) (*GenerateDataKeyResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -444,7 +449,7 @@ func (c *KeyClient) GenerateDataKey(ctx context.Context, req *GenerateDataKeyReq
 // version `key_version` names. ECDSA hashes
 // the data with SHA-256 itself: send the data, not a digest. Refused with
 // `CONFLICT` for a key that isn't enabled, and with `BAD_REQUEST` for an
-// `ENCRYPT_DECRYPT` key. Needs `kms.key.sign` on the project.
+// `ENCRYPT_DECRYPT` key. Needs `kms.key.sign` on the key.
 func (c *KeyClient) Sign(ctx context.Context, req *SignRequest) (*SignResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -472,7 +477,7 @@ func (c *KeyClient) Sign(ctx context.Context, req *SignRequest) (*SignResponse, 
 // GetPublicKey returns a signing key version's public key, to verify its signatures
 // with. Answered for a disabled or deleted key too, until its material is
 // destroyed. Refused with `BAD_REQUEST` for an `ENCRYPT_DECRYPT` key.
-// Needs `kms.key.get_public_key` on the project.
+// Needs `kms.key.get_public_key` on the key.
 func (c *KeyClient) GetPublicKey(ctx context.Context, req *GetPublicKeyRequest) (*PublicKey, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
