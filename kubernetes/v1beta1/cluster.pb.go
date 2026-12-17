@@ -712,6 +712,130 @@ func (x *BreakGlassCredentials) GetExpireTime() *timestamppb.Timestamp {
 	return nil
 }
 
+// The request for GenerateNodeJoinToken.
+type GenerateNodeJoinTokenRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The cluster the calling instance joins: the full name its user data
+	// names.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateNodeJoinTokenRequest) Reset() {
+	*x = GenerateNodeJoinTokenRequest{}
+	mi := &file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateNodeJoinTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateNodeJoinTokenRequest) ProtoMessage() {}
+
+func (x *GenerateNodeJoinTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateNodeJoinTokenRequest.ProtoReflect.Descriptor instead.
+func (*GenerateNodeJoinTokenRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_kubernetes_v1beta1_cluster_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GenerateNodeJoinTokenRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The response of GenerateNodeJoinToken: what a node needs to join its
+// cluster.
+type GenerateNodeJoinTokenResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The URL of the cluster's API server, `https://` and its host and port.
+	Endpoint string `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	// The certificate authority the API server's certificate is checked
+	// against, PEM-encoded.
+	ClusterCaCertificate string `protobuf:"bytes,2,opt,name=cluster_ca_certificate,json=clusterCaCertificate,proto3" json:"cluster_ca_certificate,omitempty"`
+	// The bootstrap token, `<id>.<secret>`. It is generated for this response
+	// alone and isn't kept by Origin: hand it to the node's join and discard
+	// it.
+	Token string `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
+	// When the token expires, 15 minutes after it was generated.
+	ExpireTime    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GenerateNodeJoinTokenResponse) Reset() {
+	*x = GenerateNodeJoinTokenResponse{}
+	mi := &file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GenerateNodeJoinTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GenerateNodeJoinTokenResponse) ProtoMessage() {}
+
+func (x *GenerateNodeJoinTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GenerateNodeJoinTokenResponse.ProtoReflect.Descriptor instead.
+func (*GenerateNodeJoinTokenResponse) Descriptor() ([]byte, []int) {
+	return file_origincloud_kubernetes_v1beta1_cluster_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GenerateNodeJoinTokenResponse) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *GenerateNodeJoinTokenResponse) GetClusterCaCertificate() string {
+	if x != nil {
+		return x.ClusterCaCertificate
+	}
+	return ""
+}
+
+func (x *GenerateNodeJoinTokenResponse) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *GenerateNodeJoinTokenResponse) GetExpireTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpireTime
+	}
+	return nil
+}
+
 var File_origincloud_kubernetes_v1beta1_cluster_proto protoreflect.FileDescriptor
 
 const file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc = "" +
@@ -779,8 +903,16 @@ const file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc = "" +
 	"kubeconfig\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\n" +
 	"kubeconfig\x12A\n" +
 	"\vexpire_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"expireTime2\xc9\n" +
-	"\n" +
+	"expireTime\"b\n" +
+	"\x1cGenerateNodeJoinTokenRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%kubernetes.origincloudapis.eu/ClusterR\x04name\"\xdc\x01\n" +
+	"\x1dGenerateNodeJoinTokenResponse\x12 \n" +
+	"\bendpoint\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\bendpoint\x12:\n" +
+	"\x16cluster_ca_certificate\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x14clusterCaCertificate\x12\x1a\n" +
+	"\x05token\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x05token\x12A\n" +
+	"\vexpire_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"expireTime2\xb9\f\n" +
 	"\x0eClusterService\x12\xa8\x01\n" +
 	"\n" +
 	"GetCluster\x121.origincloud.kubernetes.v1beta1.GetClusterRequest\x1a'.origincloud.kubernetes.v1beta1.Cluster\">\xdaA\x04name\x82\xd3\xe4\x93\x021\x12//v1beta1/{name=projects/*/regions/*/clusters/*}\x12\xbb\x01\n" +
@@ -790,7 +922,8 @@ const file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc = "" +
 	"\rUpdateCluster\x124.origincloud.kubernetes.v1beta1.UpdateClusterRequest\x1a'.origincloud.kubernetes.v1beta1.Cluster\"^\xdaA\x13cluster,update_mask\x82\xd3\xe4\x93\x02B:\acluster27/v1beta1/{cluster.name=projects/*/regions/*/clusters/*}\x12\xf2\x01\n" +
 	"\rDeleteCluster\x124.origincloud.kubernetes.v1beta1.DeleteClusterRequest\x1a\x1d.google.longrunning.Operation\"\x8b\x01\xcaAJ\n" +
 	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x021*//v1beta1/{name=projects/*/regions/*/clusters/*}\x12\xeb\x01\n" +
-	"\x18GetBreakGlassCredentials\x12?.origincloud.kubernetes.v1beta1.GetBreakGlassCredentialsRequest\x1a5.origincloud.kubernetes.v1beta1.BreakGlassCredentials\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{name=projects/*/regions/*/clusters/*}:getBreakGlassCredentials\x1a \xcaA\x1dkubernetes.origincloudapis.eub\x06proto3"
+	"\x18GetBreakGlassCredentials\x12?.origincloud.kubernetes.v1beta1.GetBreakGlassCredentialsRequest\x1a5.origincloud.kubernetes.v1beta1.BreakGlassCredentials\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J\x12H/v1beta1/{name=projects/*/regions/*/clusters/*}:getBreakGlassCredentials\x12\xed\x01\n" +
+	"\x15GenerateNodeJoinToken\x12<.origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenRequest\x1a=.origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenResponse\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J:\x01*\"E/v1beta1/{name=projects/*/regions/*/clusters/*}:generateNodeJoinToken\x1a \xcaA\x1dkubernetes.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_kubernetes_v1beta1_cluster_proto_rawDescOnce sync.Once
@@ -805,7 +938,7 @@ func file_origincloud_kubernetes_v1beta1_cluster_proto_rawDescGZIP() []byte {
 }
 
 var file_origincloud_kubernetes_v1beta1_cluster_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_origincloud_kubernetes_v1beta1_cluster_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_origincloud_kubernetes_v1beta1_cluster_proto_goTypes = []any{
 	(Cluster_State)(0),                      // 0: origincloud.kubernetes.v1beta1.Cluster.State
 	(*Cluster)(nil),                         // 1: origincloud.kubernetes.v1beta1.Cluster
@@ -817,37 +950,42 @@ var file_origincloud_kubernetes_v1beta1_cluster_proto_goTypes = []any{
 	(*DeleteClusterRequest)(nil),            // 7: origincloud.kubernetes.v1beta1.DeleteClusterRequest
 	(*GetBreakGlassCredentialsRequest)(nil), // 8: origincloud.kubernetes.v1beta1.GetBreakGlassCredentialsRequest
 	(*BreakGlassCredentials)(nil),           // 9: origincloud.kubernetes.v1beta1.BreakGlassCredentials
-	nil,                                     // 10: origincloud.kubernetes.v1beta1.Cluster.TagsEntry
-	(*timestamppb.Timestamp)(nil),           // 11: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),           // 12: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),         // 13: google.longrunning.Operation
+	(*GenerateNodeJoinTokenRequest)(nil),    // 10: origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenRequest
+	(*GenerateNodeJoinTokenResponse)(nil),   // 11: origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenResponse
+	nil,                                     // 12: origincloud.kubernetes.v1beta1.Cluster.TagsEntry
+	(*timestamppb.Timestamp)(nil),           // 13: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),           // 14: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),         // 15: google.longrunning.Operation
 }
 var file_origincloud_kubernetes_v1beta1_cluster_proto_depIdxs = []int32{
 	0,  // 0: origincloud.kubernetes.v1beta1.Cluster.state:type_name -> origincloud.kubernetes.v1beta1.Cluster.State
-	10, // 1: origincloud.kubernetes.v1beta1.Cluster.tags:type_name -> origincloud.kubernetes.v1beta1.Cluster.TagsEntry
-	11, // 2: origincloud.kubernetes.v1beta1.Cluster.create_time:type_name -> google.protobuf.Timestamp
+	12, // 1: origincloud.kubernetes.v1beta1.Cluster.tags:type_name -> origincloud.kubernetes.v1beta1.Cluster.TagsEntry
+	13, // 2: origincloud.kubernetes.v1beta1.Cluster.create_time:type_name -> google.protobuf.Timestamp
 	1,  // 3: origincloud.kubernetes.v1beta1.ListClustersResponse.clusters:type_name -> origincloud.kubernetes.v1beta1.Cluster
 	1,  // 4: origincloud.kubernetes.v1beta1.CreateClusterRequest.cluster:type_name -> origincloud.kubernetes.v1beta1.Cluster
 	1,  // 5: origincloud.kubernetes.v1beta1.UpdateClusterRequest.cluster:type_name -> origincloud.kubernetes.v1beta1.Cluster
-	12, // 6: origincloud.kubernetes.v1beta1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
-	11, // 7: origincloud.kubernetes.v1beta1.BreakGlassCredentials.expire_time:type_name -> google.protobuf.Timestamp
-	2,  // 8: origincloud.kubernetes.v1beta1.ClusterService.GetCluster:input_type -> origincloud.kubernetes.v1beta1.GetClusterRequest
-	3,  // 9: origincloud.kubernetes.v1beta1.ClusterService.ListClusters:input_type -> origincloud.kubernetes.v1beta1.ListClustersRequest
-	5,  // 10: origincloud.kubernetes.v1beta1.ClusterService.CreateCluster:input_type -> origincloud.kubernetes.v1beta1.CreateClusterRequest
-	6,  // 11: origincloud.kubernetes.v1beta1.ClusterService.UpdateCluster:input_type -> origincloud.kubernetes.v1beta1.UpdateClusterRequest
-	7,  // 12: origincloud.kubernetes.v1beta1.ClusterService.DeleteCluster:input_type -> origincloud.kubernetes.v1beta1.DeleteClusterRequest
-	8,  // 13: origincloud.kubernetes.v1beta1.ClusterService.GetBreakGlassCredentials:input_type -> origincloud.kubernetes.v1beta1.GetBreakGlassCredentialsRequest
-	1,  // 14: origincloud.kubernetes.v1beta1.ClusterService.GetCluster:output_type -> origincloud.kubernetes.v1beta1.Cluster
-	4,  // 15: origincloud.kubernetes.v1beta1.ClusterService.ListClusters:output_type -> origincloud.kubernetes.v1beta1.ListClustersResponse
-	13, // 16: origincloud.kubernetes.v1beta1.ClusterService.CreateCluster:output_type -> google.longrunning.Operation
-	1,  // 17: origincloud.kubernetes.v1beta1.ClusterService.UpdateCluster:output_type -> origincloud.kubernetes.v1beta1.Cluster
-	13, // 18: origincloud.kubernetes.v1beta1.ClusterService.DeleteCluster:output_type -> google.longrunning.Operation
-	9,  // 19: origincloud.kubernetes.v1beta1.ClusterService.GetBreakGlassCredentials:output_type -> origincloud.kubernetes.v1beta1.BreakGlassCredentials
-	14, // [14:20] is the sub-list for method output_type
-	8,  // [8:14] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	14, // 6: origincloud.kubernetes.v1beta1.UpdateClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13, // 7: origincloud.kubernetes.v1beta1.BreakGlassCredentials.expire_time:type_name -> google.protobuf.Timestamp
+	13, // 8: origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenResponse.expire_time:type_name -> google.protobuf.Timestamp
+	2,  // 9: origincloud.kubernetes.v1beta1.ClusterService.GetCluster:input_type -> origincloud.kubernetes.v1beta1.GetClusterRequest
+	3,  // 10: origincloud.kubernetes.v1beta1.ClusterService.ListClusters:input_type -> origincloud.kubernetes.v1beta1.ListClustersRequest
+	5,  // 11: origincloud.kubernetes.v1beta1.ClusterService.CreateCluster:input_type -> origincloud.kubernetes.v1beta1.CreateClusterRequest
+	6,  // 12: origincloud.kubernetes.v1beta1.ClusterService.UpdateCluster:input_type -> origincloud.kubernetes.v1beta1.UpdateClusterRequest
+	7,  // 13: origincloud.kubernetes.v1beta1.ClusterService.DeleteCluster:input_type -> origincloud.kubernetes.v1beta1.DeleteClusterRequest
+	8,  // 14: origincloud.kubernetes.v1beta1.ClusterService.GetBreakGlassCredentials:input_type -> origincloud.kubernetes.v1beta1.GetBreakGlassCredentialsRequest
+	10, // 15: origincloud.kubernetes.v1beta1.ClusterService.GenerateNodeJoinToken:input_type -> origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenRequest
+	1,  // 16: origincloud.kubernetes.v1beta1.ClusterService.GetCluster:output_type -> origincloud.kubernetes.v1beta1.Cluster
+	4,  // 17: origincloud.kubernetes.v1beta1.ClusterService.ListClusters:output_type -> origincloud.kubernetes.v1beta1.ListClustersResponse
+	15, // 18: origincloud.kubernetes.v1beta1.ClusterService.CreateCluster:output_type -> google.longrunning.Operation
+	1,  // 19: origincloud.kubernetes.v1beta1.ClusterService.UpdateCluster:output_type -> origincloud.kubernetes.v1beta1.Cluster
+	15, // 20: origincloud.kubernetes.v1beta1.ClusterService.DeleteCluster:output_type -> google.longrunning.Operation
+	9,  // 21: origincloud.kubernetes.v1beta1.ClusterService.GetBreakGlassCredentials:output_type -> origincloud.kubernetes.v1beta1.BreakGlassCredentials
+	11, // 22: origincloud.kubernetes.v1beta1.ClusterService.GenerateNodeJoinToken:output_type -> origincloud.kubernetes.v1beta1.GenerateNodeJoinTokenResponse
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_kubernetes_v1beta1_cluster_proto_init() }
@@ -861,7 +999,7 @@ func file_origincloud_kubernetes_v1beta1_cluster_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc), len(file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

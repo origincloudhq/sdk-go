@@ -280,3 +280,50 @@ func (c *ClusterClient) GetBreakGlassCredentials(ctx context.Context, req *GetBr
 	}
 	return out, nil
 }
+
+// GenerateNodeJoinToken generates the token a node uses to join the cluster: a bootstrap
+// token, with the cluster's endpoint and the certificate authority its
+// API server's certificate is checked against. A node's image calls it
+// once, as it boots, and you don't need to call it yourself.
+//
+// Only an instance of one of the cluster's node pools may call it, with
+// its instance credential, running as the cluster's node service account.
+// Any other caller is refused with `PERMISSION_DENIED`, a person's or a
+// service account's own token included. Each instance gets one token, at
+// its first call; a second call is refused with `FAILED_PRECONDITION`.
+// So is a call for a cluster that isn't `RUNNING` or `UPDATING`, or for
+// an instance that isn't starting or running, or whose node pool is being
+// deleted.
+//
+// The token is issued once per instance. It is removed from the cluster
+// shortly after the instance's node has registered, and it expires 15
+// minutes after it was generated: until then the cluster accepts it, as
+// it does any bootstrap token. It can only register a node: it belongs
+// to the group the cluster binds node registration to, and to no other.
+//
+// An instance whose call was answered but that didn't join, because the
+// answer was lost or its boot failed after it, can't get another token:
+// replace the instance. Its node pool doesn't replace it on its own.
+func (c *ClusterClient) GenerateNodeJoinToken(ctx context.Context, req *GenerateNodeJoinTokenRequest) (*GenerateNodeJoinTokenResponse, error) {
+	n1, err := c.service.RelativeName("name", req.GetName(), "kubernetes")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/clusters/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*GenerateNodeJoinTokenRequest)
+		req.Name = n1
+	}
+	out := new(GenerateNodeJoinTokenResponse)
+	if err := c.service.Call(ctx, core.Request{
+		Method: http.MethodPost,
+		Path:   "/v1beta1/" + p1 + ":generateNodeJoinToken",
+		Body:   req,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
