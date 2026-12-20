@@ -13,6 +13,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -890,8 +891,20 @@ type LaunchTemplateData struct {
 	// a group holds at most as many running instances as the zone has hosts
 	// for the instance type. Empty for an instance in none.
 	PlacementGroup string `protobuf:"bytes,13,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The configuration the image family's schema asks for, as a JSON object:
+	// what an instance launched from one of the family's images is told,
+	// such as the container a container OS image runs. Checked against the
+	// schema version of the image the launch resolves to (a pinned image's
+	// own, else the family's current image's), and refused with
+	// `INVALID_ARGUMENT` naming `image_config.<path>` where it doesn't fit.
+	// Refused for a family without a schema. A block that holds a secret
+	// version or a storage object needs `service_account`, which the instance
+	// reads it with. It holds references to secrets, never their values, and
+	// is returned on every read. At most 16 KiB serialized. With a launch
+	// template, a launch's own block replaces the version's whole.
+	ImageConfig   *structpb.Struct `protobuf:"bytes,14,opt,name=image_config,json=imageConfig,proto3" json:"image_config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LaunchTemplateData) Reset() {
@@ -1013,6 +1026,13 @@ func (x *LaunchTemplateData) GetPlacementGroup() string {
 		return x.PlacementGroup
 	}
 	return ""
+}
+
+func (x *LaunchTemplateData) GetImageConfig() *structpb.Struct {
+	if x != nil {
+		return x.ImageConfig
+	}
+	return nil
 }
 
 // A disk on the machine an instance runs on.
@@ -1297,7 +1317,7 @@ var File_origincloud_compute_v1beta1_launch_template_proto protoreflect.FileDesc
 
 const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\n" +
-	"1origincloud/compute/v1beta1/launch_template.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x05\n" +
+	"1origincloud/compute/v1beta1/launch_template.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xde\x05\n" +
 	"\x0eLaunchTemplate\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12h\n" +
 	"\x14launch_template_data\x18\x02 \x01(\v2/.origincloud.compute.v1beta1.LaunchTemplateDataB\x05\xe2A\x02\x02\x05R\x12launchTemplateData\x12-\n" +
@@ -1357,7 +1377,7 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd6\b\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x98\t\n" +
 	"\x12LaunchTemplateData\x12U\n" +
 	"\rinstance_type\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\finstanceType\x12?\n" +
@@ -1381,7 +1401,8 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x11shutdown_behavior\x18\v \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\"\n" +
 	"\tuser_data\x18\f \x01(\fB\x05\xe2A\x02\x01\x04R\buserData\x12[\n" +
 	"\x0fplacement_group\x18\r \x01(\tB2\xe2A\x01\x01\xfaA+\n" +
-	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x1a7\n" +
+	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x12@\n" +
+	"\fimage_config\x18\x0e \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\vimageConfig\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
@@ -1452,7 +1473,8 @@ var file_origincloud_compute_v1beta1_launch_template_proto_goTypes = []any{
 	nil,                                        // 18: origincloud.compute.v1beta1.LaunchTemplateData.TagsEntry
 	(*timestamppb.Timestamp)(nil),              // 19: google.protobuf.Timestamp
 	(*fieldmaskpb.FieldMask)(nil),              // 20: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                      // 21: google.protobuf.Empty
+	(*structpb.Struct)(nil),                    // 21: google.protobuf.Struct
+	(*emptypb.Empty)(nil),                      // 22: google.protobuf.Empty
 }
 var file_origincloud_compute_v1beta1_launch_template_proto_depIdxs = []int32{
 	12, // 0: origincloud.compute.v1beta1.LaunchTemplate.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
@@ -1470,28 +1492,29 @@ var file_origincloud_compute_v1beta1_launch_template_proto_depIdxs = []int32{
 	15, // 12: origincloud.compute.v1beta1.LaunchTemplateData.network_interfaces:type_name -> origincloud.compute.v1beta1.LaunchTemplateNetworkInterface
 	13, // 13: origincloud.compute.v1beta1.LaunchTemplateData.local_disks:type_name -> origincloud.compute.v1beta1.LocalDisk
 	0,  // 14: origincloud.compute.v1beta1.LaunchTemplateData.shutdown_behavior:type_name -> origincloud.compute.v1beta1.ShutdownBehavior
-	16, // 15: origincloud.compute.v1beta1.LaunchTemplateNetworkInterface.spec:type_name -> origincloud.compute.v1beta1.NetworkInterfaceSpec
-	2,  // 16: origincloud.compute.v1beta1.LaunchTemplateService.GetLaunchTemplate:input_type -> origincloud.compute.v1beta1.GetLaunchTemplateRequest
-	3,  // 17: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplates:input_type -> origincloud.compute.v1beta1.ListLaunchTemplatesRequest
-	5,  // 18: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplate:input_type -> origincloud.compute.v1beta1.CreateLaunchTemplateRequest
-	6,  // 19: origincloud.compute.v1beta1.LaunchTemplateService.UpdateLaunchTemplate:input_type -> origincloud.compute.v1beta1.UpdateLaunchTemplateRequest
-	7,  // 20: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplate:input_type -> origincloud.compute.v1beta1.DeleteLaunchTemplateRequest
-	8,  // 21: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplateVersion:input_type -> origincloud.compute.v1beta1.CreateLaunchTemplateVersionRequest
-	9,  // 22: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplateVersions:input_type -> origincloud.compute.v1beta1.ListLaunchTemplateVersionsRequest
-	11, // 23: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplateVersion:input_type -> origincloud.compute.v1beta1.DeleteLaunchTemplateVersionRequest
-	1,  // 24: origincloud.compute.v1beta1.LaunchTemplateService.GetLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
-	4,  // 25: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplates:output_type -> origincloud.compute.v1beta1.ListLaunchTemplatesResponse
-	1,  // 26: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
-	1,  // 27: origincloud.compute.v1beta1.LaunchTemplateService.UpdateLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
-	21, // 28: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplate:output_type -> google.protobuf.Empty
-	1,  // 29: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplateVersion:output_type -> origincloud.compute.v1beta1.LaunchTemplate
-	10, // 30: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplateVersions:output_type -> origincloud.compute.v1beta1.ListLaunchTemplateVersionsResponse
-	21, // 31: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplateVersion:output_type -> google.protobuf.Empty
-	24, // [24:32] is the sub-list for method output_type
-	16, // [16:24] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	21, // 15: origincloud.compute.v1beta1.LaunchTemplateData.image_config:type_name -> google.protobuf.Struct
+	16, // 16: origincloud.compute.v1beta1.LaunchTemplateNetworkInterface.spec:type_name -> origincloud.compute.v1beta1.NetworkInterfaceSpec
+	2,  // 17: origincloud.compute.v1beta1.LaunchTemplateService.GetLaunchTemplate:input_type -> origincloud.compute.v1beta1.GetLaunchTemplateRequest
+	3,  // 18: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplates:input_type -> origincloud.compute.v1beta1.ListLaunchTemplatesRequest
+	5,  // 19: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplate:input_type -> origincloud.compute.v1beta1.CreateLaunchTemplateRequest
+	6,  // 20: origincloud.compute.v1beta1.LaunchTemplateService.UpdateLaunchTemplate:input_type -> origincloud.compute.v1beta1.UpdateLaunchTemplateRequest
+	7,  // 21: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplate:input_type -> origincloud.compute.v1beta1.DeleteLaunchTemplateRequest
+	8,  // 22: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplateVersion:input_type -> origincloud.compute.v1beta1.CreateLaunchTemplateVersionRequest
+	9,  // 23: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplateVersions:input_type -> origincloud.compute.v1beta1.ListLaunchTemplateVersionsRequest
+	11, // 24: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplateVersion:input_type -> origincloud.compute.v1beta1.DeleteLaunchTemplateVersionRequest
+	1,  // 25: origincloud.compute.v1beta1.LaunchTemplateService.GetLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
+	4,  // 26: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplates:output_type -> origincloud.compute.v1beta1.ListLaunchTemplatesResponse
+	1,  // 27: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
+	1,  // 28: origincloud.compute.v1beta1.LaunchTemplateService.UpdateLaunchTemplate:output_type -> origincloud.compute.v1beta1.LaunchTemplate
+	22, // 29: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplate:output_type -> google.protobuf.Empty
+	1,  // 30: origincloud.compute.v1beta1.LaunchTemplateService.CreateLaunchTemplateVersion:output_type -> origincloud.compute.v1beta1.LaunchTemplate
+	10, // 31: origincloud.compute.v1beta1.LaunchTemplateService.ListLaunchTemplateVersions:output_type -> origincloud.compute.v1beta1.ListLaunchTemplateVersionsResponse
+	22, // 32: origincloud.compute.v1beta1.LaunchTemplateService.DeleteLaunchTemplateVersion:output_type -> google.protobuf.Empty
+	25, // [25:33] is the sub-list for method output_type
+	17, // [17:25] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_launch_template_proto_init() }
