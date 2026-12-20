@@ -22,6 +22,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -465,8 +466,17 @@ type Instance struct {
 	// another of the group's instances is refused with `RESOURCE_EXHAUSTED`,
 	// never placed anyway. Fixed at launch.
 	PlacementGroup string `protobuf:"bytes,22,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The configuration the image family's schema asks for, as a JSON object,
+	// as `LaunchTemplateData.image_config` describes it: checked at launch
+	// against `image_config_schema_version` of the family's schema and
+	// stored as given. Fixed at launch: a different block is a new instance.
+	ImageConfig *structpb.Struct `protobuf:"bytes,23,opt,name=image_config,json=imageConfig,proto3" json:"image_config,omitempty"`
+	// The version of the image family's configuration schema `image_config`
+	// was checked against: the one the instance's image implements. 0 for an
+	// instance launched without a block.
+	ImageConfigSchemaVersion int32 `protobuf:"varint,24,opt,name=image_config_schema_version,json=imageConfigSchemaVersion,proto3" json:"image_config_schema_version,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -644,6 +654,20 @@ func (x *Instance) GetPlacementGroup() string {
 		return x.PlacementGroup
 	}
 	return ""
+}
+
+func (x *Instance) GetImageConfig() *structpb.Struct {
+	if x != nil {
+		return x.ImageConfig
+	}
+	return nil
+}
+
+func (x *Instance) GetImageConfigSchemaVersion() int32 {
+	if x != nil {
+		return x.ImageConfigSchemaVersion
+	}
+	return 0
 }
 
 // An instance's boot volume.
@@ -1727,7 +1751,7 @@ var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb6\x0e\n" +
+	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xbe\x0f\n" +
 	"\bInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12U\n" +
 	"\rinstance_type\x18\x03 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
@@ -1764,7 +1788,9 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x11shutdown_behavior\x18\x14 \x01(\x0e2-.origincloud.compute.v1beta1.ShutdownBehaviorB\x04\xe2A\x01\x01R\x10shutdownBehavior\x12\x18\n" +
 	"\x04etag\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12\\\n" +
 	"\x0fplacement_group\x18\x16 \x01(\tB3\xe2A\x02\x05\x01\xfaA+\n" +
-	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x1a7\n" +
+	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x12A\n" +
+	"\fimage_config\x18\x17 \x01(\v2\x17.google.protobuf.StructB\x05\xe2A\x02\x05\x01R\vimageConfig\x12C\n" +
+	"\x1bimage_config_schema_version\x18\x18 \x01(\x05B\x04\xe2A\x01\x03R\x18imageConfigSchemaVersion\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +
@@ -1951,10 +1977,11 @@ var file_origincloud_compute_v1beta1_instance_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),           // 24: google.protobuf.Timestamp
 	(*LocalDisk)(nil),                       // 25: origincloud.compute.v1beta1.LocalDisk
 	(ShutdownBehavior)(0),                   // 26: origincloud.compute.v1beta1.ShutdownBehavior
-	(*LaunchTemplateData)(nil),              // 27: origincloud.compute.v1beta1.LaunchTemplateData
-	(*fieldmaskpb.FieldMask)(nil),           // 28: google.protobuf.FieldMask
-	(HealthCheck_State)(0),                  // 29: origincloud.compute.v1beta1.HealthCheck.State
-	(*longrunningpb.Operation)(nil),         // 30: google.longrunning.Operation
+	(*structpb.Struct)(nil),                 // 27: google.protobuf.Struct
+	(*LaunchTemplateData)(nil),              // 28: origincloud.compute.v1beta1.LaunchTemplateData
+	(*fieldmaskpb.FieldMask)(nil),           // 29: google.protobuf.FieldMask
+	(HealthCheck_State)(0),                  // 30: origincloud.compute.v1beta1.HealthCheck.State
+	(*longrunningpb.Operation)(nil),         // 31: google.longrunning.Operation
 }
 var file_origincloud_compute_v1beta1_instance_proto_depIdxs = []int32{
 	6,  // 0: origincloud.compute.v1beta1.Instance.boot_volume:type_name -> origincloud.compute.v1beta1.BootVolume
@@ -1965,45 +1992,46 @@ var file_origincloud_compute_v1beta1_instance_proto_depIdxs = []int32{
 	7,  // 5: origincloud.compute.v1beta1.Instance.interface_addresses:type_name -> origincloud.compute.v1beta1.InterfaceAddresses
 	25, // 6: origincloud.compute.v1beta1.Instance.local_disks:type_name -> origincloud.compute.v1beta1.LocalDisk
 	26, // 7: origincloud.compute.v1beta1.Instance.shutdown_behavior:type_name -> origincloud.compute.v1beta1.ShutdownBehavior
-	1,  // 8: origincloud.compute.v1beta1.InstanceHealth.availability:type_name -> origincloud.compute.v1beta1.InstanceHealth.Availability
-	23, // 9: origincloud.compute.v1beta1.InstanceHealth.checks:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check
-	22, // 10: origincloud.compute.v1beta1.InstanceHealth.health_checks:type_name -> origincloud.compute.v1beta1.InstanceHealth.HealthCheckState
-	5,  // 11: origincloud.compute.v1beta1.ListInstancesResponse.instances:type_name -> origincloud.compute.v1beta1.Instance
-	5,  // 12: origincloud.compute.v1beta1.CreateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	27, // 13: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
-	5,  // 14: origincloud.compute.v1beta1.UpdateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
-	28, // 15: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	29, // 16: origincloud.compute.v1beta1.InstanceHealth.HealthCheckState.state:type_name -> origincloud.compute.v1beta1.HealthCheck.State
-	24, // 17: origincloud.compute.v1beta1.InstanceHealth.HealthCheckState.state_change_time:type_name -> google.protobuf.Timestamp
-	2,  // 18: origincloud.compute.v1beta1.InstanceHealth.Check.kind:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Kind
-	3,  // 19: origincloud.compute.v1beta1.InstanceHealth.Check.category:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Category
-	4,  // 20: origincloud.compute.v1beta1.InstanceHealth.Check.outcome:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Outcome
-	24, // 21: origincloud.compute.v1beta1.InstanceHealth.Check.change_time:type_name -> google.protobuf.Timestamp
-	9,  // 22: origincloud.compute.v1beta1.InstanceService.GetInstance:input_type -> origincloud.compute.v1beta1.GetInstanceRequest
-	10, // 23: origincloud.compute.v1beta1.InstanceService.ListInstances:input_type -> origincloud.compute.v1beta1.ListInstancesRequest
-	12, // 24: origincloud.compute.v1beta1.InstanceService.CreateInstance:input_type -> origincloud.compute.v1beta1.CreateInstanceRequest
-	13, // 25: origincloud.compute.v1beta1.InstanceService.LaunchInstance:input_type -> origincloud.compute.v1beta1.LaunchInstanceRequest
-	14, // 26: origincloud.compute.v1beta1.InstanceService.UpdateInstance:input_type -> origincloud.compute.v1beta1.UpdateInstanceRequest
-	15, // 27: origincloud.compute.v1beta1.InstanceService.DeleteInstance:input_type -> origincloud.compute.v1beta1.DeleteInstanceRequest
-	16, // 28: origincloud.compute.v1beta1.InstanceService.StartInstance:input_type -> origincloud.compute.v1beta1.StartInstanceRequest
-	20, // 29: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
-	18, // 30: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:input_type -> origincloud.compute.v1beta1.GetInstanceUserDataRequest
-	19, // 31: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:input_type -> origincloud.compute.v1beta1.SetInstanceUserDataRequest
-	5,  // 32: origincloud.compute.v1beta1.InstanceService.GetInstance:output_type -> origincloud.compute.v1beta1.Instance
-	11, // 33: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
-	30, // 34: origincloud.compute.v1beta1.InstanceService.CreateInstance:output_type -> google.longrunning.Operation
-	30, // 35: origincloud.compute.v1beta1.InstanceService.LaunchInstance:output_type -> google.longrunning.Operation
-	30, // 36: origincloud.compute.v1beta1.InstanceService.UpdateInstance:output_type -> google.longrunning.Operation
-	30, // 37: origincloud.compute.v1beta1.InstanceService.DeleteInstance:output_type -> google.longrunning.Operation
-	30, // 38: origincloud.compute.v1beta1.InstanceService.StartInstance:output_type -> google.longrunning.Operation
-	30, // 39: origincloud.compute.v1beta1.InstanceService.StopInstance:output_type -> google.longrunning.Operation
-	17, // 40: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:output_type -> origincloud.compute.v1beta1.InstanceUserData
-	30, // 41: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:output_type -> google.longrunning.Operation
-	32, // [32:42] is the sub-list for method output_type
-	22, // [22:32] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	27, // 8: origincloud.compute.v1beta1.Instance.image_config:type_name -> google.protobuf.Struct
+	1,  // 9: origincloud.compute.v1beta1.InstanceHealth.availability:type_name -> origincloud.compute.v1beta1.InstanceHealth.Availability
+	23, // 10: origincloud.compute.v1beta1.InstanceHealth.checks:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check
+	22, // 11: origincloud.compute.v1beta1.InstanceHealth.health_checks:type_name -> origincloud.compute.v1beta1.InstanceHealth.HealthCheckState
+	5,  // 12: origincloud.compute.v1beta1.ListInstancesResponse.instances:type_name -> origincloud.compute.v1beta1.Instance
+	5,  // 13: origincloud.compute.v1beta1.CreateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
+	28, // 14: origincloud.compute.v1beta1.LaunchInstanceRequest.launch_template_data:type_name -> origincloud.compute.v1beta1.LaunchTemplateData
+	5,  // 15: origincloud.compute.v1beta1.UpdateInstanceRequest.instance:type_name -> origincloud.compute.v1beta1.Instance
+	29, // 16: origincloud.compute.v1beta1.UpdateInstanceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	30, // 17: origincloud.compute.v1beta1.InstanceHealth.HealthCheckState.state:type_name -> origincloud.compute.v1beta1.HealthCheck.State
+	24, // 18: origincloud.compute.v1beta1.InstanceHealth.HealthCheckState.state_change_time:type_name -> google.protobuf.Timestamp
+	2,  // 19: origincloud.compute.v1beta1.InstanceHealth.Check.kind:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Kind
+	3,  // 20: origincloud.compute.v1beta1.InstanceHealth.Check.category:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Category
+	4,  // 21: origincloud.compute.v1beta1.InstanceHealth.Check.outcome:type_name -> origincloud.compute.v1beta1.InstanceHealth.Check.Outcome
+	24, // 22: origincloud.compute.v1beta1.InstanceHealth.Check.change_time:type_name -> google.protobuf.Timestamp
+	9,  // 23: origincloud.compute.v1beta1.InstanceService.GetInstance:input_type -> origincloud.compute.v1beta1.GetInstanceRequest
+	10, // 24: origincloud.compute.v1beta1.InstanceService.ListInstances:input_type -> origincloud.compute.v1beta1.ListInstancesRequest
+	12, // 25: origincloud.compute.v1beta1.InstanceService.CreateInstance:input_type -> origincloud.compute.v1beta1.CreateInstanceRequest
+	13, // 26: origincloud.compute.v1beta1.InstanceService.LaunchInstance:input_type -> origincloud.compute.v1beta1.LaunchInstanceRequest
+	14, // 27: origincloud.compute.v1beta1.InstanceService.UpdateInstance:input_type -> origincloud.compute.v1beta1.UpdateInstanceRequest
+	15, // 28: origincloud.compute.v1beta1.InstanceService.DeleteInstance:input_type -> origincloud.compute.v1beta1.DeleteInstanceRequest
+	16, // 29: origincloud.compute.v1beta1.InstanceService.StartInstance:input_type -> origincloud.compute.v1beta1.StartInstanceRequest
+	20, // 30: origincloud.compute.v1beta1.InstanceService.StopInstance:input_type -> origincloud.compute.v1beta1.StopInstanceRequest
+	18, // 31: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:input_type -> origincloud.compute.v1beta1.GetInstanceUserDataRequest
+	19, // 32: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:input_type -> origincloud.compute.v1beta1.SetInstanceUserDataRequest
+	5,  // 33: origincloud.compute.v1beta1.InstanceService.GetInstance:output_type -> origincloud.compute.v1beta1.Instance
+	11, // 34: origincloud.compute.v1beta1.InstanceService.ListInstances:output_type -> origincloud.compute.v1beta1.ListInstancesResponse
+	31, // 35: origincloud.compute.v1beta1.InstanceService.CreateInstance:output_type -> google.longrunning.Operation
+	31, // 36: origincloud.compute.v1beta1.InstanceService.LaunchInstance:output_type -> google.longrunning.Operation
+	31, // 37: origincloud.compute.v1beta1.InstanceService.UpdateInstance:output_type -> google.longrunning.Operation
+	31, // 38: origincloud.compute.v1beta1.InstanceService.DeleteInstance:output_type -> google.longrunning.Operation
+	31, // 39: origincloud.compute.v1beta1.InstanceService.StartInstance:output_type -> google.longrunning.Operation
+	31, // 40: origincloud.compute.v1beta1.InstanceService.StopInstance:output_type -> google.longrunning.Operation
+	17, // 41: origincloud.compute.v1beta1.InstanceService.GetInstanceUserData:output_type -> origincloud.compute.v1beta1.InstanceUserData
+	31, // 42: origincloud.compute.v1beta1.InstanceService.SetInstanceUserData:output_type -> google.longrunning.Operation
+	33, // [33:43] is the sub-list for method output_type
+	23, // [23:33] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_instance_proto_init() }
