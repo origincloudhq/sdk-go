@@ -70,9 +70,15 @@ type PublicImage struct {
 	// The SHA-256 of the file at `source_uri` as it was downloaded, before
 	// any conversion: 64 lowercase hex digits, comparable with the vendor's
 	// `SHA256SUMS`. Set with `source_uri`, and empty without it.
-	SourceSha256  string `protobuf:"bytes,15,opt,name=source_sha256,json=sourceSha256,proto3" json:"source_sha256,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SourceSha256 string `protobuf:"bytes,15,opt,name=source_sha256,json=sourceSha256,proto3" json:"source_sha256,omitempty"`
+	// The version of its image family's configuration schema the image
+	// implements: the `image_config` block a launch from it may carry is
+	// checked against this version, not against the family's newest. 0 for an
+	// image without one: an image of no family, or of a family without a
+	// configuration schema.
+	ConfigSchemaVersion int32 `protobuf:"varint,16,opt,name=config_schema_version,json=configSchemaVersion,proto3" json:"config_schema_version,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *PublicImage) Reset() {
@@ -201,6 +207,13 @@ func (x *PublicImage) GetSourceSha256() string {
 		return x.SourceSha256
 	}
 	return ""
+}
+
+func (x *PublicImage) GetConfigSchemaVersion() int32 {
+	if x != nil {
+		return x.ConfigSchemaVersion
+	}
+	return 0
 }
 
 // A disk of a public image.
@@ -429,7 +442,7 @@ var File_origincloud_compute_v1beta1_public_image_proto protoreflect.FileDescrip
 
 const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xb5\a\n" +
+	".origincloud/compute/v1beta1/public_image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'origincloud/compute/v1beta1/image.proto\"\xef\a\n" +
 	"\vPublicImage\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
 	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12'\n" +
@@ -448,7 +461,8 @@ const file_origincloud_compute_v1beta1_public_image_proto_rawDesc = "" +
 	"\robsolete_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fobsoleteTime\x12#\n" +
 	"\n" +
 	"source_uri\x18\x0e \x01(\tB\x04\xe2A\x01\x03R\tsourceUri\x12)\n" +
-	"\rsource_sha256\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\fsourceSha256:c\xeaA`\n" +
+	"\rsource_sha256\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\fsourceSha256\x128\n" +
+	"\x15config_schema_version\x18\x10 \x01(\x05B\x04\xe2A\x01\x03R\x13configSchemaVersion:c\xeaA`\n" +
 	"&compute.origincloudapis.eu/PublicImage\x12\x1bzones/{zone}/images/{image}*\fpublicImages2\vpublicImage\"W\n" +
 	"\x16PublicImageBlockDevice\x12\x1c\n" +
 	"\x06device\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x06device\x12\x1f\n" +
