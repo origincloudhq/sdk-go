@@ -137,6 +137,16 @@ const (
 	// refused with `FAILED_PRECONDITION`. Instances already launched from it
 	// run, stop and start as before. A public image only.
 	Image_OBSOLETE Image_State = 3
+	// Created, while storage checks its snapshots once more. A launch from
+	// it is refused with `FAILED_PRECONDITION` until it is `AVAILABLE`,
+	// usually within seconds. Its snapshots can't be unprotected already.
+	Image_PENDING Image_State = 4
+	// A snapshot it is created from can't be cloned from, for example
+	// because it was unprotected before the image was created;
+	// `state_reason` says which and why. A launch from it is refused with
+	// `FAILED_PRECONDITION`. Delete it, which frees its snapshots, and
+	// create it again once they can be cloned from.
+	Image_FAILED Image_State = 5
 )
 
 // Enum value maps for Image_State.
@@ -146,12 +156,16 @@ var (
 		1: "AVAILABLE",
 		2: "DEPRECATED",
 		3: "OBSOLETE",
+		4: "PENDING",
+		5: "FAILED",
 	}
 	Image_State_value = map[string]int32{
 		"STATE_UNSPECIFIED": 0,
 		"AVAILABLE":         1,
 		"DEPRECATED":        2,
 		"OBSOLETE":          3,
+		"PENDING":           4,
+		"FAILED":            5,
 	}
 )
 
@@ -213,7 +227,9 @@ type Image struct {
 	Creator string `protobuf:"bytes,10,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows.
-	Tags          map[string]string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags map[string]string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Why the image is `FAILED`; empty otherwise.
+	StateReason   string `protobuf:"bytes,12,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -316,6 +332,13 @@ func (x *Image) GetTags() map[string]string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *Image) GetStateReason() string {
+	if x != nil {
+		return x.StateReason
+	}
+	return ""
 }
 
 // A disk of an image.
@@ -733,7 +756,7 @@ var File_origincloud_compute_v1beta1_image_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_image_proto_rawDesc = "" +
 	"\n" +
-	"'origincloud/compute/v1beta1/image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xb0\a\n" +
+	"'origincloud/compute/v1beta1/image.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xf2\a\n" +
 	"\x05Image\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12&\n" +
 	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\vdescription\x12(\n" +
@@ -748,7 +771,8 @@ const file_origincloud_compute_v1beta1_image_proto_rawDesc = "" +
 	" \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12F\n" +
-	"\x04tags\x18\v \x03(\v2,.origincloud.compute.v1beta1.Image.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x04tags\x18\v \x03(\v2,.origincloud.compute.v1beta1.Image.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12'\n" +
+	"\fstate_reason\x18\f \x01(\tB\x04\xe2A\x01\x03R\vstateReason\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"8\n" +
@@ -759,13 +783,16 @@ const file_origincloud_compute_v1beta1_image_proto_rawDesc = "" +
 	"\bPlatform\x12\x18\n" +
 	"\x14PLATFORM_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
-	"LINUX_UNIX\x10\x01\"K\n" +
+	"LINUX_UNIX\x10\x01\"d\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tAVAILABLE\x10\x01\x12\x0e\n" +
 	"\n" +
 	"DEPRECATED\x10\x02\x12\f\n" +
-	"\bOBSOLETE\x10\x03:d\xeaAa\n" +
+	"\bOBSOLETE\x10\x03\x12\v\n" +
+	"\aPENDING\x10\x04\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x05:d\xeaAa\n" +
 	" compute.origincloudapis.eu/Image\x12.projects/{project}/zones/{zone}/images/{image}*\x06images2\x05image\"\xa4\x01\n" +
 	"\x10ImageBlockDevice\x12\x1c\n" +
 	"\x06device\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06device\x12\x1f\n" +

@@ -119,7 +119,11 @@ func (c *ImageClient) AllImages(ctx context.Context, req *ListImagesRequest) ite
 }
 
 // CreateImage creates an image from the project's protected snapshots in the zone.
-// The snapshots can't be unprotected while the image exists.
+// The snapshots can't be unprotected while the image exists. An image
+// with a disk created from a snapshot is returned `PENDING`, while
+// storage checks its snapshots once more, and becomes `AVAILABLE`, or
+// `FAILED` with the reason in `state_reason`; read it with `GetImage`.
+// One without is `AVAILABLE` at once.
 func (c *ImageClient) CreateImage(ctx context.Context, req *CreateImageRequest) (*Image, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*CreateImageRequest)
