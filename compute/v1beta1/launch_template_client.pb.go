@@ -128,7 +128,9 @@ func (c *LaunchTemplateClient) AllLaunchTemplates(ctx context.Context, req *List
 // their names say: their type, and that a key pair, a subnet, a network
 // interface or a security group is the template's project's and a
 // service account its organization's. Whether they exist, and are in the
-// zone an instance is launched in, is checked at that launch.
+// zone an instance is launched in, is checked at that launch. An
+// `image_config` block is checked against the family's configuration
+// schema, which `GetImageFamily` returns: read it first.
 func (c *LaunchTemplateClient) CreateLaunchTemplate(ctx context.Context, req *CreateLaunchTemplateRequest) (*LaunchTemplate, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*CreateLaunchTemplateRequest)

@@ -467,9 +467,10 @@ type Instance struct {
 	// never placed anyway. Fixed at launch.
 	PlacementGroup string `protobuf:"bytes,22,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
 	// The configuration the image family's schema asks for, as a JSON object,
-	// as `LaunchTemplateData.image_config` describes it: checked at launch
-	// against `image_config_schema_version` of the family's schema and
-	// stored as given. Fixed at launch: a different block is a new instance.
+	// as `LaunchTemplateData.image_config` describes it; `GetImageFamily`
+	// returns the schema, in `config_schemas`. Checked at launch against
+	// `image_config_schema_version` of the family's schema and stored as
+	// given. Fixed at launch: a different block is a new instance.
 	ImageConfig *structpb.Struct `protobuf:"bytes,23,opt,name=image_config,json=imageConfig,proto3" json:"image_config,omitempty"`
 	// The version of the image family's configuration schema `image_config`
 	// was checked against: the one the instance's image implements. 0 for an

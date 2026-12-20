@@ -127,7 +127,9 @@ func (c *InstanceClient) AllInstances(ctx context.Context, req *ListInstancesReq
 // CreateInstance launches an instance. The operation is done once the instance is
 // `RUNNING`, or failed once it is `FAILED`, with the reason in
 // `state_reason`; a failed instance still exists, and can be started
-// again or deleted.
+// again or deleted. For an image family with a configuration schema,
+// read it with `GetImageFamily` first: it says what `image_config`
+// holds and which other fields the family refuses or requires.
 //
 // It answers with an operation to wait on, whose result is the Instance.
 func (c *InstanceClient) CreateInstance(ctx context.Context, req *CreateInstanceRequest) (*core.Operation[*Instance], error) {
@@ -173,7 +175,10 @@ func (c *InstanceClient) CreateInstance(ctx context.Context, req *CreateInstance
 // quota or a subnet with no address left. The operation is done once
 // the instance is `RUNNING`, or failed once it is `FAILED`, with the
 // reason in `state_reason`; a failed instance still exists, keeps the
-// interfaces created for it, and can be started again or deleted.
+// interfaces created for it, and can be started again or deleted. For an
+// image family with a configuration schema, read it with `GetImageFamily`
+// first: it says what `image_config` holds and which other fields the
+// family refuses or requires.
 //
 // It answers with an operation to wait on, whose result is the Instance.
 func (c *InstanceClient) LaunchInstance(ctx context.Context, req *LaunchInstanceRequest) (*core.Operation[*Instance], error) {
