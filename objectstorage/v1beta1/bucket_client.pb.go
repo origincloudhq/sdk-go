@@ -15,8 +15,9 @@ import (
 // ObjectStorageClient calls ObjectStorageService.
 //
 // Buckets: creating, reading, listing and deleting them, switching
-// whether they accept HMAC keys and whether their objects are public, and
-// configuring their static website.
+// whether they accept HMAC keys and whether their objects are public,
+// configuring their static website, and reading and setting their
+// versioning.
 type ObjectStorageClient struct {
 	service *core.Service
 }
@@ -329,6 +330,87 @@ func (c *ObjectStorageClient) SetBucketWebsite(ctx context.Context, req *SetBuck
 	if err := c.service.Call(ctx, core.Request{
 		Method:     http.MethodPost,
 		Path:       "/v1beta1/" + p1 + ":setWebsite",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GetBucketVersioning returns a bucket's versioning, read from the bucket's storage at the
+// time of the call: the same state S3's `GetBucketVersioning`
+// (`GET /{bucket}?versioning`) reports, whichever of the two set it.
+// Needs `objectstorage.bucket.get_versioning` on the bucket, the
+// permission S3's `GetBucketVersioning` needs. A bucket that doesn't
+// exist, or was deleted, is refused with `NOT_FOUND`. If the bucket's
+// storage can't be asked now, the call is refused with `UNAVAILABLE`, to
+// be retried.
+func (c *ObjectStorageClient) GetBucketVersioning(ctx context.Context, req *GetBucketVersioningRequest) (*BucketVersioning, error) {
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*/versioning")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*GetBucketVersioningRequest)
+		req.Name = n1
+	}
+	query, err := core.Query(req, "name")
+	if err != nil {
+		return nil, err
+	}
+	out := new(BucketVersioning)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SetBucketVersioning turns a bucket's versioning on (`ENABLED`) or pauses it (`SUSPENDED`),
+// and returns the versioning as it stands after, as S3's
+// `PutBucketVersioning` (`PUT /{bucket}?versioning`) does: the two set
+// the same state, and either reads what the other set. Setting the state
+// the bucket has already succeeds and changes nothing. A bucket can't go
+// back to `UNVERSIONED` once versioning was enabled: `UNVERSIONED` and
+// `STATUS_UNSPECIFIED` are refused with `BAD_REQUEST`.
+//
+// A bucket that doesn't exist, or was deleted, is refused with
+// `NOT_FOUND`. A bucket the platform blocked for abuse (`blocked`) is
+// refused with `FAILED_PRECONDITION`. A bucket whose storage is still
+// being set up (`CREATING`), or whose storage can't be asked now, is
+// refused with `UNAVAILABLE`, to be retried. Needs
+// `objectstorage.bucket.set_versioning` on the bucket, the permission
+// S3's `PutBucketVersioning` needs.
+func (c *ObjectStorageClient) SetBucketVersioning(ctx context.Context, req *SetBucketVersioningRequest) (*BucketVersioning, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*SetBucketVersioningRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*/versioning")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*SetBucketVersioningRequest)
+		req.Name = n1
+	}
+	out := new(BucketVersioning)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":set",
 		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {
