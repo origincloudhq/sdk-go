@@ -210,6 +210,73 @@ func (Bucket_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{0, 2}
 }
 
+// A bucket's versioning status, as S3 names it.
+//
+// (-- api-linter: core::0216::synonyms=disabled
+//
+//	aip.dev/not-precedent: it is S3's versioning `Status`, named as S3 names it, not a lifecycle state. --)
+type BucketVersioning_Status int32
+
+const (
+	// Not set.
+	BucketVersioning_STATUS_UNSPECIFIED BucketVersioning_Status = 0
+	// Versioning was never enabled: an overwrite or a delete replaces or
+	// removes the object, and keeps nothing. S3 reports no `Status`. Every
+	// bucket starts here, and can't return here once it left.
+	BucketVersioning_UNVERSIONED BucketVersioning_Status = 1
+	// Every overwrite and delete keeps the object's earlier version, which
+	// stays readable by its `versionId` and is stored and billed until it
+	// is deleted, by hand or by a lifecycle rule. S3's `Enabled`.
+	BucketVersioning_ENABLED BucketVersioning_Status = 2
+	// New overwrites and deletes keep no earlier version, as an
+	// unversioned bucket's, while the versions kept before stay. S3's
+	// `Suspended`.
+	BucketVersioning_SUSPENDED BucketVersioning_Status = 3
+)
+
+// Enum value maps for BucketVersioning_Status.
+var (
+	BucketVersioning_Status_name = map[int32]string{
+		0: "STATUS_UNSPECIFIED",
+		1: "UNVERSIONED",
+		2: "ENABLED",
+		3: "SUSPENDED",
+	}
+	BucketVersioning_Status_value = map[string]int32{
+		"STATUS_UNSPECIFIED": 0,
+		"UNVERSIONED":        1,
+		"ENABLED":            2,
+		"SUSPENDED":          3,
+	}
+)
+
+func (x BucketVersioning_Status) Enum() *BucketVersioning_Status {
+	p := new(BucketVersioning_Status)
+	*p = x
+	return p
+}
+
+func (x BucketVersioning_Status) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BucketVersioning_Status) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes[3].Descriptor()
+}
+
+func (BucketVersioning_Status) Type() protoreflect.EnumType {
+	return &file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes[3]
+}
+
+func (x BucketVersioning_Status) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BucketVersioning_Status.Descriptor instead.
+func (BucketVersioning_Status) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{1, 0}
+}
+
 // A bucket: a name in its region's shared namespace, and the objects stored
 // under it.
 type Bucket struct {
@@ -416,6 +483,65 @@ func (x *Bucket) GetStateReason() string {
 	return ""
 }
 
+// A bucket's versioning: whether overwriting or deleting an object keeps
+// its earlier version. It is held by the bucket's storage, and S3's
+// `GetBucketVersioning` and `PutBucketVersioning` read and set the same
+// state.
+type BucketVersioning struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The versioning's resource name,
+	// `projects/{project}/regions/{region}/buckets/{bucket}/versioning`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The bucket's versioning status.
+	Status        BucketVersioning_Status `protobuf:"varint,2,opt,name=status,proto3,enum=origincloud.objectstorage.v1beta1.BucketVersioning_Status" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BucketVersioning) Reset() {
+	*x = BucketVersioning{}
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BucketVersioning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BucketVersioning) ProtoMessage() {}
+
+func (x *BucketVersioning) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BucketVersioning.ProtoReflect.Descriptor instead.
+func (*BucketVersioning) Descriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BucketVersioning) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BucketVersioning) GetStatus() BucketVersioning_Status {
+	if x != nil {
+		return x.Status
+	}
+	return BucketVersioning_STATUS_UNSPECIFIED
+}
+
 // The request for GetBucket.
 type GetBucketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -427,7 +553,7 @@ type GetBucketRequest struct {
 
 func (x *GetBucketRequest) Reset() {
 	*x = GetBucketRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[1]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -439,7 +565,7 @@ func (x *GetBucketRequest) String() string {
 func (*GetBucketRequest) ProtoMessage() {}
 
 func (x *GetBucketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[1]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -452,7 +578,7 @@ func (x *GetBucketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBucketRequest.ProtoReflect.Descriptor instead.
 func (*GetBucketRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{1}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetBucketRequest) GetName() string {
@@ -479,7 +605,7 @@ type ListBucketsRequest struct {
 
 func (x *ListBucketsRequest) Reset() {
 	*x = ListBucketsRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[2]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -491,7 +617,7 @@ func (x *ListBucketsRequest) String() string {
 func (*ListBucketsRequest) ProtoMessage() {}
 
 func (x *ListBucketsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[2]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -504,7 +630,7 @@ func (x *ListBucketsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBucketsRequest.ProtoReflect.Descriptor instead.
 func (*ListBucketsRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{2}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListBucketsRequest) GetParent() string {
@@ -541,7 +667,7 @@ type ListBucketsResponse struct {
 
 func (x *ListBucketsResponse) Reset() {
 	*x = ListBucketsResponse{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[3]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -553,7 +679,7 @@ func (x *ListBucketsResponse) String() string {
 func (*ListBucketsResponse) ProtoMessage() {}
 
 func (x *ListBucketsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[3]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -566,7 +692,7 @@ func (x *ListBucketsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBucketsResponse.ProtoReflect.Descriptor instead.
 func (*ListBucketsResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{3}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListBucketsResponse) GetBuckets() []*Bucket {
@@ -631,7 +757,7 @@ type CreateBucketRequest struct {
 
 func (x *CreateBucketRequest) Reset() {
 	*x = CreateBucketRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[4]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +769,7 @@ func (x *CreateBucketRequest) String() string {
 func (*CreateBucketRequest) ProtoMessage() {}
 
 func (x *CreateBucketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[4]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +782,7 @@ func (x *CreateBucketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBucketRequest.ProtoReflect.Descriptor instead.
 func (*CreateBucketRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{4}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateBucketRequest) GetParent() string {
@@ -688,6 +814,10 @@ func (x *CreateBucketRequest) GetRequestId() string {
 }
 
 // The request for DeleteBucket.
+//
+// (-- api-linter: core::0135::force-field=disabled
+//
+//	aip.dev/not-precedent: a bucket's only child is its versioning, a singleton its storage holds, which goes with the bucket; nothing is cascaded that a force would confirm. --)
 type DeleteBucketRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The bucket to delete.
@@ -701,7 +831,7 @@ type DeleteBucketRequest struct {
 
 func (x *DeleteBucketRequest) Reset() {
 	*x = DeleteBucketRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[5]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -713,7 +843,7 @@ func (x *DeleteBucketRequest) String() string {
 func (*DeleteBucketRequest) ProtoMessage() {}
 
 func (x *DeleteBucketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[5]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -726,7 +856,7 @@ func (x *DeleteBucketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBucketRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBucketRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{5}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteBucketRequest) GetName() string {
@@ -761,7 +891,7 @@ type SetBucketHmacKeyAccessRequest struct {
 
 func (x *SetBucketHmacKeyAccessRequest) Reset() {
 	*x = SetBucketHmacKeyAccessRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[6]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +903,7 @@ func (x *SetBucketHmacKeyAccessRequest) String() string {
 func (*SetBucketHmacKeyAccessRequest) ProtoMessage() {}
 
 func (x *SetBucketHmacKeyAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[6]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +916,7 @@ func (x *SetBucketHmacKeyAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBucketHmacKeyAccessRequest.ProtoReflect.Descriptor instead.
 func (*SetBucketHmacKeyAccessRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{6}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SetBucketHmacKeyAccessRequest) GetName() string {
@@ -828,7 +958,7 @@ type SetBucketPublicAccessRequest struct {
 
 func (x *SetBucketPublicAccessRequest) Reset() {
 	*x = SetBucketPublicAccessRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[7]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -840,7 +970,7 @@ func (x *SetBucketPublicAccessRequest) String() string {
 func (*SetBucketPublicAccessRequest) ProtoMessage() {}
 
 func (x *SetBucketPublicAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[7]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -853,7 +983,7 @@ func (x *SetBucketPublicAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBucketPublicAccessRequest.ProtoReflect.Descriptor instead.
 func (*SetBucketPublicAccessRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{7}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetBucketPublicAccessRequest) GetName() string {
@@ -894,7 +1024,7 @@ type SetBucketWebsiteRequest struct {
 
 func (x *SetBucketWebsiteRequest) Reset() {
 	*x = SetBucketWebsiteRequest{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -906,7 +1036,7 @@ func (x *SetBucketWebsiteRequest) String() string {
 func (*SetBucketWebsiteRequest) ProtoMessage() {}
 
 func (x *SetBucketWebsiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[8]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -919,7 +1049,7 @@ func (x *SetBucketWebsiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBucketWebsiteRequest.ProtoReflect.Descriptor instead.
 func (*SetBucketWebsiteRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{8}
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetBucketWebsiteRequest) GetName() string {
@@ -937,6 +1067,121 @@ func (x *SetBucketWebsiteRequest) GetWebsite() *Bucket_Website {
 }
 
 func (x *SetBucketWebsiteRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// The request for GetBucketVersioning.
+type GetBucketVersioningRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The versioning to return,
+	// `projects/{project}/regions/{region}/buckets/{bucket}/versioning`.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBucketVersioningRequest) Reset() {
+	*x = GetBucketVersioningRequest{}
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBucketVersioningRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBucketVersioningRequest) ProtoMessage() {}
+
+func (x *GetBucketVersioningRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBucketVersioningRequest.ProtoReflect.Descriptor instead.
+func (*GetBucketVersioningRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetBucketVersioningRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for SetBucketVersioning.
+type SetBucketVersioningRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The versioning to set,
+	// `projects/{project}/regions/{region}/buckets/{bucket}/versioning`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// `ENABLED` to keep every object's earlier versions, `SUSPENDED` to stop
+	// keeping new ones. `UNVERSIONED` and `STATUS_UNSPECIFIED` are refused
+	// with `BAD_REQUEST`.
+	Status BucketVersioning_Status `protobuf:"varint,2,opt,name=status,proto3,enum=origincloud.objectstorage.v1beta1.BucketVersioning_Status" json:"status,omitempty"`
+	// A UUID; a repeat with the same id within a day returns the versioning
+	// as the first request left it instead of setting it again.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetBucketVersioningRequest) Reset() {
+	*x = SetBucketVersioningRequest{}
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetBucketVersioningRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetBucketVersioningRequest) ProtoMessage() {}
+
+func (x *SetBucketVersioningRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetBucketVersioningRequest.ProtoReflect.Descriptor instead.
+func (*SetBucketVersioningRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *SetBucketVersioningRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetBucketVersioningRequest) GetStatus() BucketVersioning_Status {
+	if x != nil {
+		return x.Status
+	}
+	return BucketVersioning_STATUS_UNSPECIFIED
+}
+
+func (x *SetBucketVersioningRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
 	}
@@ -961,7 +1206,7 @@ type Bucket_Website struct {
 
 func (x *Bucket_Website) Reset() {
 	*x = Bucket_Website{}
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -973,7 +1218,7 @@ func (x *Bucket_Website) String() string {
 func (*Bucket_Website) ProtoMessage() {}
 
 func (x *Bucket_Website) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[9]
+	mi := &file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1053,7 +1298,16 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"\x06FAILED\x10\x03:s\xeaAp\n" +
 	"'objectstorage.origincloudapis.eu/Bucket\x124projects/{project}/regions/{region}/buckets/{bucket}*\abuckets2\x06bucketB\x0f\n" +
 	"\r_stored_bytesB\x0f\n" +
-	"\r_object_count\"X\n" +
+	"\r_object_count\"\xf5\x02\n" +
+	"\x10BucketVersioning\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12X\n" +
+	"\x06status\x18\x02 \x01(\x0e2:.origincloud.objectstorage.v1beta1.BucketVersioning.StatusB\x04\xe2A\x01\x03R\x06status\"M\n" +
+	"\x06Status\x12\x16\n" +
+	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vUNVERSIONED\x10\x01\x12\v\n" +
+	"\aENABLED\x10\x02\x12\r\n" +
+	"\tSUSPENDED\x10\x03:\x9d\x01\xeaA\x99\x01\n" +
+	"1objectstorage.origincloudapis.eu/BucketVersioning\x12?projects/{project}/regions/{region}/buckets/{bucket}/versioning*\x11bucketVersionings2\x10bucketVersioning\"X\n" +
 	"\x10GetBucketRequest\x12D\n" +
 	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'objectstorage.origincloudapis.eu/BucketR\x04name\"\xa6\x01\n" +
@@ -1093,7 +1347,16 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"'objectstorage.origincloudapis.eu/BucketR\x04name\x12Q\n" +
 	"\awebsite\x18\x02 \x01(\v21.origincloud.objectstorage.v1beta1.Bucket.WebsiteB\x04\xe2A\x01\x01R\awebsite\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xb8\v\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"l\n" +
+	"\x1aGetBucketVersioningRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1objectstorage.origincloudapis.eu/BucketVersioningR\x04name\"\xf3\x01\n" +
+	"\x1aSetBucketVersioningRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1objectstorage.origincloudapis.eu/BucketVersioningR\x04name\x12X\n" +
+	"\x06status\x18\x02 \x01(\x0e2:.origincloud.objectstorage.v1beta1.BucketVersioning.StatusB\x04\xe2A\x01\x02R\x06status\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\xf2\x0e\n" +
 	"\x14ObjectStorageService\x12\xaa\x01\n" +
 	"\tGetBucket\x123.origincloud.objectstorage.v1beta1.GetBucketRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"=\xdaA\x04name\x82\xd3\xe4\x93\x020\x12./v1beta1/{name=projects/*/regions/*/buckets/*}\x12\xbd\x01\n" +
 	"\vListBuckets\x125.origincloud.objectstorage.v1beta1.ListBucketsRequest\x1a6.origincloud.objectstorage.v1beta1.ListBucketsResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1beta1/{parent=projects/*/regions/*}/buckets\x12\xcb\x01\n" +
@@ -1101,7 +1364,9 @@ const file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc = "" +
 	"\fDeleteBucket\x126.origincloud.objectstorage.v1beta1.DeleteBucketRequest\x1a\x16.google.protobuf.Empty\"=\xdaA\x04name\x82\xd3\xe4\x93\x020*./v1beta1/{name=projects/*/regions/*/buckets/*}\x12\xe8\x01\n" +
 	"\x16SetBucketHmacKeyAccess\x12@.origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"a\xdaA\x14name,hmac_key_access\x82\xd3\xe4\x93\x02D:\x01*\"?/v1beta1/{name=projects/*/regions/*/buckets/*}:setHmacKeyAccess\x12\xe3\x01\n" +
 	"\x15SetBucketPublicAccess\x12?.origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"^\xdaA\x12name,public_access\x82\xd3\xe4\x93\x02C:\x01*\">/v1beta1/{name=projects/*/regions/*/buckets/*}:setPublicAccess\x12\xce\x01\n" +
-	"\x10SetBucketWebsite\x12:.origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"S\xdaA\fname,website\x82\xd3\xe4\x93\x02>:\x01*\"9/v1beta1/{name=projects/*/regions/*/buckets/*}:setWebsite\x1a#\xcaA objectstorage.origincloudapis.eub\x06proto3"
+	"\x10SetBucketWebsite\x12:.origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest\x1a).origincloud.objectstorage.v1beta1.Bucket\"S\xdaA\fname,website\x82\xd3\xe4\x93\x02>:\x01*\"9/v1beta1/{name=projects/*/regions/*/buckets/*}:setWebsite\x12\xd3\x01\n" +
+	"\x13GetBucketVersioning\x12=.origincloud.objectstorage.v1beta1.GetBucketVersioningRequest\x1a3.origincloud.objectstorage.v1beta1.BucketVersioning\"H\xdaA\x04name\x82\xd3\xe4\x93\x02;\x129/v1beta1/{name=projects/*/regions/*/buckets/*/versioning}\x12\xe1\x01\n" +
+	"\x13SetBucketVersioning\x12=.origincloud.objectstorage.v1beta1.SetBucketVersioningRequest\x1a3.origincloud.objectstorage.v1beta1.BucketVersioning\"V\xdaA\vname,status\x82\xd3\xe4\x93\x02B:\x01*\"=/v1beta1/{name=projects/*/regions/*/buckets/*/versioning}:set\x1a#\xcaA objectstorage.origincloudapis.eub\x06proto3"
 
 var (
 	file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescOnce sync.Once
@@ -1115,60 +1380,70 @@ func file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescGZIP() []byte {
 	return file_origincloud_objectstorage_v1beta1_bucket_proto_rawDescData
 }
 
-var file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_origincloud_objectstorage_v1beta1_bucket_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_origincloud_objectstorage_v1beta1_bucket_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_origincloud_objectstorage_v1beta1_bucket_proto_goTypes = []any{
 	(Bucket_HmacKeyAccess)(0),             // 0: origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
 	(Bucket_PublicAccess)(0),              // 1: origincloud.objectstorage.v1beta1.Bucket.PublicAccess
 	(Bucket_State)(0),                     // 2: origincloud.objectstorage.v1beta1.Bucket.State
-	(*Bucket)(nil),                        // 3: origincloud.objectstorage.v1beta1.Bucket
-	(*GetBucketRequest)(nil),              // 4: origincloud.objectstorage.v1beta1.GetBucketRequest
-	(*ListBucketsRequest)(nil),            // 5: origincloud.objectstorage.v1beta1.ListBucketsRequest
-	(*ListBucketsResponse)(nil),           // 6: origincloud.objectstorage.v1beta1.ListBucketsResponse
-	(*CreateBucketRequest)(nil),           // 7: origincloud.objectstorage.v1beta1.CreateBucketRequest
-	(*DeleteBucketRequest)(nil),           // 8: origincloud.objectstorage.v1beta1.DeleteBucketRequest
-	(*SetBucketHmacKeyAccessRequest)(nil), // 9: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
-	(*SetBucketPublicAccessRequest)(nil),  // 10: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
-	(*SetBucketWebsiteRequest)(nil),       // 11: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
-	(*Bucket_Website)(nil),                // 12: origincloud.objectstorage.v1beta1.Bucket.Website
-	nil,                                   // 13: origincloud.objectstorage.v1beta1.Bucket.TagsEntry
-	(*timestamppb.Timestamp)(nil),         // 14: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                 // 15: google.protobuf.Empty
+	(BucketVersioning_Status)(0),          // 3: origincloud.objectstorage.v1beta1.BucketVersioning.Status
+	(*Bucket)(nil),                        // 4: origincloud.objectstorage.v1beta1.Bucket
+	(*BucketVersioning)(nil),              // 5: origincloud.objectstorage.v1beta1.BucketVersioning
+	(*GetBucketRequest)(nil),              // 6: origincloud.objectstorage.v1beta1.GetBucketRequest
+	(*ListBucketsRequest)(nil),            // 7: origincloud.objectstorage.v1beta1.ListBucketsRequest
+	(*ListBucketsResponse)(nil),           // 8: origincloud.objectstorage.v1beta1.ListBucketsResponse
+	(*CreateBucketRequest)(nil),           // 9: origincloud.objectstorage.v1beta1.CreateBucketRequest
+	(*DeleteBucketRequest)(nil),           // 10: origincloud.objectstorage.v1beta1.DeleteBucketRequest
+	(*SetBucketHmacKeyAccessRequest)(nil), // 11: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
+	(*SetBucketPublicAccessRequest)(nil),  // 12: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
+	(*SetBucketWebsiteRequest)(nil),       // 13: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
+	(*GetBucketVersioningRequest)(nil),    // 14: origincloud.objectstorage.v1beta1.GetBucketVersioningRequest
+	(*SetBucketVersioningRequest)(nil),    // 15: origincloud.objectstorage.v1beta1.SetBucketVersioningRequest
+	(*Bucket_Website)(nil),                // 16: origincloud.objectstorage.v1beta1.Bucket.Website
+	nil,                                   // 17: origincloud.objectstorage.v1beta1.Bucket.TagsEntry
+	(*timestamppb.Timestamp)(nil),         // 18: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                 // 19: google.protobuf.Empty
 }
 var file_origincloud_objectstorage_v1beta1_bucket_proto_depIdxs = []int32{
-	14, // 0: origincloud.objectstorage.v1beta1.Bucket.create_time:type_name -> google.protobuf.Timestamp
-	14, // 1: origincloud.objectstorage.v1beta1.Bucket.update_time:type_name -> google.protobuf.Timestamp
-	13, // 2: origincloud.objectstorage.v1beta1.Bucket.tags:type_name -> origincloud.objectstorage.v1beta1.Bucket.TagsEntry
+	18, // 0: origincloud.objectstorage.v1beta1.Bucket.create_time:type_name -> google.protobuf.Timestamp
+	18, // 1: origincloud.objectstorage.v1beta1.Bucket.update_time:type_name -> google.protobuf.Timestamp
+	17, // 2: origincloud.objectstorage.v1beta1.Bucket.tags:type_name -> origincloud.objectstorage.v1beta1.Bucket.TagsEntry
 	0,  // 3: origincloud.objectstorage.v1beta1.Bucket.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
-	14, // 4: origincloud.objectstorage.v1beta1.Bucket.block_time:type_name -> google.protobuf.Timestamp
-	14, // 5: origincloud.objectstorage.v1beta1.Bucket.usage_update_time:type_name -> google.protobuf.Timestamp
+	18, // 4: origincloud.objectstorage.v1beta1.Bucket.block_time:type_name -> google.protobuf.Timestamp
+	18, // 5: origincloud.objectstorage.v1beta1.Bucket.usage_update_time:type_name -> google.protobuf.Timestamp
 	1,  // 6: origincloud.objectstorage.v1beta1.Bucket.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
-	12, // 7: origincloud.objectstorage.v1beta1.Bucket.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
+	16, // 7: origincloud.objectstorage.v1beta1.Bucket.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
 	2,  // 8: origincloud.objectstorage.v1beta1.Bucket.state:type_name -> origincloud.objectstorage.v1beta1.Bucket.State
-	3,  // 9: origincloud.objectstorage.v1beta1.ListBucketsResponse.buckets:type_name -> origincloud.objectstorage.v1beta1.Bucket
-	3,  // 10: origincloud.objectstorage.v1beta1.CreateBucketRequest.bucket:type_name -> origincloud.objectstorage.v1beta1.Bucket
-	0,  // 11: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
-	1,  // 12: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
-	12, // 13: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
-	4,  // 14: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:input_type -> origincloud.objectstorage.v1beta1.GetBucketRequest
-	5,  // 15: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:input_type -> origincloud.objectstorage.v1beta1.ListBucketsRequest
-	7,  // 16: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:input_type -> origincloud.objectstorage.v1beta1.CreateBucketRequest
-	8,  // 17: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:input_type -> origincloud.objectstorage.v1beta1.DeleteBucketRequest
-	9,  // 18: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
-	10, // 19: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
-	11, // 20: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:input_type -> origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
-	3,  // 21: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	6,  // 22: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:output_type -> origincloud.objectstorage.v1beta1.ListBucketsResponse
-	3,  // 23: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	15, // 24: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:output_type -> google.protobuf.Empty
-	3,  // 25: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	3,  // 26: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	3,  // 27: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:output_type -> origincloud.objectstorage.v1beta1.Bucket
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	3,  // 9: origincloud.objectstorage.v1beta1.BucketVersioning.status:type_name -> origincloud.objectstorage.v1beta1.BucketVersioning.Status
+	4,  // 10: origincloud.objectstorage.v1beta1.ListBucketsResponse.buckets:type_name -> origincloud.objectstorage.v1beta1.Bucket
+	4,  // 11: origincloud.objectstorage.v1beta1.CreateBucketRequest.bucket:type_name -> origincloud.objectstorage.v1beta1.Bucket
+	0,  // 12: origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest.hmac_key_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.HmacKeyAccess
+	1,  // 13: origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest.public_access:type_name -> origincloud.objectstorage.v1beta1.Bucket.PublicAccess
+	16, // 14: origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest.website:type_name -> origincloud.objectstorage.v1beta1.Bucket.Website
+	3,  // 15: origincloud.objectstorage.v1beta1.SetBucketVersioningRequest.status:type_name -> origincloud.objectstorage.v1beta1.BucketVersioning.Status
+	6,  // 16: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:input_type -> origincloud.objectstorage.v1beta1.GetBucketRequest
+	7,  // 17: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:input_type -> origincloud.objectstorage.v1beta1.ListBucketsRequest
+	9,  // 18: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:input_type -> origincloud.objectstorage.v1beta1.CreateBucketRequest
+	10, // 19: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:input_type -> origincloud.objectstorage.v1beta1.DeleteBucketRequest
+	11, // 20: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketHmacKeyAccessRequest
+	12, // 21: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:input_type -> origincloud.objectstorage.v1beta1.SetBucketPublicAccessRequest
+	13, // 22: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:input_type -> origincloud.objectstorage.v1beta1.SetBucketWebsiteRequest
+	14, // 23: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucketVersioning:input_type -> origincloud.objectstorage.v1beta1.GetBucketVersioningRequest
+	15, // 24: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketVersioning:input_type -> origincloud.objectstorage.v1beta1.SetBucketVersioningRequest
+	4,  // 25: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	8,  // 26: origincloud.objectstorage.v1beta1.ObjectStorageService.ListBuckets:output_type -> origincloud.objectstorage.v1beta1.ListBucketsResponse
+	4,  // 27: origincloud.objectstorage.v1beta1.ObjectStorageService.CreateBucket:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	19, // 28: origincloud.objectstorage.v1beta1.ObjectStorageService.DeleteBucket:output_type -> google.protobuf.Empty
+	4,  // 29: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketHmacKeyAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	4,  // 30: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketPublicAccess:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	4,  // 31: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketWebsite:output_type -> origincloud.objectstorage.v1beta1.Bucket
+	5,  // 32: origincloud.objectstorage.v1beta1.ObjectStorageService.GetBucketVersioning:output_type -> origincloud.objectstorage.v1beta1.BucketVersioning
+	5,  // 33: origincloud.objectstorage.v1beta1.ObjectStorageService.SetBucketVersioning:output_type -> origincloud.objectstorage.v1beta1.BucketVersioning
+	25, // [25:34] is the sub-list for method output_type
+	16, // [16:25] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_objectstorage_v1beta1_bucket_proto_init() }
@@ -1182,8 +1457,8 @@ func file_origincloud_objectstorage_v1beta1_bucket_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc), len(file_origincloud_objectstorage_v1beta1_bucket_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   11,
+			NumEnums:      4,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
