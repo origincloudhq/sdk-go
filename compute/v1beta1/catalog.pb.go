@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -22,6 +23,194 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// A format a string can be required to have.
+type StringType_Format int32
+
+const (
+	// No format.
+	StringType_FORMAT_UNSPECIFIED StringType_Format = 0
+	// An environment variable's name: a letter or `_`, then letters, digits
+	// and `_`.
+	StringType_ENV_NAME StringType_Format = 1
+	// An absolute path: `/` and segments, none of them empty, `.` or `..`,
+	// with no trailing `/`.
+	StringType_ABSOLUTE_PATH StringType_Format = 2
+	// A file's name: one path segment, not `.` or `..`, with no `/`.
+	StringType_FILE_NAME StringType_Format = 3
+	// A container image's reference,
+	// `[registry/]repository[:tag][@sha256:digest]`.
+	StringType_OCI_REFERENCE StringType_Format = 4
+	// A user and an optional group, as decimal numbers: `uid[:gid]`.
+	StringType_UID_GID StringType_Format = 5
+	// A number and a unit, `ms`, `s`, `m` or `h`, such as `30s`.
+	StringType_DURATION StringType_Format = 6
+)
+
+// Enum value maps for StringType_Format.
+var (
+	StringType_Format_name = map[int32]string{
+		0: "FORMAT_UNSPECIFIED",
+		1: "ENV_NAME",
+		2: "ABSOLUTE_PATH",
+		3: "FILE_NAME",
+		4: "OCI_REFERENCE",
+		5: "UID_GID",
+		6: "DURATION",
+	}
+	StringType_Format_value = map[string]int32{
+		"FORMAT_UNSPECIFIED": 0,
+		"ENV_NAME":           1,
+		"ABSOLUTE_PATH":      2,
+		"FILE_NAME":          3,
+		"OCI_REFERENCE":      4,
+		"UID_GID":            5,
+		"DURATION":           6,
+	}
+)
+
+func (x StringType_Format) Enum() *StringType_Format {
+	p := new(StringType_Format)
+	*p = x
+	return p
+}
+
+func (x StringType_Format) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (StringType_Format) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0].Descriptor()
+}
+
+func (StringType_Format) Type() protoreflect.EnumType {
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0]
+}
+
+func (x StringType_Format) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use StringType_Format.Descriptor instead.
+func (StringType_Format) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{5, 0}
+}
+
+// What a reference names.
+type ReferenceType_Kind int32
+
+const (
+	// Not set.
+	ReferenceType_KIND_UNSPECIFIED ReferenceType_Kind = 0
+	// A Secret Manager secret version's full name; `versions/latest` is
+	// allowed.
+	ReferenceType_SECRET_VERSION ReferenceType_Kind = 1
+	// A volume's full name, in the instance's project and zone.
+	ReferenceType_VOLUME ReferenceType_Kind = 2
+	// A storage object: `{"bucket": "<a bucket's full name>", "key":
+	// "<the object's key>"}`.
+	ReferenceType_STORAGE_OBJECT ReferenceType_Kind = 3
+)
+
+// Enum value maps for ReferenceType_Kind.
+var (
+	ReferenceType_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "SECRET_VERSION",
+		2: "VOLUME",
+		3: "STORAGE_OBJECT",
+	}
+	ReferenceType_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"SECRET_VERSION":   1,
+		"VOLUME":           2,
+		"STORAGE_OBJECT":   3,
+	}
+)
+
+func (x ReferenceType_Kind) Enum() *ReferenceType_Kind {
+	p := new(ReferenceType_Kind)
+	*p = x
+	return p
+}
+
+func (x ReferenceType_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReferenceType_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1].Descriptor()
+}
+
+func (ReferenceType_Kind) Type() protoreflect.EnumType {
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1]
+}
+
+func (x ReferenceType_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReferenceType_Kind.Descriptor instead.
+func (ReferenceType_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{11, 0}
+}
+
+// What a launch does with a field.
+type LaunchRules_Rule int32
+
+const (
+	// Not stated: the field is allowed.
+	LaunchRules_RULE_UNSPECIFIED LaunchRules_Rule = 0
+	// The field may be given.
+	LaunchRules_ALLOWED LaunchRules_Rule = 1
+	// A launch giving the field is refused.
+	LaunchRules_REFUSED LaunchRules_Rule = 2
+	// A launch without the field is refused.
+	LaunchRules_REQUIRED LaunchRules_Rule = 3
+)
+
+// Enum value maps for LaunchRules_Rule.
+var (
+	LaunchRules_Rule_name = map[int32]string{
+		0: "RULE_UNSPECIFIED",
+		1: "ALLOWED",
+		2: "REFUSED",
+		3: "REQUIRED",
+	}
+	LaunchRules_Rule_value = map[string]int32{
+		"RULE_UNSPECIFIED": 0,
+		"ALLOWED":          1,
+		"REFUSED":          2,
+		"REQUIRED":         3,
+	}
+)
+
+func (x LaunchRules_Rule) Enum() *LaunchRules_Rule {
+	p := new(LaunchRules_Rule)
+	*p = x
+	return p
+}
+
+func (x LaunchRules_Rule) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LaunchRules_Rule) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2].Descriptor()
+}
+
+func (LaunchRules_Rule) Type() protoreflect.EnumType {
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2]
+}
+
+func (x LaunchRules_Rule) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LaunchRules_Rule.Descriptor instead.
+func (LaunchRules_Rule) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{12, 0}
+}
 
 // A size an instance is launched as.
 type InstanceType struct {
@@ -173,7 +362,14 @@ type ImageFamily struct {
 	// Whether the family is offered for picking. A family that isn't listed
 	// is made for one purpose, such as the nodes of a Kubernetes cluster, and
 	// still launches by name.
-	Listed        bool `protobuf:"varint,9,opt,name=listed,proto3" json:"listed,omitempty"`
+	Listed bool `protobuf:"varint,9,opt,name=listed,proto3" json:"listed,omitempty"`
+	// The family's published configuration schema versions, oldest first:
+	// what the `image_config` block of an instance launched from the family's
+	// images may hold, and its launch rules. Each version accepts every block
+	// the one before it accepted; a published version never changes. Empty
+	// for a family without a schema. Returned by `GetImageFamily`, and left
+	// out by `ListImageFamilies`.
+	ConfigSchemas []*ConfigSchema `protobuf:"bytes,10,rep,name=config_schemas,json=configSchemas,proto3" json:"config_schemas,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -271,6 +467,857 @@ func (x *ImageFamily) GetListed() bool {
 	return false
 }
 
+func (x *ImageFamily) GetConfigSchemas() []*ConfigSchema {
+	if x != nil {
+		return x.ConfigSchemas
+	}
+	return nil
+}
+
+// One version of an image family's configuration schema: the fields of the
+// `image_config` block, and what a launch from an image of the version does
+// with the block and the launch's other fields.
+type ConfigSchema struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The version: 1 for the family's first, then each one the version before
+	// it plus one.
+	Version int32 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	// The block's top-level fields. The block itself is a JSON object, and a
+	// key no field names is refused.
+	Fields []*ConfigField `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty"`
+	// What a launch from an image of the version does with the block and the
+	// launch's other fields.
+	LaunchRules *LaunchRules `protobuf:"bytes,3,opt,name=launch_rules,json=launchRules,proto3" json:"launch_rules,omitempty"`
+	// The version's JSON Schema (draft 2020-12), derived from it, for editors
+	// and code generators. It checks less than the platform does: not that
+	// the elements of a list differ in their `unique_by` field, not the
+	// block's size, and not whether a referenced resource exists and may be
+	// read.
+	JsonSchema    *structpb.Struct `protobuf:"bytes,4,opt,name=json_schema,json=jsonSchema,proto3" json:"json_schema,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigSchema) Reset() {
+	*x = ConfigSchema{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigSchema) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigSchema) ProtoMessage() {}
+
+func (x *ConfigSchema) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigSchema.ProtoReflect.Descriptor instead.
+func (*ConfigSchema) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ConfigSchema) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *ConfigSchema) GetFields() []*ConfigField {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+func (x *ConfigSchema) GetLaunchRules() *LaunchRules {
+	if x != nil {
+		return x.LaunchRules
+	}
+	return nil
+}
+
+func (x *ConfigSchema) GetJsonSchema() *structpb.Struct {
+	if x != nil {
+		return x.JsonSchema
+	}
+	return nil
+}
+
+// A named field of the block, or of an object in it.
+//
+// (-- api-linter: core::0123::resource-annotation=disabled
+//
+//	aip.dev/not-precedent: `name` is the field's key in the block, not a
+//	resource name. --)
+type ConfigField struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The field's key in its object: lowerCamelCase, unique among its
+	// siblings.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// What the field is for, for people.
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// Whether the field must be present.
+	Required bool `protobuf:"varint,3,opt,name=required,proto3" json:"required,omitempty"`
+	// The value the image uses when the field is absent; unset when it has
+	// none. The platform never fills it into the block.
+	DefaultValue *structpb.Value `protobuf:"bytes,4,opt,name=default_value,json=defaultValue,proto3" json:"default_value,omitempty"`
+	// What the field's value is.
+	Type          *ConfigType `protobuf:"bytes,5,opt,name=type,proto3" json:"type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigField) Reset() {
+	*x = ConfigField{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigField) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigField) ProtoMessage() {}
+
+func (x *ConfigField) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigField.ProtoReflect.Descriptor instead.
+func (*ConfigField) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ConfigField) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ConfigField) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ConfigField) GetRequired() bool {
+	if x != nil {
+		return x.Required
+	}
+	return false
+}
+
+func (x *ConfigField) GetDefaultValue() *structpb.Value {
+	if x != nil {
+		return x.DefaultValue
+	}
+	return nil
+}
+
+func (x *ConfigField) GetType() *ConfigType {
+	if x != nil {
+		return x.Type
+	}
+	return nil
+}
+
+// A field's type, with that type's constraints.
+type ConfigType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The type: one of these.
+	//
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*ConfigType_StringType
+	//	*ConfigType_IntegerType
+	//	*ConfigType_BooleanType
+	//	*ConfigType_ListType
+	//	*ConfigType_MapType
+	//	*ConfigType_ObjectType
+	//	*ConfigType_ReferenceType
+	//	*ConfigType_SecretOrStringType
+	Kind          isConfigType_Kind `protobuf_oneof:"kind"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfigType) Reset() {
+	*x = ConfigType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfigType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfigType) ProtoMessage() {}
+
+func (x *ConfigType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfigType.ProtoReflect.Descriptor instead.
+func (*ConfigType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ConfigType) GetKind() isConfigType_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return nil
+}
+
+func (x *ConfigType) GetStringType() *StringType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_StringType); ok {
+			return x.StringType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetIntegerType() *IntegerType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_IntegerType); ok {
+			return x.IntegerType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetBooleanType() *BooleanType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_BooleanType); ok {
+			return x.BooleanType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetListType() *ListType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_ListType); ok {
+			return x.ListType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetMapType() *MapType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_MapType); ok {
+			return x.MapType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetObjectType() *ObjectType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_ObjectType); ok {
+			return x.ObjectType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetReferenceType() *ReferenceType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_ReferenceType); ok {
+			return x.ReferenceType
+		}
+	}
+	return nil
+}
+
+func (x *ConfigType) GetSecretOrStringType() *StringType {
+	if x != nil {
+		if x, ok := x.Kind.(*ConfigType_SecretOrStringType); ok {
+			return x.SecretOrStringType
+		}
+	}
+	return nil
+}
+
+type isConfigType_Kind interface {
+	isConfigType_Kind()
+}
+
+type ConfigType_StringType struct {
+	// A JSON string.
+	StringType *StringType `protobuf:"bytes,1,opt,name=string_type,json=stringType,proto3,oneof"`
+}
+
+type ConfigType_IntegerType struct {
+	// A JSON number with no fraction, from -(2^53 - 1) to 2^53 - 1.
+	IntegerType *IntegerType `protobuf:"bytes,2,opt,name=integer_type,json=integerType,proto3,oneof"`
+}
+
+type ConfigType_BooleanType struct {
+	// `true` or `false`.
+	BooleanType *BooleanType `protobuf:"bytes,3,opt,name=boolean_type,json=booleanType,proto3,oneof"`
+}
+
+type ConfigType_ListType struct {
+	// A JSON array.
+	ListType *ListType `protobuf:"bytes,4,opt,name=list_type,json=listType,proto3,oneof"`
+}
+
+type ConfigType_MapType struct {
+	// A JSON object whose keys are free.
+	MapType *MapType `protobuf:"bytes,5,opt,name=map_type,json=mapType,proto3,oneof"`
+}
+
+type ConfigType_ObjectType struct {
+	// A JSON object with the keys its fields name.
+	ObjectType *ObjectType `protobuf:"bytes,6,opt,name=object_type,json=objectType,proto3,oneof"`
+}
+
+type ConfigType_ReferenceType struct {
+	// The full name of another resource, or for a storage object a bucket's
+	// full name and a key.
+	ReferenceType *ReferenceType `protobuf:"bytes,7,opt,name=reference_type,json=referenceType,proto3,oneof"`
+}
+
+type ConfigType_SecretOrStringType struct {
+	// A JSON string, or `{"secret": "<a secret version's full name>"}` for
+	// a value kept in Secret Manager. The constraints apply to the string.
+	SecretOrStringType *StringType `protobuf:"bytes,8,opt,name=secret_or_string_type,json=secretOrStringType,proto3,oneof"`
+}
+
+func (*ConfigType_StringType) isConfigType_Kind() {}
+
+func (*ConfigType_IntegerType) isConfigType_Kind() {}
+
+func (*ConfigType_BooleanType) isConfigType_Kind() {}
+
+func (*ConfigType_ListType) isConfigType_Kind() {}
+
+func (*ConfigType_MapType) isConfigType_Kind() {}
+
+func (*ConfigType_ObjectType) isConfigType_Kind() {}
+
+func (*ConfigType_ReferenceType) isConfigType_Kind() {}
+
+func (*ConfigType_SecretOrStringType) isConfigType_Kind() {}
+
+// A string's constraints. Each one that is set applies.
+type StringType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The most characters the string may have; unset when there is no limit.
+	MaxLength *int32 `protobuf:"varint,1,opt,name=max_length,json=maxLength,proto3,oneof" json:"max_length,omitempty"`
+	// The format the string must have.
+	Format StringType_Format `protobuf:"varint,2,opt,name=format,proto3,enum=origincloud.compute.v1beta1.StringType_Format" json:"format,omitempty"`
+	// With `ABSOLUTE_PATH` only: paths refused, each with every path under it.
+	// `/` refuses only the root itself.
+	RefusedPrefixes []string `protobuf:"bytes,3,rep,name=refused_prefixes,json=refusedPrefixes,proto3" json:"refused_prefixes,omitempty"`
+	// The values the string may have; empty when it may have any.
+	EnumValues    []string `protobuf:"bytes,4,rep,name=enum_values,json=enumValues,proto3" json:"enum_values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StringType) Reset() {
+	*x = StringType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StringType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StringType) ProtoMessage() {}
+
+func (x *StringType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StringType.ProtoReflect.Descriptor instead.
+func (*StringType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *StringType) GetMaxLength() int32 {
+	if x != nil && x.MaxLength != nil {
+		return *x.MaxLength
+	}
+	return 0
+}
+
+func (x *StringType) GetFormat() StringType_Format {
+	if x != nil {
+		return x.Format
+	}
+	return StringType_FORMAT_UNSPECIFIED
+}
+
+func (x *StringType) GetRefusedPrefixes() []string {
+	if x != nil {
+		return x.RefusedPrefixes
+	}
+	return nil
+}
+
+func (x *StringType) GetEnumValues() []string {
+	if x != nil {
+		return x.EnumValues
+	}
+	return nil
+}
+
+// An integer's bounds, both inclusive.
+type IntegerType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The least value; unset when there is none but the type's.
+	Minimum *int64 `protobuf:"varint,1,opt,name=minimum,proto3,oneof" json:"minimum,omitempty"`
+	// The greatest value; unset when there is none but the type's.
+	Maximum       *int64 `protobuf:"varint,2,opt,name=maximum,proto3,oneof" json:"maximum,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IntegerType) Reset() {
+	*x = IntegerType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IntegerType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IntegerType) ProtoMessage() {}
+
+func (x *IntegerType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IntegerType.ProtoReflect.Descriptor instead.
+func (*IntegerType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *IntegerType) GetMinimum() int64 {
+	if x != nil && x.Minimum != nil {
+		return *x.Minimum
+	}
+	return 0
+}
+
+func (x *IntegerType) GetMaximum() int64 {
+	if x != nil && x.Maximum != nil {
+		return *x.Maximum
+	}
+	return 0
+}
+
+// A boolean, which has no constraints.
+type BooleanType struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BooleanType) Reset() {
+	*x = BooleanType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BooleanType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BooleanType) ProtoMessage() {}
+
+func (x *BooleanType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BooleanType.ProtoReflect.Descriptor instead.
+func (*BooleanType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{7}
+}
+
+// A list's element type and constraints.
+type ListType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The type of each element.
+	Element *ConfigType `protobuf:"bytes,1,opt,name=element,proto3" json:"element,omitempty"`
+	// The most elements the list may have; unset when there is no limit.
+	MaxItems *int32 `protobuf:"varint,2,opt,name=max_items,json=maxItems,proto3,oneof" json:"max_items,omitempty"`
+	// The name of a field of the element objects whose values must differ
+	// between elements, such as `mountPath`; empty when there is none.
+	UniqueField   string `protobuf:"bytes,3,opt,name=unique_field,json=uniqueField,proto3" json:"unique_field,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListType) Reset() {
+	*x = ListType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListType) ProtoMessage() {}
+
+func (x *ListType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListType.ProtoReflect.Descriptor instead.
+func (*ListType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ListType) GetElement() *ConfigType {
+	if x != nil {
+		return x.Element
+	}
+	return nil
+}
+
+func (x *ListType) GetMaxItems() int32 {
+	if x != nil && x.MaxItems != nil {
+		return *x.MaxItems
+	}
+	return 0
+}
+
+func (x *ListType) GetUniqueField() string {
+	if x != nil {
+		return x.UniqueField
+	}
+	return ""
+}
+
+// A map's key format, value type and size.
+type MapType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The format every key must have; `FORMAT_UNSPECIFIED` for any key.
+	KeyFormat StringType_Format `protobuf:"varint,1,opt,name=key_format,json=keyFormat,proto3,enum=origincloud.compute.v1beta1.StringType_Format" json:"key_format,omitempty"`
+	// The type of each value.
+	Value *ConfigType `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// The most entries the map may have; unset when there is no limit.
+	MaxEntries    *int32 `protobuf:"varint,3,opt,name=max_entries,json=maxEntries,proto3,oneof" json:"max_entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MapType) Reset() {
+	*x = MapType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MapType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MapType) ProtoMessage() {}
+
+func (x *MapType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MapType.ProtoReflect.Descriptor instead.
+func (*MapType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *MapType) GetKeyFormat() StringType_Format {
+	if x != nil {
+		return x.KeyFormat
+	}
+	return StringType_FORMAT_UNSPECIFIED
+}
+
+func (x *MapType) GetValue() *ConfigType {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+func (x *MapType) GetMaxEntries() int32 {
+	if x != nil && x.MaxEntries != nil {
+		return *x.MaxEntries
+	}
+	return 0
+}
+
+// An object's fields, and the groups of them of which exactly one is
+// present.
+type ObjectType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The object's fields. A key no field names is refused.
+	Fields []*ConfigField `protobuf:"bytes,1,rep,name=fields,proto3" json:"fields,omitempty"`
+	// The object's groups of fields of which exactly one is present.
+	ExclusiveGroups []*ObjectType_ExclusiveGroup `protobuf:"bytes,2,rep,name=exclusive_groups,json=exclusiveGroups,proto3" json:"exclusive_groups,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ObjectType) Reset() {
+	*x = ObjectType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ObjectType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ObjectType) ProtoMessage() {}
+
+func (x *ObjectType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ObjectType.ProtoReflect.Descriptor instead.
+func (*ObjectType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ObjectType) GetFields() []*ConfigField {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+func (x *ObjectType) GetExclusiveGroups() []*ObjectType_ExclusiveGroup {
+	if x != nil {
+		return x.ExclusiveGroups
+	}
+	return nil
+}
+
+// A reference to another resource. Its syntax is checked when the block is
+// given, and at launch also that the resource may be used.
+type ReferenceType struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the reference names.
+	Kind          ReferenceType_Kind `protobuf:"varint,1,opt,name=kind,proto3,enum=origincloud.compute.v1beta1.ReferenceType_Kind" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReferenceType) Reset() {
+	*x = ReferenceType{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReferenceType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReferenceType) ProtoMessage() {}
+
+func (x *ReferenceType) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReferenceType.ProtoReflect.Descriptor instead.
+func (*ReferenceType) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ReferenceType) GetKind() ReferenceType_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return ReferenceType_KIND_UNSPECIFIED
+}
+
+// For the `image_config` block and each of the launch's other fields that
+// depend on the image: whether a launch from an image of the version
+// refuses, allows or requires it.
+type LaunchRules struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The `image_config` block.
+	ImageConfig LaunchRules_Rule `protobuf:"varint,1,opt,name=image_config,json=imageConfig,proto3,enum=origincloud.compute.v1beta1.LaunchRules_Rule" json:"image_config,omitempty"`
+	// The key pair.
+	KeyPair LaunchRules_Rule `protobuf:"varint,2,opt,name=key_pair,json=keyPair,proto3,enum=origincloud.compute.v1beta1.LaunchRules_Rule" json:"key_pair,omitempty"`
+	// The login user.
+	LoginUser LaunchRules_Rule `protobuf:"varint,3,opt,name=login_user,json=loginUser,proto3,enum=origincloud.compute.v1beta1.LaunchRules_Rule" json:"login_user,omitempty"`
+	// The user data.
+	UserData LaunchRules_Rule `protobuf:"varint,4,opt,name=user_data,json=userData,proto3,enum=origincloud.compute.v1beta1.LaunchRules_Rule" json:"user_data,omitempty"`
+	// The service account.
+	ServiceAccount LaunchRules_Rule `protobuf:"varint,5,opt,name=service_account,json=serviceAccount,proto3,enum=origincloud.compute.v1beta1.LaunchRules_Rule" json:"service_account,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *LaunchRules) Reset() {
+	*x = LaunchRules{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LaunchRules) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LaunchRules) ProtoMessage() {}
+
+func (x *LaunchRules) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LaunchRules.ProtoReflect.Descriptor instead.
+func (*LaunchRules) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *LaunchRules) GetImageConfig() LaunchRules_Rule {
+	if x != nil {
+		return x.ImageConfig
+	}
+	return LaunchRules_RULE_UNSPECIFIED
+}
+
+func (x *LaunchRules) GetKeyPair() LaunchRules_Rule {
+	if x != nil {
+		return x.KeyPair
+	}
+	return LaunchRules_RULE_UNSPECIFIED
+}
+
+func (x *LaunchRules) GetLoginUser() LaunchRules_Rule {
+	if x != nil {
+		return x.LoginUser
+	}
+	return LaunchRules_RULE_UNSPECIFIED
+}
+
+func (x *LaunchRules) GetUserData() LaunchRules_Rule {
+	if x != nil {
+		return x.UserData
+	}
+	return LaunchRules_RULE_UNSPECIFIED
+}
+
+func (x *LaunchRules) GetServiceAccount() LaunchRules_Rule {
+	if x != nil {
+		return x.ServiceAccount
+	}
+	return LaunchRules_RULE_UNSPECIFIED
+}
+
 // The request for GetInstanceType.
 type GetInstanceTypeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -282,7 +1329,7 @@ type GetInstanceTypeRequest struct {
 
 func (x *GetInstanceTypeRequest) Reset() {
 	*x = GetInstanceTypeRequest{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[2]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -294,7 +1341,7 @@ func (x *GetInstanceTypeRequest) String() string {
 func (*GetInstanceTypeRequest) ProtoMessage() {}
 
 func (x *GetInstanceTypeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[2]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -307,7 +1354,7 @@ func (x *GetInstanceTypeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstanceTypeRequest.ProtoReflect.Descriptor instead.
 func (*GetInstanceTypeRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{2}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetInstanceTypeRequest) GetName() string {
@@ -335,7 +1382,7 @@ type ListInstanceTypesRequest struct {
 
 func (x *ListInstanceTypesRequest) Reset() {
 	*x = ListInstanceTypesRequest{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[3]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +1394,7 @@ func (x *ListInstanceTypesRequest) String() string {
 func (*ListInstanceTypesRequest) ProtoMessage() {}
 
 func (x *ListInstanceTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[3]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +1407,7 @@ func (x *ListInstanceTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstanceTypesRequest.ProtoReflect.Descriptor instead.
 func (*ListInstanceTypesRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{3}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{14}
 }
 
 // The response for ListInstanceTypes.
@@ -378,7 +1425,7 @@ type ListInstanceTypesResponse struct {
 
 func (x *ListInstanceTypesResponse) Reset() {
 	*x = ListInstanceTypesResponse{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -390,7 +1437,7 @@ func (x *ListInstanceTypesResponse) String() string {
 func (*ListInstanceTypesResponse) ProtoMessage() {}
 
 func (x *ListInstanceTypesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -403,7 +1450,7 @@ func (x *ListInstanceTypesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstanceTypesResponse.ProtoReflect.Descriptor instead.
 func (*ListInstanceTypesResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{4}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListInstanceTypesResponse) GetInstanceTypes() []*InstanceType {
@@ -424,7 +1471,7 @@ type GetImageFamilyRequest struct {
 
 func (x *GetImageFamilyRequest) Reset() {
 	*x = GetImageFamilyRequest{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[5]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -436,7 +1483,7 @@ func (x *GetImageFamilyRequest) String() string {
 func (*GetImageFamilyRequest) ProtoMessage() {}
 
 func (x *GetImageFamilyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[5]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -449,7 +1496,7 @@ func (x *GetImageFamilyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetImageFamilyRequest.ProtoReflect.Descriptor instead.
 func (*GetImageFamilyRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{5}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetImageFamilyRequest) GetName() string {
@@ -477,7 +1524,7 @@ type ListImageFamiliesRequest struct {
 
 func (x *ListImageFamiliesRequest) Reset() {
 	*x = ListImageFamiliesRequest{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[6]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +1536,7 @@ func (x *ListImageFamiliesRequest) String() string {
 func (*ListImageFamiliesRequest) ProtoMessage() {}
 
 func (x *ListImageFamiliesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[6]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +1549,7 @@ func (x *ListImageFamiliesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImageFamiliesRequest.ProtoReflect.Descriptor instead.
 func (*ListImageFamiliesRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{6}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{17}
 }
 
 // The response for ListImageFamilies.
@@ -513,7 +1560,7 @@ func (*ListImageFamiliesRequest) Descriptor() ([]byte, []int) {
 type ListImageFamiliesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Every image family, those not listed included, in the order the
-	// platform offers them.
+	// platform offers them, each without its `config_schemas`.
 	ImageFamilies []*ImageFamily `protobuf:"bytes,1,rep,name=image_families,json=imageFamilies,proto3" json:"image_families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -521,7 +1568,7 @@ type ListImageFamiliesResponse struct {
 
 func (x *ListImageFamiliesResponse) Reset() {
 	*x = ListImageFamiliesResponse{}
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[7]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -533,7 +1580,7 @@ func (x *ListImageFamiliesResponse) String() string {
 func (*ListImageFamiliesResponse) ProtoMessage() {}
 
 func (x *ListImageFamiliesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[7]
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -546,7 +1593,7 @@ func (x *ListImageFamiliesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImageFamiliesResponse.ProtoReflect.Descriptor instead.
 func (*ListImageFamiliesResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{7}
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListImageFamiliesResponse) GetImageFamilies() []*ImageFamily {
@@ -556,11 +1603,66 @@ func (x *ListImageFamiliesResponse) GetImageFamilies() []*ImageFamily {
 	return nil
 }
 
+// Optional fields of the object of which exactly one is present.
+type ObjectType_ExclusiveGroup struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The group's name: lowerCamelCase, unique in the object.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The names of the group's fields.
+	Fields        []string `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ObjectType_ExclusiveGroup) Reset() {
+	*x = ObjectType_ExclusiveGroup{}
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ObjectType_ExclusiveGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ObjectType_ExclusiveGroup) ProtoMessage() {}
+
+func (x *ObjectType_ExclusiveGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_compute_v1beta1_catalog_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ObjectType_ExclusiveGroup.ProtoReflect.Descriptor instead.
+func (*ObjectType_ExclusiveGroup) Descriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *ObjectType_ExclusiveGroup) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ObjectType_ExclusiveGroup) GetFields() []string {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
 var File_origincloud_compute_v1beta1_catalog_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\n" +
-	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x03\n" +
+	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x03\n" +
 	"\fInstanceType\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12\x18\n" +
@@ -572,7 +1674,7 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\x16storage_bandwidth_mbit\x18\a \x01(\x05B\x04\xe2A\x01\x03R\x14storageBandwidthMbit\x12E\n" +
 	"\x1cstorage_burst_bandwidth_mbit\x18\b \x01(\x05B\x04\xe2A\x01\x03R\x19storageBurstBandwidthMbit\x12\"\n" +
 	"\tavailable\x18\t \x01(\bB\x04\xe2A\x01\x03R\tavailable:h\xeaAe\n" +
-	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceType\"\xc6\x03\n" +
+	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceType\"\x9e\x04\n" +
 	"\vImageFamily\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
@@ -583,8 +1685,100 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"os_version\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\tosVersion\x12J\n" +
 	"\x10support_end_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0esupportEndTime\x12\"\n" +
 	"\tavailable\x18\b \x01(\bB\x04\xe2A\x01\x03R\tavailable\x12\x1c\n" +
-	"\x06listed\x18\t \x01(\bB\x04\xe2A\x01\x03R\x06listed:e\xeaAb\n" +
-	"&compute.origincloudapis.eu/ImageFamily\x12\x1cimageFamilies/{image_family}*\rimageFamilies2\vimageFamily\"^\n" +
+	"\x06listed\x18\t \x01(\bB\x04\xe2A\x01\x03R\x06listed\x12V\n" +
+	"\x0econfig_schemas\x18\n" +
+	" \x03(\v2).origincloud.compute.v1beta1.ConfigSchemaB\x04\xe2A\x01\x03R\rconfigSchemas:e\xeaAb\n" +
+	"&compute.origincloudapis.eu/ImageFamily\x12\x1cimageFamilies/{image_family}*\rimageFamilies2\vimageFamily\"\x89\x02\n" +
+	"\fConfigSchema\x12\x1e\n" +
+	"\aversion\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\aversion\x12F\n" +
+	"\x06fields\x18\x02 \x03(\v2(.origincloud.compute.v1beta1.ConfigFieldB\x04\xe2A\x01\x03R\x06fields\x12Q\n" +
+	"\flaunch_rules\x18\x03 \x01(\v2(.origincloud.compute.v1beta1.LaunchRulesB\x04\xe2A\x01\x03R\vlaunchRules\x12>\n" +
+	"\vjson_schema\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\n" +
+	"jsonSchema\"\xf7\x01\n" +
+	"\vConfigField\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12&\n" +
+	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12 \n" +
+	"\brequired\x18\x03 \x01(\bB\x04\xe2A\x01\x03R\brequired\x12A\n" +
+	"\rdefault_value\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\fdefaultValue\x12A\n" +
+	"\x04type\x18\x05 \x01(\v2'.origincloud.compute.v1beta1.ConfigTypeB\x04\xe2A\x01\x03R\x04type\"\xb6\x05\n" +
+	"\n" +
+	"ConfigType\x12P\n" +
+	"\vstring_type\x18\x01 \x01(\v2'.origincloud.compute.v1beta1.StringTypeB\x04\xe2A\x01\x03H\x00R\n" +
+	"stringType\x12S\n" +
+	"\finteger_type\x18\x02 \x01(\v2(.origincloud.compute.v1beta1.IntegerTypeB\x04\xe2A\x01\x03H\x00R\vintegerType\x12S\n" +
+	"\fboolean_type\x18\x03 \x01(\v2(.origincloud.compute.v1beta1.BooleanTypeB\x04\xe2A\x01\x03H\x00R\vbooleanType\x12J\n" +
+	"\tlist_type\x18\x04 \x01(\v2%.origincloud.compute.v1beta1.ListTypeB\x04\xe2A\x01\x03H\x00R\blistType\x12G\n" +
+	"\bmap_type\x18\x05 \x01(\v2$.origincloud.compute.v1beta1.MapTypeB\x04\xe2A\x01\x03H\x00R\amapType\x12P\n" +
+	"\vobject_type\x18\x06 \x01(\v2'.origincloud.compute.v1beta1.ObjectTypeB\x04\xe2A\x01\x03H\x00R\n" +
+	"objectType\x12Y\n" +
+	"\x0ereference_type\x18\a \x01(\v2*.origincloud.compute.v1beta1.ReferenceTypeB\x04\xe2A\x01\x03H\x00R\rreferenceType\x12b\n" +
+	"\x15secret_or_string_type\x18\b \x01(\v2'.origincloud.compute.v1beta1.StringTypeB\x04\xe2A\x01\x03H\x00R\x12secretOrStringTypeB\x06\n" +
+	"\x04kind\"\xeb\x02\n" +
+	"\n" +
+	"StringType\x12(\n" +
+	"\n" +
+	"max_length\x18\x01 \x01(\x05B\x04\xe2A\x01\x03H\x00R\tmaxLength\x88\x01\x01\x12L\n" +
+	"\x06format\x18\x02 \x01(\x0e2..origincloud.compute.v1beta1.StringType.FormatB\x04\xe2A\x01\x03R\x06format\x12/\n" +
+	"\x10refused_prefixes\x18\x03 \x03(\tB\x04\xe2A\x01\x03R\x0frefusedPrefixes\x12%\n" +
+	"\venum_values\x18\x04 \x03(\tB\x04\xe2A\x01\x03R\n" +
+	"enumValues\"~\n" +
+	"\x06Format\x12\x16\n" +
+	"\x12FORMAT_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bENV_NAME\x10\x01\x12\x11\n" +
+	"\rABSOLUTE_PATH\x10\x02\x12\r\n" +
+	"\tFILE_NAME\x10\x03\x12\x11\n" +
+	"\rOCI_REFERENCE\x10\x04\x12\v\n" +
+	"\aUID_GID\x10\x05\x12\f\n" +
+	"\bDURATION\x10\x06B\r\n" +
+	"\v_max_length\"o\n" +
+	"\vIntegerType\x12#\n" +
+	"\aminimum\x18\x01 \x01(\x03B\x04\xe2A\x01\x03H\x00R\aminimum\x88\x01\x01\x12#\n" +
+	"\amaximum\x18\x02 \x01(\x03B\x04\xe2A\x01\x03H\x01R\amaximum\x88\x01\x01B\n" +
+	"\n" +
+	"\b_minimumB\n" +
+	"\n" +
+	"\b_maximum\"\r\n" +
+	"\vBooleanType\"\xb2\x01\n" +
+	"\bListType\x12G\n" +
+	"\aelement\x18\x01 \x01(\v2'.origincloud.compute.v1beta1.ConfigTypeB\x04\xe2A\x01\x03R\aelement\x12&\n" +
+	"\tmax_items\x18\x02 \x01(\x05B\x04\xe2A\x01\x03H\x00R\bmaxItems\x88\x01\x01\x12'\n" +
+	"\funique_field\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\vuniqueFieldB\f\n" +
+	"\n" +
+	"_max_items\"\xdf\x01\n" +
+	"\aMapType\x12S\n" +
+	"\n" +
+	"key_format\x18\x01 \x01(\x0e2..origincloud.compute.v1beta1.StringType.FormatB\x04\xe2A\x01\x03R\tkeyFormat\x12C\n" +
+	"\x05value\x18\x02 \x01(\v2'.origincloud.compute.v1beta1.ConfigTypeB\x04\xe2A\x01\x03R\x05value\x12*\n" +
+	"\vmax_entries\x18\x03 \x01(\x05B\x04\xe2A\x01\x03H\x00R\n" +
+	"maxEntries\x88\x01\x01B\x0e\n" +
+	"\f_max_entries\"\x87\x02\n" +
+	"\n" +
+	"ObjectType\x12F\n" +
+	"\x06fields\x18\x01 \x03(\v2(.origincloud.compute.v1beta1.ConfigFieldB\x04\xe2A\x01\x03R\x06fields\x12g\n" +
+	"\x10exclusive_groups\x18\x02 \x03(\v26.origincloud.compute.v1beta1.ObjectType.ExclusiveGroupB\x04\xe2A\x01\x03R\x0fexclusiveGroups\x1aH\n" +
+	"\x0eExclusiveGroup\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12\x1c\n" +
+	"\x06fields\x18\x02 \x03(\tB\x04\xe2A\x01\x03R\x06fields\"\xac\x01\n" +
+	"\rReferenceType\x12I\n" +
+	"\x04kind\x18\x01 \x01(\x0e2/.origincloud.compute.v1beta1.ReferenceType.KindB\x04\xe2A\x01\x03R\x04kind\"P\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eSECRET_VERSION\x10\x01\x12\n" +
+	"\n" +
+	"\x06VOLUME\x10\x02\x12\x12\n" +
+	"\x0eSTORAGE_OBJECT\x10\x03\"\xff\x03\n" +
+	"\vLaunchRules\x12V\n" +
+	"\fimage_config\x18\x01 \x01(\x0e2-.origincloud.compute.v1beta1.LaunchRules.RuleB\x04\xe2A\x01\x03R\vimageConfig\x12N\n" +
+	"\bkey_pair\x18\x02 \x01(\x0e2-.origincloud.compute.v1beta1.LaunchRules.RuleB\x04\xe2A\x01\x03R\akeyPair\x12R\n" +
+	"\n" +
+	"login_user\x18\x03 \x01(\x0e2-.origincloud.compute.v1beta1.LaunchRules.RuleB\x04\xe2A\x01\x03R\tloginUser\x12P\n" +
+	"\tuser_data\x18\x04 \x01(\x0e2-.origincloud.compute.v1beta1.LaunchRules.RuleB\x04\xe2A\x01\x03R\buserData\x12\\\n" +
+	"\x0fservice_account\x18\x05 \x01(\x0e2-.origincloud.compute.v1beta1.LaunchRules.RuleB\x04\xe2A\x01\x03R\x0eserviceAccount\"D\n" +
+	"\x04Rule\x12\x14\n" +
+	"\x10RULE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aALLOWED\x10\x01\x12\v\n" +
+	"\aREFUSED\x10\x02\x12\f\n" +
+	"\bREQUIRED\x10\x03\"^\n" +
 	"\x16GetInstanceTypeRequest\x12D\n" +
 	"\x04name\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\x04name\"\x1a\n" +
@@ -616,35 +1810,79 @@ func file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP() []byte {
 	return file_origincloud_compute_v1beta1_catalog_proto_rawDescData
 }
 
-var file_origincloud_compute_v1beta1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_origincloud_compute_v1beta1_catalog_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_origincloud_compute_v1beta1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_origincloud_compute_v1beta1_catalog_proto_goTypes = []any{
-	(*InstanceType)(nil),              // 0: origincloud.compute.v1beta1.InstanceType
-	(*ImageFamily)(nil),               // 1: origincloud.compute.v1beta1.ImageFamily
-	(*GetInstanceTypeRequest)(nil),    // 2: origincloud.compute.v1beta1.GetInstanceTypeRequest
-	(*ListInstanceTypesRequest)(nil),  // 3: origincloud.compute.v1beta1.ListInstanceTypesRequest
-	(*ListInstanceTypesResponse)(nil), // 4: origincloud.compute.v1beta1.ListInstanceTypesResponse
-	(*GetImageFamilyRequest)(nil),     // 5: origincloud.compute.v1beta1.GetImageFamilyRequest
-	(*ListImageFamiliesRequest)(nil),  // 6: origincloud.compute.v1beta1.ListImageFamiliesRequest
-	(*ListImageFamiliesResponse)(nil), // 7: origincloud.compute.v1beta1.ListImageFamiliesResponse
-	(*timestamppb.Timestamp)(nil),     // 8: google.protobuf.Timestamp
+	(StringType_Format)(0),            // 0: origincloud.compute.v1beta1.StringType.Format
+	(ReferenceType_Kind)(0),           // 1: origincloud.compute.v1beta1.ReferenceType.Kind
+	(LaunchRules_Rule)(0),             // 2: origincloud.compute.v1beta1.LaunchRules.Rule
+	(*InstanceType)(nil),              // 3: origincloud.compute.v1beta1.InstanceType
+	(*ImageFamily)(nil),               // 4: origincloud.compute.v1beta1.ImageFamily
+	(*ConfigSchema)(nil),              // 5: origincloud.compute.v1beta1.ConfigSchema
+	(*ConfigField)(nil),               // 6: origincloud.compute.v1beta1.ConfigField
+	(*ConfigType)(nil),                // 7: origincloud.compute.v1beta1.ConfigType
+	(*StringType)(nil),                // 8: origincloud.compute.v1beta1.StringType
+	(*IntegerType)(nil),               // 9: origincloud.compute.v1beta1.IntegerType
+	(*BooleanType)(nil),               // 10: origincloud.compute.v1beta1.BooleanType
+	(*ListType)(nil),                  // 11: origincloud.compute.v1beta1.ListType
+	(*MapType)(nil),                   // 12: origincloud.compute.v1beta1.MapType
+	(*ObjectType)(nil),                // 13: origincloud.compute.v1beta1.ObjectType
+	(*ReferenceType)(nil),             // 14: origincloud.compute.v1beta1.ReferenceType
+	(*LaunchRules)(nil),               // 15: origincloud.compute.v1beta1.LaunchRules
+	(*GetInstanceTypeRequest)(nil),    // 16: origincloud.compute.v1beta1.GetInstanceTypeRequest
+	(*ListInstanceTypesRequest)(nil),  // 17: origincloud.compute.v1beta1.ListInstanceTypesRequest
+	(*ListInstanceTypesResponse)(nil), // 18: origincloud.compute.v1beta1.ListInstanceTypesResponse
+	(*GetImageFamilyRequest)(nil),     // 19: origincloud.compute.v1beta1.GetImageFamilyRequest
+	(*ListImageFamiliesRequest)(nil),  // 20: origincloud.compute.v1beta1.ListImageFamiliesRequest
+	(*ListImageFamiliesResponse)(nil), // 21: origincloud.compute.v1beta1.ListImageFamiliesResponse
+	(*ObjectType_ExclusiveGroup)(nil), // 22: origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
+	(*timestamppb.Timestamp)(nil),     // 23: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),           // 24: google.protobuf.Struct
+	(*structpb.Value)(nil),            // 25: google.protobuf.Value
 }
 var file_origincloud_compute_v1beta1_catalog_proto_depIdxs = []int32{
-	8, // 0: origincloud.compute.v1beta1.ImageFamily.support_end_time:type_name -> google.protobuf.Timestamp
-	0, // 1: origincloud.compute.v1beta1.ListInstanceTypesResponse.instance_types:type_name -> origincloud.compute.v1beta1.InstanceType
-	1, // 2: origincloud.compute.v1beta1.ListImageFamiliesResponse.image_families:type_name -> origincloud.compute.v1beta1.ImageFamily
-	2, // 3: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:input_type -> origincloud.compute.v1beta1.GetInstanceTypeRequest
-	3, // 4: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:input_type -> origincloud.compute.v1beta1.ListInstanceTypesRequest
-	5, // 5: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:input_type -> origincloud.compute.v1beta1.GetImageFamilyRequest
-	6, // 6: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:input_type -> origincloud.compute.v1beta1.ListImageFamiliesRequest
-	0, // 7: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:output_type -> origincloud.compute.v1beta1.InstanceType
-	4, // 8: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:output_type -> origincloud.compute.v1beta1.ListInstanceTypesResponse
-	1, // 9: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:output_type -> origincloud.compute.v1beta1.ImageFamily
-	7, // 10: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:output_type -> origincloud.compute.v1beta1.ListImageFamiliesResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	23, // 0: origincloud.compute.v1beta1.ImageFamily.support_end_time:type_name -> google.protobuf.Timestamp
+	5,  // 1: origincloud.compute.v1beta1.ImageFamily.config_schemas:type_name -> origincloud.compute.v1beta1.ConfigSchema
+	6,  // 2: origincloud.compute.v1beta1.ConfigSchema.fields:type_name -> origincloud.compute.v1beta1.ConfigField
+	15, // 3: origincloud.compute.v1beta1.ConfigSchema.launch_rules:type_name -> origincloud.compute.v1beta1.LaunchRules
+	24, // 4: origincloud.compute.v1beta1.ConfigSchema.json_schema:type_name -> google.protobuf.Struct
+	25, // 5: origincloud.compute.v1beta1.ConfigField.default_value:type_name -> google.protobuf.Value
+	7,  // 6: origincloud.compute.v1beta1.ConfigField.type:type_name -> origincloud.compute.v1beta1.ConfigType
+	8,  // 7: origincloud.compute.v1beta1.ConfigType.string_type:type_name -> origincloud.compute.v1beta1.StringType
+	9,  // 8: origincloud.compute.v1beta1.ConfigType.integer_type:type_name -> origincloud.compute.v1beta1.IntegerType
+	10, // 9: origincloud.compute.v1beta1.ConfigType.boolean_type:type_name -> origincloud.compute.v1beta1.BooleanType
+	11, // 10: origincloud.compute.v1beta1.ConfigType.list_type:type_name -> origincloud.compute.v1beta1.ListType
+	12, // 11: origincloud.compute.v1beta1.ConfigType.map_type:type_name -> origincloud.compute.v1beta1.MapType
+	13, // 12: origincloud.compute.v1beta1.ConfigType.object_type:type_name -> origincloud.compute.v1beta1.ObjectType
+	14, // 13: origincloud.compute.v1beta1.ConfigType.reference_type:type_name -> origincloud.compute.v1beta1.ReferenceType
+	8,  // 14: origincloud.compute.v1beta1.ConfigType.secret_or_string_type:type_name -> origincloud.compute.v1beta1.StringType
+	0,  // 15: origincloud.compute.v1beta1.StringType.format:type_name -> origincloud.compute.v1beta1.StringType.Format
+	7,  // 16: origincloud.compute.v1beta1.ListType.element:type_name -> origincloud.compute.v1beta1.ConfigType
+	0,  // 17: origincloud.compute.v1beta1.MapType.key_format:type_name -> origincloud.compute.v1beta1.StringType.Format
+	7,  // 18: origincloud.compute.v1beta1.MapType.value:type_name -> origincloud.compute.v1beta1.ConfigType
+	6,  // 19: origincloud.compute.v1beta1.ObjectType.fields:type_name -> origincloud.compute.v1beta1.ConfigField
+	22, // 20: origincloud.compute.v1beta1.ObjectType.exclusive_groups:type_name -> origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
+	1,  // 21: origincloud.compute.v1beta1.ReferenceType.kind:type_name -> origincloud.compute.v1beta1.ReferenceType.Kind
+	2,  // 22: origincloud.compute.v1beta1.LaunchRules.image_config:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	2,  // 23: origincloud.compute.v1beta1.LaunchRules.key_pair:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	2,  // 24: origincloud.compute.v1beta1.LaunchRules.login_user:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	2,  // 25: origincloud.compute.v1beta1.LaunchRules.user_data:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	2,  // 26: origincloud.compute.v1beta1.LaunchRules.service_account:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	3,  // 27: origincloud.compute.v1beta1.ListInstanceTypesResponse.instance_types:type_name -> origincloud.compute.v1beta1.InstanceType
+	4,  // 28: origincloud.compute.v1beta1.ListImageFamiliesResponse.image_families:type_name -> origincloud.compute.v1beta1.ImageFamily
+	16, // 29: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:input_type -> origincloud.compute.v1beta1.GetInstanceTypeRequest
+	17, // 30: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:input_type -> origincloud.compute.v1beta1.ListInstanceTypesRequest
+	19, // 31: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:input_type -> origincloud.compute.v1beta1.GetImageFamilyRequest
+	20, // 32: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:input_type -> origincloud.compute.v1beta1.ListImageFamiliesRequest
+	3,  // 33: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:output_type -> origincloud.compute.v1beta1.InstanceType
+	18, // 34: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:output_type -> origincloud.compute.v1beta1.ListInstanceTypesResponse
+	4,  // 35: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:output_type -> origincloud.compute.v1beta1.ImageFamily
+	21, // 36: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:output_type -> origincloud.compute.v1beta1.ListImageFamiliesResponse
+	33, // [33:37] is the sub-list for method output_type
+	29, // [29:33] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_catalog_proto_init() }
@@ -652,18 +1890,33 @@ func file_origincloud_compute_v1beta1_catalog_proto_init() {
 	if File_origincloud_compute_v1beta1_catalog_proto != nil {
 		return
 	}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4].OneofWrappers = []any{
+		(*ConfigType_StringType)(nil),
+		(*ConfigType_IntegerType)(nil),
+		(*ConfigType_BooleanType)(nil),
+		(*ConfigType_ListType)(nil),
+		(*ConfigType_MapType)(nil),
+		(*ConfigType_ObjectType)(nil),
+		(*ConfigType_ReferenceType)(nil),
+		(*ConfigType_SecretOrStringType)(nil),
+	}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[5].OneofWrappers = []any{}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[6].OneofWrappers = []any{}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[8].OneofWrappers = []any{}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_compute_v1beta1_catalog_proto_rawDesc), len(file_origincloud_compute_v1beta1_catalog_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   8,
+			NumEnums:      3,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
 		GoTypes:           file_origincloud_compute_v1beta1_catalog_proto_goTypes,
 		DependencyIndexes: file_origincloud_compute_v1beta1_catalog_proto_depIdxs,
+		EnumInfos:         file_origincloud_compute_v1beta1_catalog_proto_enumTypes,
 		MessageInfos:      file_origincloud_compute_v1beta1_catalog_proto_msgTypes,
 	}.Build()
 	File_origincloud_compute_v1beta1_catalog_proto = out.File

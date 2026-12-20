@@ -132,7 +132,8 @@ func (c *ImageFamilyClient) GetImageFamily(ctx context.Context, req *GetImageFam
 }
 
 // ListImageFamilies lists every image family, including those no longer offered: check
-// `available` before launching from one.
+// `available` before launching from one. Leaves out each family's
+// `config_schemas`, for size: `GetImageFamily` returns them.
 func (c *ImageFamilyClient) ListImageFamilies(ctx context.Context, req *ListImageFamiliesRequest) (*ListImageFamiliesResponse, error) {
 	query, err := core.Query(req)
 	if err != nil {
