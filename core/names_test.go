@@ -232,7 +232,8 @@ func TestJSONGivesAndTakesTheFullForm(t *testing.T) {
 func TestEachPrincipalKindHasItsOwnForm(t *testing.T) {
 	for full, want := range map[string]Principal{
 		"//iam.origincloudapis.eu/users/u-1":                              {Kind: PrincipalUser, ID: "u-1"},
-		"//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1": {Kind: PrincipalServiceAccount, Organization: "o-1", ID: "sa-1"},
+		"//iam.origincloudapis.eu/organizations/o-1/serviceAccounts/sa-1": {Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentOrganization, ID: "o-1"}, ID: "sa-1"},
+		"//iam.origincloudapis.eu/projects/p-1/serviceAccounts/sa-1":      {Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentProject, ID: "p-1"}, ID: "sa-1"},
 		"//iam.origincloudapis.eu/serviceAgents/compute":                  {Kind: PrincipalServiceAgent, ID: "compute"},
 		"//iam.origincloudapis.eu/services/admin":                         {Kind: PrincipalService, ID: "admin"},
 	} {
@@ -255,6 +256,13 @@ func TestEachPrincipalKindHasItsOwnForm(t *testing.T) {
 		"//resourcemanager.origincloudapis.eu/users/u-1",
 		// A child of a principal.
 		"//iam.origincloudapis.eu/organizations/o/serviceAccounts/sa/federatedCredentials/f",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/sa/keys/k",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/sa/hmacKeys/h",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/sa/federatedCredentials/f",
+		"//iam.origincloudapis.eu/organizations/o/serviceAccounts/sa/keys/k",
+		"//iam.origincloudapis.eu/organizations/o/serviceAccounts/sa/hmacKeys/h",
+		// Another root.
+		"//iam.origincloudapis.eu/folders/f/serviceAccounts/sa",
 		"//iam.origincloudapis.eu/users/u-1/sessions/s",
 		"//iam.origincloudapis.eu/roles/iam.editor",
 	} {
@@ -263,10 +271,30 @@ func TestEachPrincipalKindHasItsOwnForm(t *testing.T) {
 			t.Errorf("%s: %+v", full, p)
 		}
 	}
+	// An empty segment is no name at all, so no principal.
+	for _, full := range []string{
+		"//iam.origincloudapis.eu/projects//serviceAccounts/sa",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/",
+		"//iam.origincloudapis.eu/organizations//serviceAccounts/sa",
+	} {
+		name, err := ParseFullName(full)
+		if p, ok := name.Principal(); err == nil || ok {
+			t.Errorf("%s: %+v, %v", full, p, err)
+		}
+	}
+	org := ServiceAccountParent{Kind: ServiceAccountParentOrganization, ID: "o"}
+	project := ServiceAccountParent{Kind: ServiceAccountParentProject, ID: "p"}
 	for _, p := range []Principal{
 		{Kind: PrincipalUser, ID: "u/1"},
-		{Kind: PrincipalServiceAccount, Organization: "o", ID: "sa/keys/k"},
-		{Kind: PrincipalServiceAccount, Organization: "o/x", ID: "sa"},
+		{Kind: PrincipalServiceAccount, Parent: org, ID: "sa/keys/k"},
+		{Kind: PrincipalServiceAccount, Parent: project, ID: "sa/keys/k"},
+		{Kind: PrincipalServiceAccount, Parent: org, ID: ""},
+		{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentOrganization, ID: "o/x"}, ID: "sa"},
+		{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentProject, ID: "p/x"}, ID: "sa"},
+		{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentOrganization}, ID: "sa"},
+		{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: ServiceAccountParentProject}, ID: "sa"},
+		{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{ID: "o"}, ID: "sa"},
+		{Kind: PrincipalServiceAccount, ID: "sa"},
 		{Kind: PrincipalServiceAgent, ID: "a/b"},
 		{Kind: PrincipalService, ID: ""},
 		{ID: "u-1"},

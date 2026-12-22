@@ -235,12 +235,35 @@ func TestASourceWithoutATokenIsAnErrorNamingTheAccount(t *testing.T) {
 	}
 }
 
+func TestAProjectsServiceAccountIsImpersonated(t *testing.T) {
+	const account = "//iam.origincloudapis.eu/projects/p/serviceAccounts/deployer"
+	sts := newSTSServer(t)
+	credentials, err := Impersonate(AccessToken("person-token"), account)
+	if err != nil {
+		t.Fatal(err)
+	}
+	credentials.Endpoint = sts.URL
+
+	if token, err := credentials.Token(context.Background()); err != nil || token != "access-1" {
+		t.Fatalf("Token() = %q, %v; want access-1", token, err)
+	}
+	if form, _ := impersonation(t, sts); form.Get("service_account") != account || form.Get("subject_token") != "person-token" {
+		t.Fatalf("exchange = %v, want the person's token for %s", form, account)
+	}
+}
+
 func TestOnlyAServiceAccountsFullNameIsImpersonated(t *testing.T) {
 	for _, name := range []string{
 		"",
 		"organizations/o/serviceAccounts/deployer",
 		"//iam.origincloudapis.eu/users/u",
 		"//iam.origincloudapis.eu/organizations/o",
+		"//iam.origincloudapis.eu/projects/p",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/deployer/keys/k",
+		"//iam.origincloudapis.eu/organizations/o/serviceAccounts/deployer/hmacKeys/h",
+		"//iam.origincloudapis.eu/projects/p/serviceAccounts/deployer/federatedCredentials/f",
+		"//iam.origincloudapis.eu/projects//serviceAccounts/deployer",
+		"//iam.origincloudapis.eu/folders/f/serviceAccounts/deployer",
 		"//pvs.origincloudapis.eu/organizations/o/serviceAccounts/deployer",
 		"urn:origincloud:iam:organizations/o/serviceAccounts/deployer",
 	} {

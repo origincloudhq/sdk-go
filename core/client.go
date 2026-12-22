@@ -10,7 +10,7 @@ import (
 )
 
 // Version is this SDK's version, sent in the User-Agent header.
-const Version = "0.131.0"
+const Version = "0.132.0"
 
 const (
 	envRegion = "ORIGINCLOUD_REGION"
@@ -53,7 +53,9 @@ func WithCredentials(credentials Credentials) Option {
 }
 
 // WithImpersonateServiceAccount acts as the service account named by its
-// full name, //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}:
+// full name,
+// //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account} or
+// //iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}:
 // the token of the client's credentials, a person's, is exchanged at the
 // security token service for the account's, as [Impersonate] does. It
 // overrides ORIGINCLOUD_IMPERSONATE_SERVICE_ACCOUNT; an empty name

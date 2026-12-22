@@ -39,7 +39,9 @@ type ImpersonatedCredentials struct {
 }
 
 // Impersonate returns credentials that act as serviceAccount, named by its
-// full name, //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account},
+// full name,
+// //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account} or
+// //iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account},
 // with the access tokens source gives: a person's, such as the origin CLI's
 // session. It makes no request until a token is asked for.
 func Impersonate(source Credentials, serviceAccount string) (*ImpersonatedCredentials, error) {
@@ -51,7 +53,7 @@ func Impersonate(source Credentials, serviceAccount string) (*ImpersonatedCreden
 		return nil, fmt.Errorf("origincloud: the service account to impersonate: %w", err)
 	}
 	if principal, ok := name.Principal(); !ok || principal.Kind != PrincipalServiceAccount {
-		return nil, fmt.Errorf("origincloud: the service account to impersonate must be named //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}, got %q", serviceAccount)
+		return nil, fmt.Errorf("origincloud: the service account to impersonate must be named //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account} or //iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}, got %q", serviceAccount)
 	}
 	return &ImpersonatedCredentials{source: source, serviceAccount: name.String()}, nil
 }
