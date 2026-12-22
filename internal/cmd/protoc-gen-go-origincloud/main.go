@@ -262,8 +262,8 @@ func generateMethod(g *protogen.GeneratedFile, client string, m *protogen.Method
 	g.P("return nil, err")
 	g.P("}")
 	if operationResult != nil {
-		g.P("return ", g.QualifiedGoIdent(corePackage.Ident("NewOperation")), "[*",
-			g.QualifiedGoIdent(operationResult.GoIdent), "](c.service, out), nil")
+		g.P("return ", g.QualifiedGoIdent(corePackage.Ident("NewScopedOperation")), "[*",
+			g.QualifiedGoIdent(operationResult.GoIdent), "](ctx, c.service, out), nil")
 	} else {
 		g.P("return out, nil")
 	}

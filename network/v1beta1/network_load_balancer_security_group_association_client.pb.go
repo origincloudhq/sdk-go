@@ -170,7 +170,7 @@ func (c *NetworkLoadBalancerSecurityGroupAssociationClient) CreateNetworkLoadBal
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NetworkLoadBalancerSecurityGroupAssociation](c.service, out), nil
+	return core.NewScopedOperation[*NetworkLoadBalancerSecurityGroupAssociation](ctx, c.service, out), nil
 }
 
 // DeleteNetworkLoadBalancerSecurityGroupAssociation removes a security group from a network load balancer. Without any, the
@@ -208,5 +208,5 @@ func (c *NetworkLoadBalancerSecurityGroupAssociationClient) DeleteNetworkLoadBal
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

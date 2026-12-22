@@ -157,7 +157,7 @@ func (c *SubnetClient) CreateSubnet(ctx context.Context, req *CreateSubnetReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Subnet](c.service, out), nil
+	return core.NewScopedOperation[*Subnet](ctx, c.service, out), nil
 }
 
 // UpdateSubnet changes a subnet's public address assignment or tags.
@@ -196,7 +196,7 @@ func (c *SubnetClient) UpdateSubnet(ctx context.Context, req *UpdateSubnetReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Subnet](c.service, out), nil
+	return core.NewScopedOperation[*Subnet](ctx, c.service, out), nil
 }
 
 // DeleteSubnet deletes a subnet with its route table and ACL associations and its
@@ -236,5 +236,5 @@ func (c *SubnetClient) DeleteSubnet(ctx context.Context, req *DeleteSubnetReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

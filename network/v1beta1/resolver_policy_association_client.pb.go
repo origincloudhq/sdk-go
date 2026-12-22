@@ -158,7 +158,7 @@ func (c *ResolverPolicyAssociationClient) CreateResolverPolicyAssociation(ctx co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*ResolverPolicyAssociation](c.service, out), nil
+	return core.NewScopedOperation[*ResolverPolicyAssociation](ctx, c.service, out), nil
 }
 
 // DeleteResolverPolicyAssociation removes a VPC's resolver policy association: the VPC relays through the
@@ -197,5 +197,5 @@ func (c *ResolverPolicyAssociationClient) DeleteResolverPolicyAssociation(ctx co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

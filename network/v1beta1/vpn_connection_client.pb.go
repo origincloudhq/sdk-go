@@ -162,7 +162,7 @@ func (c *VpnConnectionClient) CreateVpnConnection(ctx context.Context, req *Crea
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpnConnection](c.service, out), nil
+	return core.NewScopedOperation[*VpnConnection](ctx, c.service, out), nil
 }
 
 // UpdateVpnConnection changes a VPN connection's remote prefixes, IPsec profile and tags.
@@ -200,7 +200,7 @@ func (c *VpnConnectionClient) UpdateVpnConnection(ctx context.Context, req *Upda
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpnConnection](c.service, out), nil
+	return core.NewScopedOperation[*VpnConnection](ctx, c.service, out), nil
 }
 
 // RotateVpnConnectionKey replaces a VPN connection's preshared key with a newly generated one
@@ -237,7 +237,7 @@ func (c *VpnConnectionClient) RotateVpnConnectionKey(ctx context.Context, req *R
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpnConnection](c.service, out), nil
+	return core.NewScopedOperation[*VpnConnection](ctx, c.service, out), nil
 }
 
 // DeleteVpnConnection deletes a VPN connection. Its floating IP stays allocated, and routes to
@@ -275,5 +275,5 @@ func (c *VpnConnectionClient) DeleteVpnConnection(ctx context.Context, req *Dele
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

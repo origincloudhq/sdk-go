@@ -156,7 +156,7 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NodePool](c.service, out), nil
+	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
 }
 
 // UpdateNodePool changes a node pool's node count, its nodes' labels or its tags. Needs
@@ -197,7 +197,7 @@ func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePool
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NodePool](c.service, out), nil
+	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
 }
 
 // DeleteNodePool deletes a node pool and its nodes' instances, for good. Needs
@@ -236,5 +236,5 @@ func (c *NodePoolClient) DeleteNodePool(ctx context.Context, req *DeleteNodePool
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

@@ -157,7 +157,7 @@ func (c *NatGatewayClient) CreateNatGateway(ctx context.Context, req *CreateNatG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NatGateway](c.service, out), nil
+	return core.NewScopedOperation[*NatGateway](ctx, c.service, out), nil
 }
 
 // UpdateNatGateway changes a NAT gateway's tags. The operation is done once the change is
@@ -195,7 +195,7 @@ func (c *NatGatewayClient) UpdateNatGateway(ctx context.Context, req *UpdateNatG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NatGateway](c.service, out), nil
+	return core.NewScopedOperation[*NatGateway](ctx, c.service, out), nil
 }
 
 // DeleteNatGateway deletes a NAT gateway. Its floating IP stays allocated. Refused while
@@ -233,5 +233,5 @@ func (c *NatGatewayClient) DeleteNatGateway(ctx context.Context, req *DeleteNatG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

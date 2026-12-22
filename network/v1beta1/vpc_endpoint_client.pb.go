@@ -156,7 +156,7 @@ func (c *VpcEndpointClient) CreateVpcEndpoint(ctx context.Context, req *CreateVp
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpcEndpoint](c.service, out), nil
+	return core.NewScopedOperation[*VpcEndpoint](ctx, c.service, out), nil
 }
 
 // UpdateVpcEndpoint changes a gateway endpoint's route tables and tags. The operation is
@@ -194,7 +194,7 @@ func (c *VpcEndpointClient) UpdateVpcEndpoint(ctx context.Context, req *UpdateVp
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpcEndpoint](c.service, out), nil
+	return core.NewScopedOperation[*VpcEndpoint](ctx, c.service, out), nil
 }
 
 // DeleteVpcEndpoint deletes a gateway endpoint, detaching it from its route tables. The
@@ -231,5 +231,5 @@ func (c *VpcEndpointClient) DeleteVpcEndpoint(ctx context.Context, req *DeleteVp
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

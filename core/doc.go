@@ -76,6 +76,21 @@
 // call, so that a read through the same client always shows the client's
 // own writes.
 //
+// One token per client is what a program usually wants. Use a [TokenScope]
+// instead where the token belongs to something narrower than the client,
+// above all a program that keeps a token per object from one process to the
+// next, such as per resource between two runs: the objects share a client
+// and are handled concurrently, so [Client.SetConsistencyToken] before a
+// call would race. Give each object's calls a scope of their own:
+//
+//	scope := new(core.TokenScope)
+//	scope.SetToken(stored) // empty for an object without one
+//	volume, err := volumes.GetVolume(core.WithTokenScope(ctx, scope), req)
+//	stored = scope.Token() // keep it for the next process
+//
+// Calls with a scope neither present nor change the client's token, so a
+// read without the scope may not show a write made with it.
+//
 // # Errors
 //
 // A call the API refuses returns an [*Error]: branch on its Reason. Its

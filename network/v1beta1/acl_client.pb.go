@@ -156,7 +156,7 @@ func (c *AclClient) CreateAcl(ctx context.Context, req *CreateAclRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Acl](c.service, out), nil
+	return core.NewScopedOperation[*Acl](ctx, c.service, out), nil
 }
 
 // UpdateAcl changes an ACL's tags. The operation is done once the change is
@@ -194,7 +194,7 @@ func (c *AclClient) UpdateAcl(ctx context.Context, req *UpdateAclRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Acl](c.service, out), nil
+	return core.NewScopedOperation[*Acl](ctx, c.service, out), nil
 }
 
 // DeleteAcl deletes an ACL with its rules. Refused for an ACL the platform created
@@ -233,5 +233,5 @@ func (c *AclClient) DeleteAcl(ctx context.Context, req *DeleteAclRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

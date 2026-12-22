@@ -158,7 +158,7 @@ func (c *SecurityGroupRuleClient) CreateSecurityGroupRule(ctx context.Context, r
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*SecurityGroupRule](c.service, out), nil
+	return core.NewScopedOperation[*SecurityGroupRule](ctx, c.service, out), nil
 }
 
 // DeleteSecurityGroupRule removes a rule from its security group. The operation is done once the
@@ -195,5 +195,5 @@ func (c *SecurityGroupRuleClient) DeleteSecurityGroupRule(ctx context.Context, r
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

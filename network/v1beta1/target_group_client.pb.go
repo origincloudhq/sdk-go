@@ -158,7 +158,7 @@ func (c *TargetGroupClient) CreateTargetGroup(ctx context.Context, req *CreateTa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*TargetGroup](c.service, out), nil
+	return core.NewScopedOperation[*TargetGroup](ctx, c.service, out), nil
 }
 
 // UpdateTargetGroup changes a target group's target selector, port, health check,
@@ -200,7 +200,7 @@ func (c *TargetGroupClient) UpdateTargetGroup(ctx context.Context, req *UpdateTa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*TargetGroup](c.service, out), nil
+	return core.NewScopedOperation[*TargetGroup](ctx, c.service, out), nil
 }
 
 // DeleteTargetGroup deletes a target group and its targets. Refused with
@@ -238,7 +238,7 @@ func (c *TargetGroupClient) DeleteTargetGroup(ctx context.Context, req *DeleteTa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // TargetClient calls TargetService.

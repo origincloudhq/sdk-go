@@ -159,7 +159,7 @@ func (c *AclRuleClient) CreateAclRule(ctx context.Context, req *CreateAclRuleReq
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*AclRule](c.service, out), nil
+	return core.NewScopedOperation[*AclRule](ctx, c.service, out), nil
 }
 
 // DeleteAclRule removes a rule from its ACL. The operation is done once the change is
@@ -196,5 +196,5 @@ func (c *AclRuleClient) DeleteAclRule(ctx context.Context, req *DeleteAclRuleReq
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

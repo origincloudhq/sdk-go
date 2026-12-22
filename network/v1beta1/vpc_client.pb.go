@@ -156,7 +156,7 @@ func (c *VpcClient) CreateVpc(ctx context.Context, req *CreateVpcRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Vpc](c.service, out), nil
+	return core.NewScopedOperation[*Vpc](ctx, c.service, out), nil
 }
 
 // UpdateVpc changes a VPC's tags. The operation is done once the change is
@@ -194,7 +194,7 @@ func (c *VpcClient) UpdateVpc(ctx context.Context, req *UpdateVpcRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Vpc](c.service, out), nil
+	return core.NewScopedOperation[*Vpc](ctx, c.service, out), nil
 }
 
 // DeleteVpc deletes a VPC with its resolver policy association. Refused with
@@ -234,5 +234,5 @@ func (c *VpcClient) DeleteVpc(ctx context.Context, req *DeleteVpcRequest) (*core
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

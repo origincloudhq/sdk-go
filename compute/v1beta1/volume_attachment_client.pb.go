@@ -159,7 +159,7 @@ func (c *VolumeAttachmentClient) CreateVolumeAttachment(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VolumeAttachment](c.service, out), nil
+	return core.NewScopedOperation[*VolumeAttachment](ctx, c.service, out), nil
 }
 
 // DeleteVolumeAttachment detaches a volume, which then is `AVAILABLE` again. The boot volume
@@ -198,5 +198,5 @@ func (c *VolumeAttachmentClient) DeleteVolumeAttachment(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

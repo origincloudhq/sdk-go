@@ -157,7 +157,7 @@ func (c *AclAssociationClient) CreateAclAssociation(ctx context.Context, req *Cr
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*AclAssociation](c.service, out), nil
+	return core.NewScopedOperation[*AclAssociation](ctx, c.service, out), nil
 }
 
 // DeleteAclAssociation removes a subnet's ACL association: nothing is filtered at its edge any
@@ -195,5 +195,5 @@ func (c *AclAssociationClient) DeleteAclAssociation(ctx context.Context, req *De
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

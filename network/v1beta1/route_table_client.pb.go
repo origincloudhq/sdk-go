@@ -153,7 +153,7 @@ func (c *RouteTableClient) CreateRouteTable(ctx context.Context, req *CreateRout
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*RouteTable](c.service, out), nil
+	return core.NewScopedOperation[*RouteTable](ctx, c.service, out), nil
 }
 
 // UpdateRouteTable changes a route table's tags. The operation is done once the change is
@@ -191,7 +191,7 @@ func (c *RouteTableClient) UpdateRouteTable(ctx context.Context, req *UpdateRout
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*RouteTable](c.service, out), nil
+	return core.NewScopedOperation[*RouteTable](ctx, c.service, out), nil
 }
 
 // DeleteRouteTable deletes a route table with its routes. Refused for a main route table,
@@ -230,5 +230,5 @@ func (c *RouteTableClient) DeleteRouteTable(ctx context.Context, req *DeleteRout
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

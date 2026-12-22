@@ -155,7 +155,7 @@ func (c *SnapshotClient) CreateSnapshot(ctx context.Context, req *CreateSnapshot
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Snapshot](c.service, out), nil
+	return core.NewScopedOperation[*Snapshot](ctx, c.service, out), nil
 }
 
 // UpdateSnapshot changes a snapshot's tags.
@@ -222,7 +222,7 @@ func (c *SnapshotClient) DeleteSnapshot(ctx context.Context, req *DeleteSnapshot
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // ProtectSnapshot protects a snapshot, so it can be the source of volumes and images and
@@ -255,7 +255,7 @@ func (c *SnapshotClient) ProtectSnapshot(ctx context.Context, req *ProtectSnapsh
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Snapshot](c.service, out), nil
+	return core.NewScopedOperation[*Snapshot](ctx, c.service, out), nil
 }
 
 // UnprotectSnapshot unprotects a snapshot, so it can be deleted. Refused with
@@ -290,5 +290,5 @@ func (c *SnapshotClient) UnprotectSnapshot(ctx context.Context, req *UnprotectSn
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Snapshot](c.service, out), nil
+	return core.NewScopedOperation[*Snapshot](ctx, c.service, out), nil
 }

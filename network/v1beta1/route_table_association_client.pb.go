@@ -160,7 +160,7 @@ func (c *RouteTableAssociationClient) CreateRouteTableAssociation(ctx context.Co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*RouteTableAssociation](c.service, out), nil
+	return core.NewScopedOperation[*RouteTableAssociation](ctx, c.service, out), nil
 }
 
 // DeleteRouteTableAssociation removes a subnet's route table association. The subnet then has no
@@ -199,5 +199,5 @@ func (c *RouteTableAssociationClient) DeleteRouteTableAssociation(ctx context.Co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

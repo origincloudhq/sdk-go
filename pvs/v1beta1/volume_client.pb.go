@@ -155,7 +155,7 @@ func (c *VolumeClient) CreateVolume(ctx context.Context, req *CreateVolumeReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Volume](c.service, out), nil
+	return core.NewScopedOperation[*Volume](ctx, c.service, out), nil
 }
 
 // ImportVolume creates a volume whose initial content is a disk image the platform
@@ -188,7 +188,7 @@ func (c *VolumeClient) ImportVolume(ctx context.Context, req *ImportVolumeReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Volume](c.service, out), nil
+	return core.NewScopedOperation[*Volume](ctx, c.service, out), nil
 }
 
 // UpdateVolume changes a volume's size or tags. A larger `size_gib` grows the volume,
@@ -227,7 +227,7 @@ func (c *VolumeClient) UpdateVolume(ctx context.Context, req *UpdateVolumeReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Volume](c.service, out), nil
+	return core.NewScopedOperation[*Volume](ctx, c.service, out), nil
 }
 
 // DeleteVolume deletes a volume. It must not be attached, and none of its snapshots
@@ -264,5 +264,5 @@ func (c *VolumeClient) DeleteVolume(ctx context.Context, req *DeleteVolumeReques
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
