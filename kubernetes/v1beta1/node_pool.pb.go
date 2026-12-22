@@ -41,16 +41,19 @@ type NodePool_State int32
 const (
 	// Not set.
 	NodePool_STATE_UNSPECIFIED NodePool_State = 0
-	// Its first nodes are being launched.
+	// Its first nodes are being launched, or haven't all registered in the
+	// cluster yet; `state_reason` says how many are missing.
 	NodePool_PROVISIONING NodePool_State = 1
-	// It has its node count, and its nodes are in the cluster.
+	// It has its node count, and its nodes have registered in the cluster.
 	NodePool_RUNNING NodePool_State = 2
 	// Nodes are being added, removed or labelled; the nodes it keeps go on
-	// running workloads.
+	// running workloads. `state_reason` says how many aren't registered in
+	// the cluster yet.
 	NodePool_UPDATING NodePool_State = 3
 	// Being deleted.
 	NodePool_DELETING NodePool_State = 4
-	// Its nodes couldn't be launched or removed; `state_reason` says why.
+	// Its nodes couldn't be launched or removed, or 3 in a row didn't join
+	// the cluster within 20 minutes of their launch; `state_reason` says why.
 	// It can be deleted again.
 	NodePool_FAILED NodePool_State = 5
 )
@@ -203,7 +206,9 @@ type NodePool struct {
 	NodeTaints []*NodeTaint `protobuf:"bytes,9,rep,name=node_taints,json=nodeTaints,proto3" json:"node_taints,omitempty"`
 	// Where the node pool is in its lifecycle.
 	State NodePool_State `protobuf:"varint,10,opt,name=state,proto3,enum=origincloud.kubernetes.v1beta1.NodePool_State" json:"state,omitempty"`
-	// Why the node pool is `FAILED`; empty otherwise.
+	// Why the node pool is `FAILED`. While it is `PROVISIONING` or `UPDATING`,
+	// how many of its nodes aren't registered in the cluster yet, when any
+	// aren't. Empty otherwise.
 	StateReason string `protobuf:"bytes,11,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows. Tags are on the node pool, not on its nodes: they change
