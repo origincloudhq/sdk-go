@@ -154,7 +154,7 @@ func (c *VpnGatewayClient) CreateVpnGateway(ctx context.Context, req *CreateVpnG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpnGateway](c.service, out), nil
+	return core.NewScopedOperation[*VpnGateway](ctx, c.service, out), nil
 }
 
 // UpdateVpnGateway changes a VPN gateway's tags. The operation is done once the change is
@@ -192,7 +192,7 @@ func (c *VpnGatewayClient) UpdateVpnGateway(ctx context.Context, req *UpdateVpnG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*VpnGateway](c.service, out), nil
+	return core.NewScopedOperation[*VpnGateway](ctx, c.service, out), nil
 }
 
 // DeleteVpnGateway deletes a VPN gateway. Refused with `FAILED_PRECONDITION` while a VPN
@@ -230,5 +230,5 @@ func (c *VpnGatewayClient) DeleteVpnGateway(ctx context.Context, req *DeleteVpnG
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

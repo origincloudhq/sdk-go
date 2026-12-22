@@ -156,7 +156,7 @@ func (c *NetworkInterfaceClient) CreateNetworkInterface(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NetworkInterface](c.service, out), nil
+	return core.NewScopedOperation[*NetworkInterface](ctx, c.service, out), nil
 }
 
 // UpdateNetworkInterface changes a network interface's source-address check or tags, also while
@@ -195,7 +195,7 @@ func (c *NetworkInterfaceClient) UpdateNetworkInterface(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NetworkInterface](c.service, out), nil
+	return core.NewScopedOperation[*NetworkInterface](ctx, c.service, out), nil
 }
 
 // DeleteNetworkInterface deletes a network interface with its security group associations.
@@ -234,5 +234,5 @@ func (c *NetworkInterfaceClient) DeleteNetworkInterface(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

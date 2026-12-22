@@ -158,7 +158,7 @@ func (c *FloatingIpClient) CreateFloatingIp(ctx context.Context, req *CreateFloa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*FloatingIp](c.service, out), nil
+	return core.NewScopedOperation[*FloatingIp](ctx, c.service, out), nil
 }
 
 // UpdateFloatingIp changes a floating IP's tags. The operation is done once the change is
@@ -196,7 +196,7 @@ func (c *FloatingIpClient) UpdateFloatingIp(ctx context.Context, req *UpdateFloa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*FloatingIp](c.service, out), nil
+	return core.NewScopedOperation[*FloatingIp](ctx, c.service, out), nil
 }
 
 // DeleteFloatingIp releases a floating IP: its address goes back to the zone. Refused
@@ -234,5 +234,5 @@ func (c *FloatingIpClient) DeleteFloatingIp(ctx context.Context, req *DeleteFloa
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

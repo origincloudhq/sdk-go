@@ -161,7 +161,7 @@ func (c *RouteClient) CreateRoute(ctx context.Context, req *CreateRouteRequest) 
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Route](c.service, out), nil
+	return core.NewScopedOperation[*Route](ctx, c.service, out), nil
 }
 
 // DeleteRoute removes a route from its route table. A gateway endpoint's route is
@@ -201,5 +201,5 @@ func (c *RouteClient) DeleteRoute(ctx context.Context, req *DeleteRouteRequest) 
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

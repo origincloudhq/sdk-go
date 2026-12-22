@@ -110,7 +110,7 @@ func (s *Service) call(ctx context.Context, r Request, accept string) (answer, e
 		}
 	}
 	for attempt := 1; ; attempt++ {
-		got, err := s.send(ctx, r, body, accept)
+		got, err := s.sendWithToken(ctx, r, body, accept)
 		if err == nil {
 			return got, nil
 		}
@@ -131,9 +131,29 @@ func (s *Service) call(ctx context.Context, r Request, accept string) (answer, e
 	}
 }
 
-// send makes one attempt, and answers with the body of a 200 and its
-// media type.
-func (s *Service) send(ctx context.Context, r Request, body []byte, accept string) (answer, error) {
+// sendWithToken makes one attempt, with the consistency token of the scope
+// ctx carries, or else the client's. A scope's token the API refuses is
+// removed from it, and the attempt made again: the refusal comes before the
+// request does anything, so that is safe for any call.
+func (s *Service) sendWithToken(ctx context.Context, r Request, body []byte, accept string) (answer, error) {
+	scope := tokenScope(ctx)
+	if scope == nil {
+		return s.send(ctx, r, body, accept, &s.client.token, s.client.token.Token())
+	}
+	presented := scope.Token()
+	got, err := s.send(ctx, r, body, accept, scope, presented)
+	if presented == "" || !refusedToken(err) {
+		return got, err
+	}
+	scope.remove(presented)
+	// Empty, unless a concurrent call filled the scope again.
+	return s.send(ctx, r, body, accept, scope, scope.Token())
+}
+
+// send sends r once, presenting the consistency token presented and keeping
+// the one the answer carries in tokens, and answers with the body of a 200
+// and its media type.
+func (s *Service) send(ctx context.Context, r Request, body []byte, accept string, tokens *TokenScope, presented string) (answer, error) {
 	target := *s.base
 	target.RawPath = s.base.EscapedPath() + r.Path
 	path, err := url.PathUnescape(target.RawPath)
@@ -162,8 +182,8 @@ func (s *Service) send(ctx context.Context, r Request, body []byte, accept strin
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	if held := s.client.ConsistencyToken(); held != "" {
-		req.Header.Set(ConsistencyTokenHeader, held)
+	if presented != "" {
+		req.Header.Set(ConsistencyTokenHeader, presented)
 	}
 	resp, err := s.client.httpClient.Do(req)
 	if err != nil {
@@ -173,7 +193,7 @@ func (s *Service) send(ctx context.Context, r Request, body []byte, accept strin
 	// A failed mutation may still have applied a command: its token comes
 	// back either way.
 	if answered := resp.Header.Get(ConsistencyTokenHeader); answered != "" {
-		s.client.SetConsistencyToken(answered)
+		tokens.SetToken(answered)
 	}
 	// One byte more than the most, to tell a body cut off at the limit
 	// from one that ends there.

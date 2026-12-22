@@ -163,7 +163,7 @@ func (c *NetworkLoadBalancerClient) CreateNetworkLoadBalancer(ctx context.Contex
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NetworkLoadBalancer](c.service, out), nil
+	return core.NewScopedOperation[*NetworkLoadBalancer](ctx, c.service, out), nil
 }
 
 // UpdateNetworkLoadBalancer changes a network load balancer's tags. Its scheme and zonal parts never
@@ -201,7 +201,7 @@ func (c *NetworkLoadBalancerClient) UpdateNetworkLoadBalancer(ctx context.Contex
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*NetworkLoadBalancer](c.service, out), nil
+	return core.NewScopedOperation[*NetworkLoadBalancer](ctx, c.service, out), nil
 }
 
 // DeleteNetworkLoadBalancer deletes a network load balancer with its listeners. Its Floating IPs stay
@@ -239,7 +239,7 @@ func (c *NetworkLoadBalancerClient) DeleteNetworkLoadBalancer(ctx context.Contex
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // ListenerClient calls ListenerService.
@@ -385,7 +385,7 @@ func (c *ListenerClient) CreateListener(ctx context.Context, req *CreateListener
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Listener](c.service, out), nil
+	return core.NewScopedOperation[*Listener](ctx, c.service, out), nil
 }
 
 // UpdateListener changes a listener's target group and tags; its protocol and port
@@ -425,7 +425,7 @@ func (c *ListenerClient) UpdateListener(ctx context.Context, req *UpdateListener
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Listener](c.service, out), nil
+	return core.NewScopedOperation[*Listener](ctx, c.service, out), nil
 }
 
 // DeleteListener deletes a listener. The operation is done once the change is recorded.
@@ -461,5 +461,5 @@ func (c *ListenerClient) DeleteListener(ctx context.Context, req *DeleteListener
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

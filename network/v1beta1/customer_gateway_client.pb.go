@@ -158,7 +158,7 @@ func (c *CustomerGatewayClient) CreateCustomerGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*CustomerGateway](c.service, out), nil
+	return core.NewScopedOperation[*CustomerGateway](ctx, c.service, out), nil
 }
 
 // UpdateCustomerGateway changes a customer gateway's display name and tags. The operation is
@@ -196,7 +196,7 @@ func (c *CustomerGatewayClient) UpdateCustomerGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*CustomerGateway](c.service, out), nil
+	return core.NewScopedOperation[*CustomerGateway](ctx, c.service, out), nil
 }
 
 // DeleteCustomerGateway deletes a customer gateway. Refused with `FAILED_PRECONDITION` while a
@@ -234,5 +234,5 @@ func (c *CustomerGatewayClient) DeleteCustomerGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

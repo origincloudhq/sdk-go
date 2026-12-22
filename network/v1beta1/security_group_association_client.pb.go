@@ -158,7 +158,7 @@ func (c *SecurityGroupAssociationClient) CreateSecurityGroupAssociation(ctx cont
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*SecurityGroupAssociation](c.service, out), nil
+	return core.NewScopedOperation[*SecurityGroupAssociation](ctx, c.service, out), nil
 }
 
 // DeleteSecurityGroupAssociation removes a security group from a network interface. Without any, the
@@ -197,5 +197,5 @@ func (c *SecurityGroupAssociationClient) DeleteSecurityGroupAssociation(ctx cont
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

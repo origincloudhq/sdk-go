@@ -157,7 +157,7 @@ func (c *SecurityGroupClient) CreateSecurityGroup(ctx context.Context, req *Crea
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*SecurityGroup](c.service, out), nil
+	return core.NewScopedOperation[*SecurityGroup](ctx, c.service, out), nil
 }
 
 // UpdateSecurityGroup changes a security group's tags. The operation is done once the change
@@ -195,7 +195,7 @@ func (c *SecurityGroupClient) UpdateSecurityGroup(ctx context.Context, req *Upda
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*SecurityGroup](c.service, out), nil
+	return core.NewScopedOperation[*SecurityGroup](ctx, c.service, out), nil
 }
 
 // DeleteSecurityGroup deletes a security group with its rules. Refused for a group the
@@ -234,5 +234,5 @@ func (c *SecurityGroupClient) DeleteSecurityGroup(ctx context.Context, req *Dele
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

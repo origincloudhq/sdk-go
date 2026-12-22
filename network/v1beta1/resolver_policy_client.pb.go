@@ -156,7 +156,7 @@ func (c *ResolverPolicyClient) CreateResolverPolicy(ctx context.Context, req *Cr
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*ResolverPolicy](c.service, out), nil
+	return core.NewScopedOperation[*ResolverPolicy](ctx, c.service, out), nil
 }
 
 // UpdateResolverPolicy changes a resolver policy's relay settings or tags. The operation is done
@@ -195,7 +195,7 @@ func (c *ResolverPolicyClient) UpdateResolverPolicy(ctx context.Context, req *Up
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*ResolverPolicy](c.service, out), nil
+	return core.NewScopedOperation[*ResolverPolicy](ctx, c.service, out), nil
 }
 
 // DeleteResolverPolicy deletes a resolver policy. Refused for the project's default policy and
@@ -233,7 +233,7 @@ func (c *ResolverPolicyClient) DeleteResolverPolicy(ctx context.Context, req *De
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // SetDefaultResolverPolicy makes a resolver policy the project's default in its region, in place of
@@ -269,5 +269,5 @@ func (c *ResolverPolicyClient) SetDefaultResolverPolicy(ctx context.Context, req
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*ResolverPolicy](c.service, out), nil
+	return core.NewScopedOperation[*ResolverPolicy](ctx, c.service, out), nil
 }

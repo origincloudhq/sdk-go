@@ -163,7 +163,7 @@ func (c *InstanceClient) CreateInstance(ctx context.Context, req *CreateInstance
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
 // LaunchInstance launches an instance from a recipe: the instance it describes, with a
@@ -207,7 +207,7 @@ func (c *InstanceClient) LaunchInstance(ctx context.Context, req *LaunchInstance
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
 // UpdateInstance changes an instance's type, tags or service account. A new
@@ -252,7 +252,7 @@ func (c *InstanceClient) UpdateInstance(ctx context.Context, req *UpdateInstance
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
 // DeleteInstance terminates an instance: its guest is stopped for good, its network
@@ -294,7 +294,7 @@ func (c *InstanceClient) DeleteInstance(ctx context.Context, req *DeleteInstance
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // StartInstance starts a `STOPPED` or `FAILED` instance. It keeps its name, its
@@ -331,7 +331,7 @@ func (c *InstanceClient) StartInstance(ctx context.Context, req *StartInstanceRe
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
 // StopInstance stops a running instance: its guest is shut down, and it keeps its
@@ -366,7 +366,7 @@ func (c *InstanceClient) StopInstance(ctx context.Context, req *StopInstanceRequ
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
 // GetInstanceUserData returns an instance's user data: what cloud-init in the guest reads at
@@ -442,5 +442,5 @@ func (c *InstanceClient) SetInstanceUserData(ctx context.Context, req *SetInstan
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Instance](c.service, out), nil
+	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }

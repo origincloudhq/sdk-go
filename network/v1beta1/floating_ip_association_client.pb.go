@@ -158,7 +158,7 @@ func (c *FloatingIpAssociationClient) CreateFloatingIpAssociation(ctx context.Co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*FloatingIpAssociation](c.service, out), nil
+	return core.NewScopedOperation[*FloatingIpAssociation](ctx, c.service, out), nil
 }
 
 // DeleteFloatingIpAssociation removes a floating IP's association: the address reaches nothing, and
@@ -198,5 +198,5 @@ func (c *FloatingIpAssociationClient) DeleteFloatingIpAssociation(ctx context.Co
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

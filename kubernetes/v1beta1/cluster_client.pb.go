@@ -155,7 +155,7 @@ func (c *ClusterClient) CreateCluster(ctx context.Context, req *CreateClusterReq
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*Cluster](c.service, out), nil
+	return core.NewScopedOperation[*Cluster](ctx, c.service, out), nil
 }
 
 // UpdateCluster changes a cluster's tags, its endpoint allow-list, or both. Needs
@@ -238,7 +238,7 @@ func (c *ClusterClient) DeleteCluster(ctx context.Context, req *DeleteClusterReq
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
 
 // GetBreakGlassCredentials issues break-glass credentials: a kubeconfig that signs in to the

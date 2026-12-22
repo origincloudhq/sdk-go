@@ -156,7 +156,7 @@ func (c *InternetGatewayClient) CreateInternetGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*InternetGateway](c.service, out), nil
+	return core.NewScopedOperation[*InternetGateway](ctx, c.service, out), nil
 }
 
 // UpdateInternetGateway changes an internet gateway's tags. The operation is done once the
@@ -194,7 +194,7 @@ func (c *InternetGatewayClient) UpdateInternetGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*InternetGateway](c.service, out), nil
+	return core.NewScopedOperation[*InternetGateway](ctx, c.service, out), nil
 }
 
 // DeleteInternetGateway deletes an internet gateway, which cuts the VPC off from the internet.
@@ -232,5 +232,5 @@ func (c *InternetGatewayClient) DeleteInternetGateway(ctx context.Context, req *
 	}, out); err != nil {
 		return nil, err
 	}
-	return core.NewOperation[*emptypb.Empty](c.service, out), nil
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }

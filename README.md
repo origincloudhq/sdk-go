@@ -210,7 +210,9 @@ their next call.
   client fills in an empty request id, so a retried create never creates twice.
 - **Read-your-writes.** The client keeps the consistency token each write
   answers with and sends it with later calls, so a read right after a write, or
-  after waiting on an operation, always sees it.
+  after waiting on an operation, always sees it. A program that keeps a token
+  per object, such as between runs, gives that object's calls a
+  `core.TokenScope` (`core.WithTokenScope`) instead.
 - **Pages.** Each list method has an `All...` counterpart that iterates over
   every page.
 - **Files.** A method that answers with a file rather than JSON, such as a

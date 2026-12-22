@@ -7,11 +7,10 @@ import (
 	"net/url"
 	"os"
 	"strings"
-	"sync"
 )
 
 // Version is this SDK's version, sent in the User-Agent header.
-const Version = "0.130.0"
+const Version = "0.131.0"
 
 const (
 	envRegion = "ORIGINCLOUD_REGION"
@@ -30,8 +29,8 @@ type Client struct {
 	userAgent   string
 	maxAttempts int
 
-	mu    sync.Mutex
-	token string
+	// The token of the calls whose context carries no scope of their own.
+	token TokenScope
 }
 
 // An Option configures a [Client].
@@ -182,19 +181,12 @@ func (c *Client) Service(shortcode string, regional bool) *Service {
 
 // ConsistencyToken returns the consistency token the client holds: the
 // one the last mutation or finished operation answered with, or empty
-// before any. Hand it to [Client.SetConsistencyToken] of a client in
+// before any. Calls with a scope of their own ([WithTokenScope]) leave it
+// alone. Hand it to [Client.SetConsistencyToken] of a client in
 // another process for its reads to show this client's writes.
-func (c *Client) ConsistencyToken() string {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.token
-}
+func (c *Client) ConsistencyToken() string { return c.token.Token() }
 
 // SetConsistencyToken replaces the consistency token the client sends with
 // its calls. The API merges a mutation's position into the token the
 // mutation presented, so a client keeps every write it made since.
-func (c *Client) SetConsistencyToken(token string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.token = token
-}
+func (c *Client) SetConsistencyToken(token string) { c.token.SetToken(token) }
