@@ -203,8 +203,11 @@ type PrincipalKind int
 const (
 	// PrincipalUser is a user: //iam.origincloudapis.eu/users/{user}.
 	PrincipalUser PrincipalKind = iota + 1
-	// PrincipalServiceAccount is an organization's service account:
-	// //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}.
+	// PrincipalServiceAccount is an organization's or a project's service
+	// account:
+	// //iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}
+	// or
+	// //iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}.
 	PrincipalServiceAccount
 	// PrincipalServiceAgent is a service agent, a platform service acting
 	// in a customer's project: //iam.origincloudapis.eu/serviceAgents/{service_agent}.
@@ -214,14 +217,32 @@ const (
 	PrincipalService
 )
 
+// A ServiceAccountParentKind is the kind of a [ServiceAccountParent].
+type ServiceAccountParentKind int
+
+// The kinds of parent a service account has.
+const (
+	// ServiceAccountParentOrganization is an organization.
+	ServiceAccountParentOrganization ServiceAccountParentKind = iota + 1
+	// ServiceAccountParentProject is a project.
+	ServiceAccountParentProject
+)
+
+// ServiceAccountParent is where a service account belongs.
+type ServiceAccountParent struct {
+	Kind ServiceAccountParentKind
+	// ID is the organization's or project's id.
+	ID string
+}
+
 // A Principal is who acts: a member of a role binding, or the actor of an
 // audit entry. An organisation acting on its own has no full name yet, and
 // so no kind.
 type Principal struct {
 	Kind PrincipalKind
-	// Organization is a service account's organization; empty for the
-	// other kinds.
-	Organization string
+	// Parent is a service account's parent; the zero value for the other
+	// kinds.
+	Parent ServiceAccountParent
 	// ID is the user's, service account's, service agent's or service's
 	// id.
 	ID string
@@ -237,13 +258,19 @@ func (n FullName) Principal() (Principal, bool) {
 	case len(s) == 2 && s[0] == "users":
 		return Principal{Kind: PrincipalUser, ID: s[1]}, true
 	case len(s) == 4 && s[0] == "organizations" && s[2] == "serviceAccounts":
-		return Principal{Kind: PrincipalServiceAccount, Organization: s[1], ID: s[3]}, true
+		return serviceAccount(ServiceAccountParentOrganization, s[1], s[3]), true
+	case len(s) == 4 && s[0] == "projects" && s[2] == "serviceAccounts":
+		return serviceAccount(ServiceAccountParentProject, s[1], s[3]), true
 	case len(s) == 2 && s[0] == "serviceAgents":
 		return Principal{Kind: PrincipalServiceAgent, ID: s[1]}, true
 	case len(s) == 2 && s[0] == "services":
 		return Principal{Kind: PrincipalService, ID: s[1]}, true
 	}
 	return Principal{}, false
+}
+
+func serviceAccount(kind ServiceAccountParentKind, parent, id string) Principal {
+	return Principal{Kind: PrincipalServiceAccount, Parent: ServiceAccountParent{Kind: kind, ID: parent}, ID: id}
 }
 
 // FullName returns the principal's full name.
@@ -254,8 +281,17 @@ func (p Principal) FullName() (FullName, error) {
 	case PrincipalUser:
 		relative = "users/" + p.ID
 	case PrincipalServiceAccount:
-		relative = "organizations/" + p.Organization + "/serviceAccounts/" + p.ID
-		parts = append(parts, p.Organization)
+		var collection string
+		switch p.Parent.Kind {
+		case ServiceAccountParentOrganization:
+			collection = "organizations"
+		case ServiceAccountParentProject:
+			collection = "projects"
+		default:
+			return FullName{}, fmt.Errorf("origincloud: %d is no kind of service account parent", p.Parent.Kind)
+		}
+		relative = collection + "/" + p.Parent.ID + "/serviceAccounts/" + p.ID
+		parts = append(parts, p.Parent.ID)
 	case PrincipalServiceAgent:
 		relative = "serviceAgents/" + p.ID
 	case PrincipalService:

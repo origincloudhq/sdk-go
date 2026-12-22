@@ -115,8 +115,12 @@ func main() {
 ### Impersonating a service account
 
 A person can act as a service account with narrower rights than their own,
-such as a deploy account, instead of with every permission they hold. Name the
-account by its full name in `ORIGINCLOUD_IMPERSONATE_SERVICE_ACCOUNT`, or with
+such as a deploy account, instead of with every permission they hold. The
+account is an organization's
+(`//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`)
+or a project's
+(`//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`).
+Name it by its full name in `ORIGINCLOUD_IMPERSONATE_SERVICE_ACCOUNT`, or with
 `core.WithImpersonateServiceAccount`, which overrides the variable (an empty
 name impersonates no one):
 
