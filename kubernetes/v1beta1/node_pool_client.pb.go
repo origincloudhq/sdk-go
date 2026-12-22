@@ -121,8 +121,8 @@ func (c *NodePoolClient) AllNodePools(ctx context.Context, req *ListNodePoolsReq
 // CreateNodePool creates a node pool in a cluster. Needs `kubernetes.node_pool.create`
 // on the cluster. Its nodes are instances in the cluster's project and
 // count against its compute quotas. The node pool is `PROVISIONING` at
-// once; the operation is done once it is `RUNNING`, with its nodes
-// joined, or failed once it is `FAILED`.
+// once; the operation is done once it is `RUNNING`, with every node
+// registered in the cluster, or failed once it is `FAILED`.
 //
 // It answers with an operation to wait on, whose result is the NodePool.
 func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePoolRequest) (*core.Operation[*NodePool], error) {
@@ -162,7 +162,8 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 // UpdateNodePool changes a node pool's node count, its nodes' labels or its tags. Needs
 // `kubernetes.node_pool.update` on the node pool. The node pool is
 // `UPDATING` while its nodes are added, removed or labelled; the
-// operation is done once it is `RUNNING` again.
+// operation is done once it is `RUNNING` again, with every node registered
+// in the cluster, or failed once it is `FAILED`.
 //
 // It answers with an operation to wait on, whose result is the NodePool.
 func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePoolRequest) (*core.Operation[*NodePool], error) {
