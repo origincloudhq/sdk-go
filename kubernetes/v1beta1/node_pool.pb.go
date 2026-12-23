@@ -46,9 +46,10 @@ const (
 	NodePool_PROVISIONING NodePool_State = 1
 	// It has its node count, and its nodes have registered in the cluster.
 	NodePool_RUNNING NodePool_State = 2
-	// Nodes are being added, removed or labelled; the nodes it keeps go on
-	// running workloads. `state_reason` says how many aren't registered in
-	// the cluster yet.
+	// Nodes are being added, removed, labelled or upgraded; the nodes it
+	// keeps go on running workloads. `state_reason` says how many aren't
+	// registered in the cluster yet, how far an upgrade is, or why it is
+	// paused.
 	NodePool_UPDATING NodePool_State = 3
 	// Being deleted.
 	NodePool_DELETING NodePool_State = 4
@@ -208,7 +209,8 @@ type NodePool struct {
 	State NodePool_State `protobuf:"varint,10,opt,name=state,proto3,enum=origincloud.kubernetes.v1beta1.NodePool_State" json:"state,omitempty"`
 	// Why the node pool is `FAILED`. While it is `PROVISIONING` or `UPDATING`,
 	// how many of its nodes aren't registered in the cluster yet, when any
-	// aren't. Empty otherwise.
+	// aren't, and during an upgrade how many run the new version, or the node
+	// and the cause that pause it. Empty otherwise.
 	StateReason string `protobuf:"bytes,11,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows. Tags are on the node pool, not on its nodes: they change
@@ -226,6 +228,12 @@ type NodePool struct {
 	// supports; a create with another is refused with `BAD_REQUEST`, and one
 	// that is newer than the cluster's, or more than one minor version older,
 	// with `FAILED_PRECONDITION`.
+	//
+	// An update to a newer one upgrades the nodes one by one, by one minor
+	// version at a time and up to the cluster's; an older one, one newer than
+	// the cluster's and one that skips a minor version are refused with
+	// `FAILED_PRECONDITION`. While the nodes are upgraded, this is the version
+	// they are upgraded to.
 	KubernetesVersion string `protobuf:"bytes,15,opt,name=kubernetes_version,json=kubernetesVersion,proto3" json:"kubernetes_version,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -670,8 +678,9 @@ type UpdateNodePoolRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The node pool, by its name, with the fields to change.
 	NodePool *NodePool `protobuf:"bytes,1,opt,name=node_pool,json=nodePool,proto3" json:"node_pool,omitempty"`
-	// The fields to change: any of `node_count`, `node_labels` and `tags`.
-	// `*` is all three.
+	// The fields to change: any of `kubernetes_version`, `node_count`,
+	// `node_labels` and `tags`. `*` is all four, but leaves the version as it
+	// is when `node_pool` has none.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of changing the node pool again.
@@ -791,7 +800,7 @@ var File_origincloud_kubernetes_v1beta1_node_pool_proto protoreflect.FileDescrip
 
 const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/kubernetes/v1beta1/node_pool.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xc2\n" +
+	".origincloud/kubernetes/v1beta1/node_pool.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xc1\n" +
 	"\n" +
 	"\bNodePool\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12>\n" +
@@ -818,8 +827,8 @@ const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"createTime\x12$\n" +
 	"\acreator\x18\x0e \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
-	"\x01*R\acreator\x124\n" +
-	"\x12kubernetes_version\x18\x0f \x01(\tB\x05\xe2A\x02\x01\x05R\x11kubernetesVersion\x1a=\n" +
+	"\x01*R\acreator\x123\n" +
+	"\x12kubernetes_version\x18\x0f \x01(\tB\x04\xe2A\x01\x01R\x11kubernetesVersion\x1a=\n" +
 	"\x0fNodeLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +

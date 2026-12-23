@@ -159,11 +159,20 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
 }
 
-// UpdateNodePool changes a node pool's node count, its nodes' labels or its tags. Needs
-// `kubernetes.node_pool.update` on the node pool. The node pool is
-// `UPDATING` while its nodes are added, removed or labelled; the
-// operation is done once it is `RUNNING` again, with every node registered
-// in the cluster, or failed once it is `FAILED`.
+// UpdateNodePool changes a node pool's Kubernetes version, its node count, its nodes'
+// labels or its tags. Needs `kubernetes.node_pool.update` on the node pool.
+// The node pool is `UPDATING` while its nodes are added, removed, labelled
+// or upgraded; the operation is done once it is `RUNNING` again, with every
+// node registered in the cluster, or failed once it is `FAILED`.
+//
+// A new `kubernetes_version` upgrades the nodes one by one: a node of the
+// new version is launched beyond the node count, and once it is ready in
+// the cluster, one old node is drained and its instance deleted. When a
+// drain takes longer than 15 minutes, a new node isn't ready in time or
+// can't be launched, the upgrade pauses: the operation fails with
+// `FAILED_PRECONDITION`, the node pool stays `UPDATING`, `state_reason`
+// says what holds it up, and no further node is replaced. It goes on by
+// itself once the cause is resolved. An upgrade can't be undone.
 //
 // It answers with an operation to wait on, whose result is the NodePool.
 func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePoolRequest) (*core.Operation[*NodePool], error) {
