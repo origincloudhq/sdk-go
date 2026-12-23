@@ -1052,7 +1052,7 @@ type DecryptRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The key the ciphertext was made with.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// What Encrypt or GenerateDataKey returned as `ciphertext`.
+	// The ciphertext Encrypt or GenerateDataKey returned.
 	Ciphertext []byte `protobuf:"bytes,2,opt,name=ciphertext,proto3" json:"ciphertext,omitempty"`
 	// The encryption context the ciphertext was made with.
 	EncryptionContext map[string]string `protobuf:"bytes,3,rep,name=encryption_context,json=encryptionContext,proto3" json:"encryption_context,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -1293,13 +1293,12 @@ type SignRequest struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The data to sign, at most 64 KiB.
 	Data []byte `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
-	// The full name of the version of `name` to sign with,
-	// `//kms.origincloudapis.eu/{name}/versions/{version}`.
-	// Without it, the key's primary version signs. Name it when the
-	// signature's verifiers must know the version before the signature
-	// exists, for example a token whose header names its key: the primary
-	// can change between reading it and signing. Refused with `BAD_REQUEST`
-	// for a version of another key or a destroyed version.
+	// The version of the key to sign with. Without it, the key's primary
+	// version signs. GetKey returns the full name of each version. Name one
+	// when the signature's verifiers must know the version before the
+	// signature exists, for example a token whose header names its key: the
+	// primary can change between reading it and signing. Refused with
+	// `BAD_REQUEST` for a version of another key or a destroyed version.
 	KeyVersion    string `protobuf:"bytes,3,opt,name=key_version,json=keyVersion,proto3" json:"key_version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1415,8 +1414,7 @@ func (x *SignResponse) GetKeyVersion() string {
 // The request for GetPublicKey.
 type GetPublicKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The public key to return: a key version's name followed by
-	// `/publicKey`.
+	// The public key to return: that of a key version.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -36,7 +36,7 @@ func (c *GrantClient) Service() *core.Service {
 	return c.service
 }
 
-// GetGrant returns a grant that hasn't expired; an expired one is `NOT_FOUND`. A
+// GetGrant returns a grant that hasn't expired. An expired one is `NOT_FOUND`. A
 // grant made moments ago may be refused with `SERVICE_UNAVAILABLE`,
 // retryable, until its zone's change arrives. Needs `kms.grant.get` on
 // the key.
@@ -126,7 +126,7 @@ func (c *GrantClient) AllGrants(ctx context.Context, req *ListGrantsRequest) ite
 	}
 }
 
-// CreateGrant makes a grant on an `ENCRYPT_DECRYPT` key for one host, refused with
+// CreateGrant makes a grant on an `ENCRYPT_DECRYPT` key for one host. Refused with
 // `BAD_REQUEST` for a key of another purpose, a host that isn't one of
 // the region's, an empty encryption context, or a `ttl` outside 1 to 60
 // minutes, with `CONFLICT` for a key that isn't enabled, and with
@@ -194,7 +194,7 @@ func (c *GrantClient) RenewGrant(ctx context.Context, req *RenewGrantRequest) (*
 	return out, nil
 }
 
-// DeleteGrant ends a grant before it expires: from then on it opens nothing. Needs
+// DeleteGrant ends a grant before it expires. From then on it opens nothing. Needs
 // `kms.grant.delete` on the key.
 func (c *GrantClient) DeleteGrant(ctx context.Context, req *DeleteGrantRequest) (*emptypb.Empty, error) {
 	if req.GetRequestId() == "" {
