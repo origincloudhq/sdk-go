@@ -15,8 +15,8 @@ import (
 
 // ClusterClient calls ClusterService.
 //
-// Kubernetes clusters: creating, reading, listing, tagging and deleting
-// them.
+// Kubernetes clusters: creating, reading, listing, tagging, upgrading and
+// deleting them.
 type ClusterClient struct {
 	service *core.Service
 }
@@ -158,10 +158,20 @@ func (c *ClusterClient) CreateCluster(ctx context.Context, req *CreateClusterReq
 	return core.NewScopedOperation[*Cluster](ctx, c.service, out), nil
 }
 
-// UpdateCluster changes a cluster's tags, its endpoint allow-list, or both. Needs
-// `kubernetes.cluster.update` on the cluster. The cluster answers with
-// the change at once. A `DELETING` cluster changes no more, and a
-// `FAILED` one keeps its endpoint allow-list.
+// UpdateCluster changes a cluster's tags, its endpoint allow-list, its Kubernetes
+// version, or any of them together. Needs `kubernetes.cluster.update` on
+// the cluster. The cluster answers with the change at once. A `DELETING`
+// cluster changes no more, and a `FAILED` one keeps its endpoint
+// allow-list.
+//
+// A new `kubernetes_version` upgrades the control plane: the cluster is
+// `UPDATING`, its API answering, until all of the control plane runs the
+// new version, then `RUNNING`. An upgrade goes to the next minor version
+// only, and can't be undone. It is refused with `FAILED_PRECONDITION` for
+// a version that skips a minor version or is older than the cluster's,
+// for a cluster that isn't `RUNNING`, and while a node pool runs a version
+// older than the cluster's: upgrade the control plane first, then each
+// node pool, before the next upgrade. The nodes keep their version.
 func (c *ClusterClient) UpdateCluster(ctx context.Context, req *UpdateClusterRequest) (*Cluster, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*UpdateClusterRequest)
