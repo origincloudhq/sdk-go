@@ -166,14 +166,13 @@ func (c *KeyClient) CreateKey(ctx context.Context, req *CreateKeyRequest) (*Key,
 	return out, nil
 }
 
-// UpdateKey enables or disables a key, or changes its tags: `state` and `tags` are
+// UpdateKey enables or disables a key, or changes its tags. `state` and `tags` are
 // the fields it changes. A disabled key refuses every operation but
 // GetPublicKey with `CONFLICT` until it is enabled again. Setting the
 // state or the tags the key has already succeeds and changes nothing. A
 // deleted key can't be changed: undelete it first. A key the platform
 // manages (`platform_managed`) is refused with `FORBIDDEN`, even when the
-// request would change nothing. Needs
-// `kms.key.update` on the key.
+// request would change nothing. Needs `kms.key.update` on the key.
 func (c *KeyClient) UpdateKey(ctx context.Context, req *UpdateKeyRequest) (*Key, error) {
 	if req.GetRequestId() == "" {
 		req = proto.Clone(req).(*UpdateKeyRequest)
@@ -208,7 +207,7 @@ func (c *KeyClient) UpdateKey(ctx context.Context, req *UpdateKeyRequest) (*Key,
 	return out, nil
 }
 
-// DeleteKey deletes a key: it becomes `DELETED` at once, refuses every operation
+// DeleteKey deletes a key. It becomes `DELETED` at once, refuses every operation
 // but GetPublicKey, and its material is destroyed at `purge_time`, after
 // `destroy_delay`. Until then UndeleteKey restores it, disabled. After it,
 // nothing it encrypted can ever be decrypted again. Deleting a deleted key
@@ -247,7 +246,7 @@ func (c *KeyClient) DeleteKey(ctx context.Context, req *DeleteKeyRequest) (*Key,
 	return out, nil
 }
 
-// UndeleteKey restores a deleted key whose material isn't destroyed yet: it becomes
+// UndeleteKey restores a deleted key whose material isn't destroyed yet. It becomes
 // `DISABLED`, to be enabled with UpdateKey. Refused with `CONFLICT` for a
 // key that isn't deleted, or whose `purge_time` has passed, and with
 // `FORBIDDEN` for a key the platform manages. Needs `kms.key.undelete` on
@@ -281,7 +280,7 @@ func (c *KeyClient) UndeleteKey(ctx context.Context, req *UndeleteKeyRequest) (*
 	return out, nil
 }
 
-// RotateKey adds a new version to a key and makes it the primary: new ciphertexts
+// RotateKey adds a new version to a key and makes it the primary. New ciphertexts
 // and signatures use it, and every earlier version still decrypts and
 // its public key stays readable. Refused with `CONFLICT` for a key that
 // isn't enabled, and with `FORBIDDEN` for a key the platform manages.
@@ -315,8 +314,8 @@ func (c *KeyClient) RotateKey(ctx context.Context, req *RotateKeyRequest) (*Key,
 	return out, nil
 }
 
-// RetireEncryptionContext retires an encryption context on a key the platform manages, for good:
-// from then on every zone refuses Encrypt, Decrypt and GenerateDataKey
+// RetireEncryptionContext retires an encryption context on a key the platform manages, for good.
+// From then on every zone refuses Encrypt, Decrypt and GenerateDataKey
 // under exactly that context, and the making, renewal and use of a grant
 // constrained to it, each with `FORBIDDEN`. A ciphertext made under it,
 // wherever a copy of it is kept, never decrypts again. Only the platform
@@ -355,12 +354,12 @@ func (c *KeyClient) RetireEncryptionContext(ctx context.Context, req *RetireEncr
 	return out, nil
 }
 
-// Encrypt encrypts up to 64 KiB with an `ENCRYPT_DECRYPT` key's primary version,
-// bound to the encryption context. For more data, encrypt it yourself
-// with a data key from GenerateDataKey. Refused with `CONFLICT` for a key
-// that isn't enabled, with `BAD_REQUEST` for a signing key, and with
-// `FORBIDDEN` under a context retired on the key. Needs `kms.key.encrypt`
-// on the key.
+// Encrypt encrypts up to 64 KiB with an `ENCRYPT_DECRYPT` key. The key's primary
+// version encrypts, and the ciphertext is bound to the encryption context.
+// For more data, encrypt it yourself with a data key from GenerateDataKey.
+// Refused with `CONFLICT` for a key that isn't enabled, with `BAD_REQUEST`
+// for a signing key, and with `FORBIDDEN` under a context retired on the
+// key. Needs `kms.key.encrypt` on the key.
 func (c *KeyClient) Encrypt(ctx context.Context, req *EncryptRequest) (*EncryptResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -385,12 +384,12 @@ func (c *KeyClient) Encrypt(ctx context.Context, req *EncryptRequest) (*EncryptR
 	return out, nil
 }
 
-// Decrypt decrypts a ciphertext Encrypt or GenerateDataKey made with this key,
-// given the same encryption context. Refused with `BAD_REQUEST` for a
-// ciphertext that doesn't decrypt under this key and context, with
-// `CONFLICT` for a key that isn't enabled, and with `FORBIDDEN` under a
-// context retired on the key, whatever the ciphertext. Needs
-// `kms.key.decrypt` on the key.
+// Decrypt decrypts a ciphertext Encrypt or GenerateDataKey made with this key. It
+// takes the same encryption context the ciphertext was made with. Refused
+// with `BAD_REQUEST` for a ciphertext that doesn't decrypt under this key
+// and context, with `CONFLICT` for a key that isn't enabled, and with
+// `FORBIDDEN` under a context retired on the key, whatever the ciphertext.
+// Needs `kms.key.decrypt` on the key.
 func (c *KeyClient) Decrypt(ctx context.Context, req *DecryptRequest) (*DecryptResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
@@ -415,11 +414,11 @@ func (c *KeyClient) Decrypt(ctx context.Context, req *DecryptRequest) (*DecryptR
 	return out, nil
 }
 
-// GenerateDataKey returns a new random 256-bit data key, in plaintext and encrypted under
-// an `ENCRYPT_DECRYPT` key's primary version with the encryption context.
-// Encrypt your data with the plaintext, keep only the ciphertext beside
-// it, and recover the data key with Decrypt when you need it. Refused
-// with `FORBIDDEN` under a context retired on the key. Needs
+// GenerateDataKey returns a new random 256-bit data key, in plaintext and encrypted. An
+// `ENCRYPT_DECRYPT` key's primary version encrypts it, with the encryption
+// context. Encrypt your data with the plaintext, keep only the ciphertext
+// beside it, and recover the data key with Decrypt when you need it.
+// Refused with `FORBIDDEN` under a context retired on the key. Needs
 // `kms.key.generate_data_key` on the key.
 func (c *KeyClient) GenerateDataKey(ctx context.Context, req *GenerateDataKeyRequest) (*GenerateDataKeyResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
@@ -445,11 +444,11 @@ func (c *KeyClient) GenerateDataKey(ctx context.Context, req *GenerateDataKeyReq
 	return out, nil
 }
 
-// Sign signs up to 64 KiB with a signing key's primary version, or the
-// version `key_version` names. ECDSA hashes
-// the data with SHA-256 itself: send the data, not a digest. Refused with
-// `CONFLICT` for a key that isn't enabled, and with `BAD_REQUEST` for an
-// `ENCRYPT_DECRYPT` key. Needs `kms.key.sign` on the key.
+// Sign signs up to 64 KiB with a signing key. The key's primary version signs,
+// or the version `key_version` names. ECDSA hashes the data with SHA-256
+// itself: send the data, not a digest. Refused with `CONFLICT` for a key
+// that isn't enabled, and with `BAD_REQUEST` for an `ENCRYPT_DECRYPT` key.
+// Needs `kms.key.sign` on the key.
 func (c *KeyClient) Sign(ctx context.Context, req *SignRequest) (*SignResponse, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "kms")
 	if err != nil {
