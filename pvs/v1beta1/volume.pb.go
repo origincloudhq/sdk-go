@@ -226,7 +226,8 @@ type Volume struct {
 	State Volume_State `protobuf:"varint,6,opt,name=state,proto3,enum=origincloud.pvs.v1beta1.Volume_State" json:"state,omitempty"`
 	// Why the volume is in `ERROR`; empty otherwise.
 	StateReason string `protobuf:"bytes,7,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
-	// When `state` is `IN_USE`, the id of the volume attachment holding it.
+	// When `state` is `IN_USE`, the full name of the volume attachment holding
+	// it, a child of the instance it is attached to.
 	Attachment string `protobuf:"bytes,8,opt,name=attachment,proto3" json:"attachment,omitempty"`
 	// Where the last resize is.
 	ResizeState Volume_ResizeState `protobuf:"varint,9,opt,name=resize_state,json=resizeState,proto3,enum=origincloud.pvs.v1beta1.Volume_ResizeState" json:"resize_state,omitempty"`
@@ -919,7 +920,8 @@ var File_origincloud_pvs_v1beta1_volume_proto protoreflect.FileDescriptor
 
 const file_origincloud_pvs_v1beta1_volume_proto_rawDesc = "" +
 	"\n" +
-	"$origincloud/pvs/v1beta1/volume.proto\x12\x17origincloud.pvs.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xfa\t\n" +
+	"$origincloud/pvs/v1beta1/volume.proto\x12\x17origincloud.pvs.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xaa\n" +
+	"\n" +
 	"\x06Volume\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1f\n" +
 	"\bsize_gib\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\asizeGib\x12R\n" +
@@ -928,9 +930,10 @@ const file_origincloud_pvs_v1beta1_volume_proto_rawDesc = "" +
 	"\x0fsource_snapshot\x18\x05 \x01(\tB)\xe2A\x02\x05\x01\xfaA!\n" +
 	"\x1fpvs.origincloudapis.eu/SnapshotR\x0esourceSnapshot\x12A\n" +
 	"\x05state\x18\x06 \x01(\x0e2%.origincloud.pvs.v1beta1.Volume.StateB\x04\xe2A\x01\x03R\x05state\x12'\n" +
-	"\fstate_reason\x18\a \x01(\tB\x04\xe2A\x01\x03R\vstateReason\x12$\n" +
+	"\fstate_reason\x18\a \x01(\tB\x04\xe2A\x01\x03R\vstateReason\x12T\n" +
 	"\n" +
-	"attachment\x18\b \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"attachment\x18\b \x01(\tB4\xe2A\x01\x03\xfaA-\n" +
+	"+compute.origincloudapis.eu/VolumeAttachmentR\n" +
 	"attachment\x12T\n" +
 	"\fresize_state\x18\t \x01(\x0e2+.origincloud.pvs.v1beta1.Volume.ResizeStateB\x04\xe2A\x01\x03R\vresizeState\x12)\n" +
 	"\rresize_reason\x18\n" +
