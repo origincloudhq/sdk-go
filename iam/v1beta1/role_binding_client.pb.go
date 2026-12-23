@@ -45,6 +45,8 @@ import (
 //     account, which must exist and be enabled.
 //   - `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`:
 //     one of the organization's own service accounts.
+//   - `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`:
+//     a service account of one of the organization's projects.
 //   - `//iam.origincloudapis.eu/serviceAgents/{service_agent}`: a platform
 //     service agent, such as `//iam.origincloudapis.eu/serviceAgents/compute`.
 //     A service agent is the identity one of the platform's services acts as

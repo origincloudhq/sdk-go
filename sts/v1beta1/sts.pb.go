@@ -30,7 +30,8 @@ type AssumeServiceAccountRequest struct {
 	// The OIDC token, a JWT its issuer signed, such as a CI job's.
 	OidcToken string `protobuf:"bytes,1,opt,name=oidc_token,json=oidcToken,proto3" json:"oidc_token,omitempty"`
 	// The full name of the service account to assume,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`. Only
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`
+	// or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`. Only
 	// its federated credentials are considered. Without it, any service
 	// account's credential that trusts the token is.
 	ServiceAccount string `protobuf:"bytes,2,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
@@ -113,7 +114,8 @@ type AssumeServiceAccountResponse struct {
 	// When the access token expires.
 	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
 	// The full name of the service account assumed,
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`
+	// or `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`.
 	ServiceAccount string `protobuf:"bytes,3,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// The full name of the federated credential that trusted the token, on
 	// iam.
