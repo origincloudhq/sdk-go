@@ -109,6 +109,7 @@ type LaunchTemplate struct {
 	// The principal that created the launch template, by its full name on
 	// iam: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// or a platform service agent's or service's name when the platform did.
 	Creator string `protobuf:"bytes,6,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own for the launch template, at most 50. The

@@ -102,6 +102,8 @@ type RoleBinding struct {
 	// `//iam.origincloudapis.eu/users/{user}`, one of the organization's
 	// service accounts,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// one of its projects' service accounts,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// or a platform service agent,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}`. A pending
 	// binding's member is `user:{email}`, the address it was granted to,
@@ -117,6 +119,7 @@ type RoleBinding struct {
 	Role string `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
 	// The full name of who created the binding: `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// `//iam.origincloudapis.eu/serviceAgents/{service_agent}` for a platform
 	// service agent, or `//iam.origincloudapis.eu/services/{service}` for a
 	// change the platform made itself.

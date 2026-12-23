@@ -135,8 +135,9 @@ type Cluster struct {
 	// When the cluster was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// The principal that created the cluster, by its full name on iam:
-	// `//iam.origincloudapis.eu/users/{user}`, or
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
+	// `//iam.origincloudapis.eu/users/{user}`,
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`, or
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`.
 	Creator string `protobuf:"bytes,8,opt,name=creator,proto3" json:"creator,omitempty"`
 	// The PEM of the CA that signs the API server's serving certificate at
 	// `endpoint`: what a kubeconfig trusts it by (its

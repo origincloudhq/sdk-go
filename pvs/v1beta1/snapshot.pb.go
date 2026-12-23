@@ -179,6 +179,7 @@ type Snapshot struct {
 	// The principal that took the snapshot, by its full name on iam:
 	// `//iam.origincloudapis.eu/users/{user}`,
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`,
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`,
 	// or a platform service agent's or service's name when the platform took
 	// it.
 	Creator string `protobuf:"bytes,10,opt,name=creator,proto3" json:"creator,omitempty"`

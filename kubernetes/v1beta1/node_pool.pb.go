@@ -219,8 +219,9 @@ type NodePool struct {
 	// When the node pool was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// The principal that created the node pool, by its full name on iam:
-	// `//iam.origincloudapis.eu/users/{user}`, or
-	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
+	// `//iam.origincloudapis.eu/users/{user}`,
+	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`, or
+	// `//iam.origincloudapis.eu/projects/{project}/serviceAccounts/{service_account}`.
 	Creator string `protobuf:"bytes,14,opt,name=creator,proto3" json:"creator,omitempty"`
 	// The Kubernetes minor version the nodes run, `{major}.{minor}` such as
 	// `1.31`: the cluster's `kubernetes_version`, or the minor version before
