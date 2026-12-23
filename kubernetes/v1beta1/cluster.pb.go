@@ -45,10 +45,11 @@ const (
 	Cluster_PROVISIONING Cluster_State = 1
 	// Its API answers at `endpoint`.
 	Cluster_RUNNING Cluster_State = 2
-	// A change to its control plane is under way, such as a new
-	// `endpoint_allow_list` being applied to its endpoint; its API keeps
-	// answering. If the change was refused, `state_reason` says why while
-	// it is tried again.
+	// A change to its control plane is under way: an upgrade to a new
+	// `kubernetes_version`, a new `endpoint_allow_list` being applied to
+	// its endpoint, or both; its API keeps answering. If the change was
+	// refused, or an upgrade takes long, `state_reason` says why while it
+	// is tried again.
 	Cluster_UPDATING Cluster_State = 3
 	// Being deleted: its node pools first, then its control plane.
 	// `state_reason` says how far that has got, such as `deleting 2 node
@@ -113,13 +114,16 @@ type Cluster struct {
 	// assigns, `cls-{id}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The Kubernetes minor version the control plane runs, `{major}.{minor}`
-	// such as `1.31`. It must be one the region supports; a create with another
-	// is refused with `BAD_REQUEST`.
+	// such as `1.31`. It must be one the region supports; another is refused
+	// with `BAD_REQUEST`. An update to the next minor version upgrades the
+	// control plane: this is the new version at once, and while the cluster
+	// is `UPDATING` its API may still serve the one before. The version the
+	// cluster has already changes nothing.
 	KubernetesVersion string `protobuf:"bytes,2,opt,name=kubernetes_version,json=kubernetesVersion,proto3" json:"kubernetes_version,omitempty"`
 	// Where the cluster is in its lifecycle.
 	State Cluster_State `protobuf:"varint,3,opt,name=state,proto3,enum=origincloud.kubernetes.v1beta1.Cluster_State" json:"state,omitempty"`
 	// Why the cluster is `FAILED`, why the change an `UPDATING` cluster is
-	// making was refused, or how far a `DELETING` cluster's delete has got;
+	// making was refused or takes long, or how far a `DELETING` cluster's delete has got;
 	// empty otherwise.
 	StateReason string `protobuf:"bytes,4,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	// The URL of the cluster's Kubernetes API server, `https://{host}:{port}`.
@@ -489,8 +493,9 @@ type UpdateClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The cluster, by its name, with the fields to change.
 	Cluster *Cluster `protobuf:"bytes,1,opt,name=cluster,proto3" json:"cluster,omitempty"`
-	// The fields to change: `tags`, `endpoint_allow_list`, or both; `*` is
-	// both. Each is replaced whole.
+	// The fields to change: any of `tags`, `endpoint_allow_list` and
+	// `kubernetes_version`; `*` is all three, but for an empty
+	// `kubernetes_version`, which it leaves as it is. Each is replaced whole.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID; a repeat with the same id returns the cluster as the first
 	// request left it instead of changing it again.
@@ -840,10 +845,10 @@ var File_origincloud_kubernetes_v1beta1_cluster_proto protoreflect.FileDescripto
 
 const file_origincloud_kubernetes_v1beta1_cluster_proto_rawDesc = "" +
 	"\n" +
-	",origincloud/kubernetes/v1beta1/cluster.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xad\x06\n" +
+	",origincloud/kubernetes/v1beta1/cluster.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xac\x06\n" +
 	"\aCluster\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x124\n" +
-	"\x12kubernetes_version\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\x11kubernetesVersion\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x123\n" +
+	"\x12kubernetes_version\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x11kubernetesVersion\x12I\n" +
 	"\x05state\x18\x03 \x01(\x0e2-.origincloud.kubernetes.v1beta1.Cluster.StateB\x04\xe2A\x01\x03R\x05state\x12'\n" +
 	"\fstate_reason\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\vstateReason\x12 \n" +
 	"\bendpoint\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\bendpoint\x12K\n" +
