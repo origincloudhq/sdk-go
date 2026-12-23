@@ -219,9 +219,16 @@ type NodePool struct {
 	// The principal that created the node pool, by its full name on iam:
 	// `//iam.origincloudapis.eu/users/{user}`, or
 	// `//iam.origincloudapis.eu/organizations/{organization}/serviceAccounts/{service_account}`.
-	Creator       string `protobuf:"bytes,14,opt,name=creator,proto3" json:"creator,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Creator string `protobuf:"bytes,14,opt,name=creator,proto3" json:"creator,omitempty"`
+	// The Kubernetes minor version the nodes run, `{major}.{minor}` such as
+	// `1.31`: the cluster's `kubernetes_version`, or the minor version before
+	// it. The cluster's when left empty at creation. It must be one the region
+	// supports; a create with another is refused with `BAD_REQUEST`, and one
+	// that is newer than the cluster's, or more than one minor version older,
+	// with `FAILED_PRECONDITION`.
+	KubernetesVersion string `protobuf:"bytes,15,opt,name=kubernetes_version,json=kubernetesVersion,proto3" json:"kubernetes_version,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *NodePool) Reset() {
@@ -348,6 +355,13 @@ func (x *NodePool) GetCreateTime() *timestamppb.Timestamp {
 func (x *NodePool) GetCreator() string {
 	if x != nil {
 		return x.Creator
+	}
+	return ""
+}
+
+func (x *NodePool) GetKubernetesVersion() string {
+	if x != nil {
+		return x.KubernetesVersion
 	}
 	return ""
 }
@@ -777,7 +791,7 @@ var File_origincloud_kubernetes_v1beta1_node_pool_proto protoreflect.FileDescrip
 
 const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"\n" +
-	".origincloud/kubernetes/v1beta1/node_pool.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x8c\n" +
+	".origincloud/kubernetes/v1beta1/node_pool.proto\x12\x1eorigincloud.kubernetes.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xc2\n" +
 	"\n" +
 	"\bNodePool\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12>\n" +
@@ -804,7 +818,8 @@ const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"createTime\x12$\n" +
 	"\acreator\x18\x0e \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
-	"\x01*R\acreator\x1a=\n" +
+	"\x01*R\acreator\x124\n" +
+	"\x12kubernetes_version\x18\x0f \x01(\tB\x05\xe2A\x02\x01\x05R\x11kubernetesVersion\x1a=\n" +
 	"\x0fNodeLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +
