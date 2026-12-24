@@ -17,7 +17,7 @@ import (
 // Buckets: creating, reading, listing and deleting them, switching
 // whether they accept HMAC keys and whether their objects are public,
 // configuring their static website, and reading and setting their
-// versioning.
+// versioning and the default retention of those with object lock.
 type ObjectStorageClient struct {
 	service *core.Service
 }
@@ -408,6 +408,94 @@ func (c *ObjectStorageClient) SetBucketVersioning(ctx context.Context, req *SetB
 		req.Name = n1
 	}
 	out := new(BucketVersioning)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":set",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GetBucketDefaultRetention returns the default retention of a bucket with object lock, read from
+// the bucket's storage at the time of the call. `mode` is
+// `MODE_UNSPECIFIED` and `days` and `years` are unset when it has none,
+// as for a bucket without object lock. Needs
+// `objectstorage.bucket.get_default_retention` on the bucket. A bucket
+// that doesn't exist, or was deleted, is refused with `NOT_FOUND`. If the
+// bucket's storage can't be asked now, the call is refused with
+// `UNAVAILABLE`, to be retried.
+func (c *ObjectStorageClient) GetBucketDefaultRetention(ctx context.Context, req *GetBucketDefaultRetentionRequest) (*BucketDefaultRetention, error) {
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*/defaultRetention")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*GetBucketDefaultRetentionRequest)
+		req.Name = n1
+	}
+	query, err := core.Query(req, "name")
+	if err != nil {
+		return nil, err
+	}
+	out := new(BucketDefaultRetention)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// SetBucketDefaultRetention sets the default retention of a bucket with object lock, or removes it,
+// and returns it as it stands after. Give `mode` and one of `days` and
+// `years` to set it, or none of the three to remove it. It replaces the
+// one the bucket had. Setting what the bucket has already succeeds and
+// changes nothing.
+//
+// A default retention applies to the object versions written after it was
+// set. Versions written before keep the retention they have, or have
+// none: changing or removing the default doesn't shorten, extend or lift
+// it.
+//
+// A bucket created without object lock is refused with
+// `FAILED_PRECONDITION`: object lock can only be enabled when a bucket is
+// created. So is a bucket the platform blocked for abuse (`blocked`). A
+// mode without a period, a period without a mode, both `days` and
+// `years`, and a period below 1 or above the maximum are refused with
+// `BAD_REQUEST`. A bucket that doesn't exist, or was deleted, is refused
+// with `NOT_FOUND`. A bucket whose storage is still being set up
+// (`CREATING`), or whose storage can't be asked now, is refused with
+// `UNAVAILABLE`, to be retried. Needs
+// `objectstorage.bucket.set_default_retention` on the bucket, a
+// permission of its own.
+func (c *ObjectStorageClient) SetBucketDefaultRetention(ctx context.Context, req *SetBucketDefaultRetentionRequest) (*BucketDefaultRetention, error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*SetBucketDefaultRetentionRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "objectstorage")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/buckets/*/defaultRetention")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*SetBucketDefaultRetentionRequest)
+		req.Name = n1
+	}
+	out := new(BucketDefaultRetention)
 	if err := c.service.Call(ctx, core.Request{
 		Method:     http.MethodPost,
 		Path:       "/v1beta1/" + p1 + ":set",
