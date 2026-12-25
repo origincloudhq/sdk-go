@@ -13,25 +13,28 @@ import (
 
 // MetricClient calls MetricService.
 //
-// The metrics the platform collects for a project's compute instances,
-// health checks, volumes, network interfaces, network load balancers and
-// Object Storage buckets, and the list of them: CPU time, a health check's
-// history, network traffic, volume reads and writes, a load balancer's
-// connections, bytes and targets' health, and a bucket's requests, traffic
-// and stored bytes.
+// The metrics the platform collects for a project's compute instances, health
+// checks, volumes, network interfaces, network load balancers and Object
+// Storage buckets, and the list of them: CPU time, a health check's history, a
+// burst instance's CPU credits, network traffic, volume reads and writes, a
+// load balancer's connections, bytes and targets' health, and a bucket's
+// requests, traffic and stored bytes.
 //
-// A metric is named `{service host}/{resource type}/{counter}`, such as
+// A metric is named `{service host}/{resource type}/{measure}`, such as
 // `network.origincloudapis.eu/network_load_balancer/new_connections`: the
 // host of the service that owns the resource the metric describes, that
-// resource's kind in snake_case, and what is counted. Every metric is a
-// counter, a running total that grows while the instance runs. A query
-// never returns the raw total: for each period of the window it asks for,
-// it returns the counter's average per-second increase over the period
-// (`RATE`) or its total increase (`INCREASE`), and each series names the
-// unit its values are in for the statistic asked, such as `bytes/s` under
-// `RATE` and `bytes` under `INCREASE`. The platform collects a value
-// for each counter every 30 seconds while the instance runs, and keeps the
-// values for 90 days. A volume or a network interface is measured through
+// resource's kind in snake_case, and what is measured. A metric is a counter
+// or a gauge. A counter is a running total that grows while the instance
+// runs. A query never returns the raw total: for each period of the window
+// it asks for, it returns the counter's average per-second increase over the
+// period (`RATE`) or its total increase (`INCREASE`). A gauge is a level
+// that rises and falls, such as a burst instance's CPU credit balance: a
+// query returns the mean (`MEAN`), the lowest (`MIN`) or the highest (`MAX`)
+// of the values collected in each period. Each series names the unit its
+// values are in for the statistic asked, such as `bytes/s` under `RATE` and
+// `bytes` under `INCREASE`. The platform collects a value for each metric
+// every 30 seconds while the instance runs, and keeps the values for 90
+// days. A volume or a network interface is measured through
 // the instance it is attached to, so it has values only while attached to a
 // running instance.
 //
@@ -123,13 +126,14 @@ func (c *MetricClient) QueryTimeSeries(ctx context.Context, req *QueryTimeSeries
 	return out, nil
 }
 
-// QueryTopTimeSeries returns a project's busiest resources of one kind for a metric, each
-// with its time series, and the project's total, such as the 5 instances
-// that used the most CPU time and the CPU time of all its instances. The
-// resources are ranked by the metric's increase over the whole window,
-// highest first. The kinds are compute instances, network interfaces and
-// volumes: the metric's kind. Needs `observability.metric.get` on the
-// project; holding it on some of the project's resources isn't enough.
+// QueryTopTimeSeries returns a project's busiest resources of one kind for a metric, each with
+// its time series, and the project's total, such as the 5 instances that used
+// the most CPU time and the CPU time of all its instances. The resources are
+// ranked by the metric over the whole window, a counter by its increase and a
+// gauge by the statistic asked, highest first. The kinds are compute
+// instances, network interfaces and volumes: the metric's kind. Needs
+// `observability.metric.get` on the project; holding it on some of the
+// project's resources isn't enough.
 //
 // Only the series that name their resource by its full name are read: the
 // values collected before resources were named that way aren't ranked or
