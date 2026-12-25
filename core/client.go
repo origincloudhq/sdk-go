@@ -10,7 +10,7 @@ import (
 )
 
 // Version is this SDK's version, sent in the User-Agent header.
-const Version = "0.139.0"
+const Version = "0.140.0"
 
 const (
 	envRegion = "ORIGINCLOUD_REGION"

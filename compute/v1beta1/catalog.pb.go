@@ -24,6 +24,64 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// How a type's vCPUs are allocated.
+type InstanceType_CpuAllocationMode int32
+
+const (
+	// Not set.
+	InstanceType_CPU_ALLOCATION_MODE_UNSPECIFIED InstanceType_CpuAllocationMode = 0
+	// Every vCPU is the instance's own: it can use all of them fully, all
+	// the time.
+	InstanceType_DEDICATED InstanceType_CpuAllocationMode = 1
+	// The vCPUs are shared: the instance is guaranteed
+	// `baseline_cpu_percent` of each, and can use them fully while it has
+	// CPU credits. One credit is one vCPU used fully for one minute. The
+	// instance earns credits all the time and spends them by using CPU;
+	// without any left it is held to its baseline.
+	InstanceType_BURST InstanceType_CpuAllocationMode = 2
+)
+
+// Enum value maps for InstanceType_CpuAllocationMode.
+var (
+	InstanceType_CpuAllocationMode_name = map[int32]string{
+		0: "CPU_ALLOCATION_MODE_UNSPECIFIED",
+		1: "DEDICATED",
+		2: "BURST",
+	}
+	InstanceType_CpuAllocationMode_value = map[string]int32{
+		"CPU_ALLOCATION_MODE_UNSPECIFIED": 0,
+		"DEDICATED":                       1,
+		"BURST":                           2,
+	}
+)
+
+func (x InstanceType_CpuAllocationMode) Enum() *InstanceType_CpuAllocationMode {
+	p := new(InstanceType_CpuAllocationMode)
+	*p = x
+	return p
+}
+
+func (x InstanceType_CpuAllocationMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (InstanceType_CpuAllocationMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0].Descriptor()
+}
+
+func (InstanceType_CpuAllocationMode) Type() protoreflect.EnumType {
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0]
+}
+
+func (x InstanceType_CpuAllocationMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use InstanceType_CpuAllocationMode.Descriptor instead.
+func (InstanceType_CpuAllocationMode) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP(), []int{0, 0}
+}
+
 // A format a string can be required to have.
 type StringType_Format int32
 
@@ -80,11 +138,11 @@ func (x StringType_Format) String() string {
 }
 
 func (StringType_Format) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0].Descriptor()
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1].Descriptor()
 }
 
 func (StringType_Format) Type() protoreflect.EnumType {
-	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[0]
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1]
 }
 
 func (x StringType_Format) Number() protoreflect.EnumNumber {
@@ -139,11 +197,11 @@ func (x ReferenceType_Kind) String() string {
 }
 
 func (ReferenceType_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1].Descriptor()
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2].Descriptor()
 }
 
 func (ReferenceType_Kind) Type() protoreflect.EnumType {
-	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[1]
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2]
 }
 
 func (x ReferenceType_Kind) Number() protoreflect.EnumNumber {
@@ -196,11 +254,11 @@ func (x LaunchRules_Rule) String() string {
 }
 
 func (LaunchRules_Rule) Descriptor() protoreflect.EnumDescriptor {
-	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2].Descriptor()
+	return file_origincloud_compute_v1beta1_catalog_proto_enumTypes[3].Descriptor()
 }
 
 func (LaunchRules_Rule) Type() protoreflect.EnumType {
-	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[2]
+	return &file_origincloud_compute_v1beta1_catalog_proto_enumTypes[3]
 }
 
 func (x LaunchRules_Rule) Number() protoreflect.EnumNumber {
@@ -221,8 +279,12 @@ type InstanceType struct {
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// The hardware kind, such as `gp1`.
 	Kind string `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
-	// How its vCPUs are allocated, such as `core`: dedicated and guaranteed.
-	CpuAllocationMode string `protobuf:"bytes,4,opt,name=cpu_allocation_mode,json=cpuAllocationMode,proto3" json:"cpu_allocation_mode,omitempty"`
+	// How the type's vCPUs are allocated. `DEDICATED`: every vCPU is the
+	// instance's own, to use fully all the time. `BURST`: the instance is
+	// guaranteed `baseline_cpu_percent` of each vCPU, and can use them fully
+	// while it has CPU credits. One credit is one vCPU used fully for one
+	// minute; without any left the instance is held to its baseline.
+	CpuAllocationMode InstanceType_CpuAllocationMode `protobuf:"varint,4,opt,name=cpu_allocation_mode,json=cpuAllocationMode,proto3,enum=origincloud.compute.v1beta1.InstanceType_CpuAllocationMode" json:"cpu_allocation_mode,omitempty"`
 	// The vCPUs an instance of the type has.
 	Vcpu int32 `protobuf:"varint,5,opt,name=vcpu,proto3" json:"vcpu,omitempty"`
 	// The memory an instance of the type has, in MiB.
@@ -238,9 +300,25 @@ type InstanceType struct {
 	// Whether an instance can be launched as, or changed to, the type now. A
 	// type listed but not available is no longer offered; instances already
 	// of the type keep running.
-	Available     bool `protobuf:"varint,9,opt,name=available,proto3" json:"available,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Available bool `protobuf:"varint,9,opt,name=available,proto3" json:"available,omitempty"`
+	// The share of each vCPU, in percent, that an instance of the type may use
+	// on average: using exactly this much spends CPU credits as fast as it
+	// earns them. Unset for a `DEDICATED` type.
+	BaselineCpuPercent *int32 `protobuf:"varint,10,opt,name=baseline_cpu_percent,json=baselineCpuPercent,proto3,oneof" json:"baseline_cpu_percent,omitempty"`
+	// The CPU credits an instance of the type earns per hour, for all its
+	// vCPUs together, as a decimal string such as `24` or `4.2`. Unset for a
+	// `DEDICATED` type.
+	CpuCreditsPerHour *string `protobuf:"bytes,11,opt,name=cpu_credits_per_hour,json=cpuCreditsPerHour,proto3,oneof" json:"cpu_credits_per_hour,omitempty"`
+	// The most CPU credits an instance of the type can hold, as a decimal
+	// string; at the limit it earns no more until it spends some. Unset for a
+	// `DEDICATED` type.
+	MaxCpuCredits *string `protobuf:"bytes,12,opt,name=max_cpu_credits,json=maxCpuCredits,proto3,oneof" json:"max_cpu_credits,omitempty"`
+	// The CPU credits an instance of the type begins with each time it is
+	// started, at its launch or after a stop, as a decimal string. Unset for a
+	// `DEDICATED` type.
+	LaunchCpuCredits *string `protobuf:"bytes,13,opt,name=launch_cpu_credits,json=launchCpuCredits,proto3,oneof" json:"launch_cpu_credits,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *InstanceType) Reset() {
@@ -294,11 +372,11 @@ func (x *InstanceType) GetKind() string {
 	return ""
 }
 
-func (x *InstanceType) GetCpuAllocationMode() string {
+func (x *InstanceType) GetCpuAllocationMode() InstanceType_CpuAllocationMode {
 	if x != nil {
 		return x.CpuAllocationMode
 	}
-	return ""
+	return InstanceType_CPU_ALLOCATION_MODE_UNSPECIFIED
 }
 
 func (x *InstanceType) GetVcpu() int32 {
@@ -334,6 +412,34 @@ func (x *InstanceType) GetAvailable() bool {
 		return x.Available
 	}
 	return false
+}
+
+func (x *InstanceType) GetBaselineCpuPercent() int32 {
+	if x != nil && x.BaselineCpuPercent != nil {
+		return *x.BaselineCpuPercent
+	}
+	return 0
+}
+
+func (x *InstanceType) GetCpuCreditsPerHour() string {
+	if x != nil && x.CpuCreditsPerHour != nil {
+		return *x.CpuCreditsPerHour
+	}
+	return ""
+}
+
+func (x *InstanceType) GetMaxCpuCredits() string {
+	if x != nil && x.MaxCpuCredits != nil {
+		return *x.MaxCpuCredits
+	}
+	return ""
+}
+
+func (x *InstanceType) GetLaunchCpuCredits() string {
+	if x != nil && x.LaunchCpuCredits != nil {
+		return *x.LaunchCpuCredits
+	}
+	return ""
 }
 
 // A stable name for the current public image of an operating system
@@ -1662,19 +1768,32 @@ var File_origincloud_compute_v1beta1_catalog_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\n" +
-	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x03\n" +
+	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\a\n" +
 	"\fInstanceType\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12\x18\n" +
-	"\x04kind\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x04kind\x124\n" +
-	"\x13cpu_allocation_mode\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x11cpuAllocationMode\x12\x18\n" +
+	"\x04kind\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x04kind\x12q\n" +
+	"\x13cpu_allocation_mode\x18\x04 \x01(\x0e2;.origincloud.compute.v1beta1.InstanceType.CpuAllocationModeB\x04\xe2A\x01\x03R\x11cpuAllocationMode\x12\x18\n" +
 	"\x04vcpu\x18\x05 \x01(\x05B\x04\xe2A\x01\x03R\x04vcpu\x12#\n" +
 	"\n" +
 	"memory_mib\x18\x06 \x01(\x05B\x04\xe2A\x01\x03R\tmemoryMib\x12:\n" +
 	"\x16storage_bandwidth_mbit\x18\a \x01(\x05B\x04\xe2A\x01\x03R\x14storageBandwidthMbit\x12E\n" +
 	"\x1cstorage_burst_bandwidth_mbit\x18\b \x01(\x05B\x04\xe2A\x01\x03R\x19storageBurstBandwidthMbit\x12\"\n" +
-	"\tavailable\x18\t \x01(\bB\x04\xe2A\x01\x03R\tavailable:h\xeaAe\n" +
-	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceType\"\x9e\x04\n" +
+	"\tavailable\x18\t \x01(\bB\x04\xe2A\x01\x03R\tavailable\x12;\n" +
+	"\x14baseline_cpu_percent\x18\n" +
+	" \x01(\x05B\x04\xe2A\x01\x03H\x00R\x12baselineCpuPercent\x88\x01\x01\x12:\n" +
+	"\x14cpu_credits_per_hour\x18\v \x01(\tB\x04\xe2A\x01\x03H\x01R\x11cpuCreditsPerHour\x88\x01\x01\x121\n" +
+	"\x0fmax_cpu_credits\x18\f \x01(\tB\x04\xe2A\x01\x03H\x02R\rmaxCpuCredits\x88\x01\x01\x127\n" +
+	"\x12launch_cpu_credits\x18\r \x01(\tB\x04\xe2A\x01\x03H\x03R\x10launchCpuCredits\x88\x01\x01\"R\n" +
+	"\x11CpuAllocationMode\x12#\n" +
+	"\x1fCPU_ALLOCATION_MODE_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tDEDICATED\x10\x01\x12\t\n" +
+	"\x05BURST\x10\x02:h\xeaAe\n" +
+	"'compute.origincloudapis.eu/InstanceType\x12\x1dinstanceTypes/{instance_type}*\rinstanceTypes2\finstanceTypeB\x17\n" +
+	"\x15_baseline_cpu_percentB\x17\n" +
+	"\x15_cpu_credits_per_hourB\x12\n" +
+	"\x10_max_cpu_creditsB\x15\n" +
+	"\x13_launch_cpu_credits\"\x9e\x04\n" +
 	"\vImageFamily\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
@@ -1810,79 +1929,81 @@ func file_origincloud_compute_v1beta1_catalog_proto_rawDescGZIP() []byte {
 	return file_origincloud_compute_v1beta1_catalog_proto_rawDescData
 }
 
-var file_origincloud_compute_v1beta1_catalog_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_origincloud_compute_v1beta1_catalog_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_origincloud_compute_v1beta1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_origincloud_compute_v1beta1_catalog_proto_goTypes = []any{
-	(StringType_Format)(0),            // 0: origincloud.compute.v1beta1.StringType.Format
-	(ReferenceType_Kind)(0),           // 1: origincloud.compute.v1beta1.ReferenceType.Kind
-	(LaunchRules_Rule)(0),             // 2: origincloud.compute.v1beta1.LaunchRules.Rule
-	(*InstanceType)(nil),              // 3: origincloud.compute.v1beta1.InstanceType
-	(*ImageFamily)(nil),               // 4: origincloud.compute.v1beta1.ImageFamily
-	(*ConfigSchema)(nil),              // 5: origincloud.compute.v1beta1.ConfigSchema
-	(*ConfigField)(nil),               // 6: origincloud.compute.v1beta1.ConfigField
-	(*ConfigType)(nil),                // 7: origincloud.compute.v1beta1.ConfigType
-	(*StringType)(nil),                // 8: origincloud.compute.v1beta1.StringType
-	(*IntegerType)(nil),               // 9: origincloud.compute.v1beta1.IntegerType
-	(*BooleanType)(nil),               // 10: origincloud.compute.v1beta1.BooleanType
-	(*ListType)(nil),                  // 11: origincloud.compute.v1beta1.ListType
-	(*MapType)(nil),                   // 12: origincloud.compute.v1beta1.MapType
-	(*ObjectType)(nil),                // 13: origincloud.compute.v1beta1.ObjectType
-	(*ReferenceType)(nil),             // 14: origincloud.compute.v1beta1.ReferenceType
-	(*LaunchRules)(nil),               // 15: origincloud.compute.v1beta1.LaunchRules
-	(*GetInstanceTypeRequest)(nil),    // 16: origincloud.compute.v1beta1.GetInstanceTypeRequest
-	(*ListInstanceTypesRequest)(nil),  // 17: origincloud.compute.v1beta1.ListInstanceTypesRequest
-	(*ListInstanceTypesResponse)(nil), // 18: origincloud.compute.v1beta1.ListInstanceTypesResponse
-	(*GetImageFamilyRequest)(nil),     // 19: origincloud.compute.v1beta1.GetImageFamilyRequest
-	(*ListImageFamiliesRequest)(nil),  // 20: origincloud.compute.v1beta1.ListImageFamiliesRequest
-	(*ListImageFamiliesResponse)(nil), // 21: origincloud.compute.v1beta1.ListImageFamiliesResponse
-	(*ObjectType_ExclusiveGroup)(nil), // 22: origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
-	(*timestamppb.Timestamp)(nil),     // 23: google.protobuf.Timestamp
-	(*structpb.Struct)(nil),           // 24: google.protobuf.Struct
-	(*structpb.Value)(nil),            // 25: google.protobuf.Value
+	(InstanceType_CpuAllocationMode)(0), // 0: origincloud.compute.v1beta1.InstanceType.CpuAllocationMode
+	(StringType_Format)(0),              // 1: origincloud.compute.v1beta1.StringType.Format
+	(ReferenceType_Kind)(0),             // 2: origincloud.compute.v1beta1.ReferenceType.Kind
+	(LaunchRules_Rule)(0),               // 3: origincloud.compute.v1beta1.LaunchRules.Rule
+	(*InstanceType)(nil),                // 4: origincloud.compute.v1beta1.InstanceType
+	(*ImageFamily)(nil),                 // 5: origincloud.compute.v1beta1.ImageFamily
+	(*ConfigSchema)(nil),                // 6: origincloud.compute.v1beta1.ConfigSchema
+	(*ConfigField)(nil),                 // 7: origincloud.compute.v1beta1.ConfigField
+	(*ConfigType)(nil),                  // 8: origincloud.compute.v1beta1.ConfigType
+	(*StringType)(nil),                  // 9: origincloud.compute.v1beta1.StringType
+	(*IntegerType)(nil),                 // 10: origincloud.compute.v1beta1.IntegerType
+	(*BooleanType)(nil),                 // 11: origincloud.compute.v1beta1.BooleanType
+	(*ListType)(nil),                    // 12: origincloud.compute.v1beta1.ListType
+	(*MapType)(nil),                     // 13: origincloud.compute.v1beta1.MapType
+	(*ObjectType)(nil),                  // 14: origincloud.compute.v1beta1.ObjectType
+	(*ReferenceType)(nil),               // 15: origincloud.compute.v1beta1.ReferenceType
+	(*LaunchRules)(nil),                 // 16: origincloud.compute.v1beta1.LaunchRules
+	(*GetInstanceTypeRequest)(nil),      // 17: origincloud.compute.v1beta1.GetInstanceTypeRequest
+	(*ListInstanceTypesRequest)(nil),    // 18: origincloud.compute.v1beta1.ListInstanceTypesRequest
+	(*ListInstanceTypesResponse)(nil),   // 19: origincloud.compute.v1beta1.ListInstanceTypesResponse
+	(*GetImageFamilyRequest)(nil),       // 20: origincloud.compute.v1beta1.GetImageFamilyRequest
+	(*ListImageFamiliesRequest)(nil),    // 21: origincloud.compute.v1beta1.ListImageFamiliesRequest
+	(*ListImageFamiliesResponse)(nil),   // 22: origincloud.compute.v1beta1.ListImageFamiliesResponse
+	(*ObjectType_ExclusiveGroup)(nil),   // 23: origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
+	(*timestamppb.Timestamp)(nil),       // 24: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),             // 25: google.protobuf.Struct
+	(*structpb.Value)(nil),              // 26: google.protobuf.Value
 }
 var file_origincloud_compute_v1beta1_catalog_proto_depIdxs = []int32{
-	23, // 0: origincloud.compute.v1beta1.ImageFamily.support_end_time:type_name -> google.protobuf.Timestamp
-	5,  // 1: origincloud.compute.v1beta1.ImageFamily.config_schemas:type_name -> origincloud.compute.v1beta1.ConfigSchema
-	6,  // 2: origincloud.compute.v1beta1.ConfigSchema.fields:type_name -> origincloud.compute.v1beta1.ConfigField
-	15, // 3: origincloud.compute.v1beta1.ConfigSchema.launch_rules:type_name -> origincloud.compute.v1beta1.LaunchRules
-	24, // 4: origincloud.compute.v1beta1.ConfigSchema.json_schema:type_name -> google.protobuf.Struct
-	25, // 5: origincloud.compute.v1beta1.ConfigField.default_value:type_name -> google.protobuf.Value
-	7,  // 6: origincloud.compute.v1beta1.ConfigField.type:type_name -> origincloud.compute.v1beta1.ConfigType
-	8,  // 7: origincloud.compute.v1beta1.ConfigType.string_type:type_name -> origincloud.compute.v1beta1.StringType
-	9,  // 8: origincloud.compute.v1beta1.ConfigType.integer_type:type_name -> origincloud.compute.v1beta1.IntegerType
-	10, // 9: origincloud.compute.v1beta1.ConfigType.boolean_type:type_name -> origincloud.compute.v1beta1.BooleanType
-	11, // 10: origincloud.compute.v1beta1.ConfigType.list_type:type_name -> origincloud.compute.v1beta1.ListType
-	12, // 11: origincloud.compute.v1beta1.ConfigType.map_type:type_name -> origincloud.compute.v1beta1.MapType
-	13, // 12: origincloud.compute.v1beta1.ConfigType.object_type:type_name -> origincloud.compute.v1beta1.ObjectType
-	14, // 13: origincloud.compute.v1beta1.ConfigType.reference_type:type_name -> origincloud.compute.v1beta1.ReferenceType
-	8,  // 14: origincloud.compute.v1beta1.ConfigType.secret_or_string_type:type_name -> origincloud.compute.v1beta1.StringType
-	0,  // 15: origincloud.compute.v1beta1.StringType.format:type_name -> origincloud.compute.v1beta1.StringType.Format
-	7,  // 16: origincloud.compute.v1beta1.ListType.element:type_name -> origincloud.compute.v1beta1.ConfigType
-	0,  // 17: origincloud.compute.v1beta1.MapType.key_format:type_name -> origincloud.compute.v1beta1.StringType.Format
-	7,  // 18: origincloud.compute.v1beta1.MapType.value:type_name -> origincloud.compute.v1beta1.ConfigType
-	6,  // 19: origincloud.compute.v1beta1.ObjectType.fields:type_name -> origincloud.compute.v1beta1.ConfigField
-	22, // 20: origincloud.compute.v1beta1.ObjectType.exclusive_groups:type_name -> origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
-	1,  // 21: origincloud.compute.v1beta1.ReferenceType.kind:type_name -> origincloud.compute.v1beta1.ReferenceType.Kind
-	2,  // 22: origincloud.compute.v1beta1.LaunchRules.image_config:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
-	2,  // 23: origincloud.compute.v1beta1.LaunchRules.key_pair:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
-	2,  // 24: origincloud.compute.v1beta1.LaunchRules.login_user:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
-	2,  // 25: origincloud.compute.v1beta1.LaunchRules.user_data:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
-	2,  // 26: origincloud.compute.v1beta1.LaunchRules.service_account:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
-	3,  // 27: origincloud.compute.v1beta1.ListInstanceTypesResponse.instance_types:type_name -> origincloud.compute.v1beta1.InstanceType
-	4,  // 28: origincloud.compute.v1beta1.ListImageFamiliesResponse.image_families:type_name -> origincloud.compute.v1beta1.ImageFamily
-	16, // 29: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:input_type -> origincloud.compute.v1beta1.GetInstanceTypeRequest
-	17, // 30: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:input_type -> origincloud.compute.v1beta1.ListInstanceTypesRequest
-	19, // 31: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:input_type -> origincloud.compute.v1beta1.GetImageFamilyRequest
-	20, // 32: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:input_type -> origincloud.compute.v1beta1.ListImageFamiliesRequest
-	3,  // 33: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:output_type -> origincloud.compute.v1beta1.InstanceType
-	18, // 34: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:output_type -> origincloud.compute.v1beta1.ListInstanceTypesResponse
-	4,  // 35: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:output_type -> origincloud.compute.v1beta1.ImageFamily
-	21, // 36: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:output_type -> origincloud.compute.v1beta1.ListImageFamiliesResponse
-	33, // [33:37] is the sub-list for method output_type
-	29, // [29:33] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	0,  // 0: origincloud.compute.v1beta1.InstanceType.cpu_allocation_mode:type_name -> origincloud.compute.v1beta1.InstanceType.CpuAllocationMode
+	24, // 1: origincloud.compute.v1beta1.ImageFamily.support_end_time:type_name -> google.protobuf.Timestamp
+	6,  // 2: origincloud.compute.v1beta1.ImageFamily.config_schemas:type_name -> origincloud.compute.v1beta1.ConfigSchema
+	7,  // 3: origincloud.compute.v1beta1.ConfigSchema.fields:type_name -> origincloud.compute.v1beta1.ConfigField
+	16, // 4: origincloud.compute.v1beta1.ConfigSchema.launch_rules:type_name -> origincloud.compute.v1beta1.LaunchRules
+	25, // 5: origincloud.compute.v1beta1.ConfigSchema.json_schema:type_name -> google.protobuf.Struct
+	26, // 6: origincloud.compute.v1beta1.ConfigField.default_value:type_name -> google.protobuf.Value
+	8,  // 7: origincloud.compute.v1beta1.ConfigField.type:type_name -> origincloud.compute.v1beta1.ConfigType
+	9,  // 8: origincloud.compute.v1beta1.ConfigType.string_type:type_name -> origincloud.compute.v1beta1.StringType
+	10, // 9: origincloud.compute.v1beta1.ConfigType.integer_type:type_name -> origincloud.compute.v1beta1.IntegerType
+	11, // 10: origincloud.compute.v1beta1.ConfigType.boolean_type:type_name -> origincloud.compute.v1beta1.BooleanType
+	12, // 11: origincloud.compute.v1beta1.ConfigType.list_type:type_name -> origincloud.compute.v1beta1.ListType
+	13, // 12: origincloud.compute.v1beta1.ConfigType.map_type:type_name -> origincloud.compute.v1beta1.MapType
+	14, // 13: origincloud.compute.v1beta1.ConfigType.object_type:type_name -> origincloud.compute.v1beta1.ObjectType
+	15, // 14: origincloud.compute.v1beta1.ConfigType.reference_type:type_name -> origincloud.compute.v1beta1.ReferenceType
+	9,  // 15: origincloud.compute.v1beta1.ConfigType.secret_or_string_type:type_name -> origincloud.compute.v1beta1.StringType
+	1,  // 16: origincloud.compute.v1beta1.StringType.format:type_name -> origincloud.compute.v1beta1.StringType.Format
+	8,  // 17: origincloud.compute.v1beta1.ListType.element:type_name -> origincloud.compute.v1beta1.ConfigType
+	1,  // 18: origincloud.compute.v1beta1.MapType.key_format:type_name -> origincloud.compute.v1beta1.StringType.Format
+	8,  // 19: origincloud.compute.v1beta1.MapType.value:type_name -> origincloud.compute.v1beta1.ConfigType
+	7,  // 20: origincloud.compute.v1beta1.ObjectType.fields:type_name -> origincloud.compute.v1beta1.ConfigField
+	23, // 21: origincloud.compute.v1beta1.ObjectType.exclusive_groups:type_name -> origincloud.compute.v1beta1.ObjectType.ExclusiveGroup
+	2,  // 22: origincloud.compute.v1beta1.ReferenceType.kind:type_name -> origincloud.compute.v1beta1.ReferenceType.Kind
+	3,  // 23: origincloud.compute.v1beta1.LaunchRules.image_config:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	3,  // 24: origincloud.compute.v1beta1.LaunchRules.key_pair:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	3,  // 25: origincloud.compute.v1beta1.LaunchRules.login_user:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	3,  // 26: origincloud.compute.v1beta1.LaunchRules.user_data:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	3,  // 27: origincloud.compute.v1beta1.LaunchRules.service_account:type_name -> origincloud.compute.v1beta1.LaunchRules.Rule
+	4,  // 28: origincloud.compute.v1beta1.ListInstanceTypesResponse.instance_types:type_name -> origincloud.compute.v1beta1.InstanceType
+	5,  // 29: origincloud.compute.v1beta1.ListImageFamiliesResponse.image_families:type_name -> origincloud.compute.v1beta1.ImageFamily
+	17, // 30: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:input_type -> origincloud.compute.v1beta1.GetInstanceTypeRequest
+	18, // 31: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:input_type -> origincloud.compute.v1beta1.ListInstanceTypesRequest
+	20, // 32: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:input_type -> origincloud.compute.v1beta1.GetImageFamilyRequest
+	21, // 33: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:input_type -> origincloud.compute.v1beta1.ListImageFamiliesRequest
+	4,  // 34: origincloud.compute.v1beta1.InstanceTypeService.GetInstanceType:output_type -> origincloud.compute.v1beta1.InstanceType
+	19, // 35: origincloud.compute.v1beta1.InstanceTypeService.ListInstanceTypes:output_type -> origincloud.compute.v1beta1.ListInstanceTypesResponse
+	5,  // 36: origincloud.compute.v1beta1.ImageFamilyService.GetImageFamily:output_type -> origincloud.compute.v1beta1.ImageFamily
+	22, // 37: origincloud.compute.v1beta1.ImageFamilyService.ListImageFamilies:output_type -> origincloud.compute.v1beta1.ListImageFamiliesResponse
+	34, // [34:38] is the sub-list for method output_type
+	30, // [30:34] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_compute_v1beta1_catalog_proto_init() }
@@ -1890,6 +2011,7 @@ func file_origincloud_compute_v1beta1_catalog_proto_init() {
 	if File_origincloud_compute_v1beta1_catalog_proto != nil {
 		return
 	}
+	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[0].OneofWrappers = []any{}
 	file_origincloud_compute_v1beta1_catalog_proto_msgTypes[4].OneofWrappers = []any{
 		(*ConfigType_StringType)(nil),
 		(*ConfigType_IntegerType)(nil),
@@ -1909,7 +2031,7 @@ func file_origincloud_compute_v1beta1_catalog_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_compute_v1beta1_catalog_proto_rawDesc), len(file_origincloud_compute_v1beta1_catalog_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   2,
