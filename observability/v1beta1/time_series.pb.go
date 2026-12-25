@@ -28,7 +28,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// How each point is computed from the counter over its period.
+// How each point is computed from the metric over its period. `RATE` and
+// `INCREASE` read a counter; `MEAN`, `MIN` and `MAX` read a gauge.
 type QueryTimeSeriesRequest_Statistic int32
 
 const (
@@ -43,6 +44,13 @@ const (
 	// extrapolated. A counter that drops started again from zero, and its
 	// new value counts in full.
 	QueryTimeSeriesRequest_INCREASE QueryTimeSeriesRequest_Statistic = 2
+	// The mean of the values collected in the period, such as the average
+	// CPU credit balance.
+	QueryTimeSeriesRequest_MEAN QueryTimeSeriesRequest_Statistic = 3
+	// The lowest value collected in the period.
+	QueryTimeSeriesRequest_MIN QueryTimeSeriesRequest_Statistic = 4
+	// The highest value collected in the period.
+	QueryTimeSeriesRequest_MAX QueryTimeSeriesRequest_Statistic = 5
 )
 
 // Enum value maps for QueryTimeSeriesRequest_Statistic.
@@ -51,11 +59,17 @@ var (
 		0: "STATISTIC_UNSPECIFIED",
 		1: "RATE",
 		2: "INCREASE",
+		3: "MEAN",
+		4: "MIN",
+		5: "MAX",
 	}
 	QueryTimeSeriesRequest_Statistic_value = map[string]int32{
 		"STATISTIC_UNSPECIFIED": 0,
 		"RATE":                  1,
 		"INCREASE":              2,
+		"MEAN":                  3,
+		"MIN":                   4,
+		"MAX":                   5,
 	}
 )
 
@@ -96,6 +110,9 @@ const (
 	// from zero when its resource restarts. A query reads its `RATE` or its
 	// `INCREASE` over each period, never its raw total.
 	MetricDescriptor_COUNTER MetricDescriptor_Kind = 1
+	// A level that rises and falls, such as a balance. A query reads its
+	// `MEAN`, `MIN` or `MAX` over each period.
+	MetricDescriptor_GAUGE MetricDescriptor_Kind = 2
 )
 
 // Enum value maps for MetricDescriptor_Kind.
@@ -103,10 +120,12 @@ var (
 	MetricDescriptor_Kind_name = map[int32]string{
 		0: "KIND_UNSPECIFIED",
 		1: "COUNTER",
+		2: "GAUGE",
 	}
 	MetricDescriptor_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
 		"COUNTER":          1,
+		"GAUGE":            2,
 	}
 )
 
@@ -184,11 +203,14 @@ type QueryTimeSeriesRequest struct {
 	// `INVALID_ARGUMENT`. The window has its length divided by the period,
 	// rounded down, periods. The points are this far apart, and each covers
 	// the period that ends at it. A value is collected every 30 seconds, so a
-	// period under 60 seconds often holds none and has no point. A point is
-	// the counter's exact change over its period, so a short one loses
+	// period under 60 seconds often holds none and has no point. A counter's
+	// point is its exact change over its period, so a short one loses
 	// nothing.
 	Period *durationpb.Duration `protobuf:"bytes,6,opt,name=period,proto3" json:"period,omitempty"`
-	// How each point is computed.
+	// How each point is computed. Every metric asked must be read with it, as
+	// its descriptor's `statistics` say: `RATE` or `INCREASE` on a gauge, or
+	// `MEAN`, `MIN` or `MAX` on a counter, is refused with `INVALID_ARGUMENT`,
+	// naming the metric. So a query asks for counters or for gauges, not both.
 	Statistic QueryTimeSeriesRequest_Statistic `protobuf:"varint,7,opt,name=statistic,proto3,enum=origincloud.observability.v1beta1.QueryTimeSeriesRequest_Statistic" json:"statistic,omitempty"`
 	// The label values to select, each `{label}={value}`, such as
 	// `network=internet`: only the series carrying every one of them are
@@ -351,16 +373,16 @@ type TimeSeries struct {
 	Metric string `protobuf:"bytes,1,opt,name=metric,proto3" json:"metric,omitempty"`
 	// The resource's full name, as asked.
 	Resource string `protobuf:"bytes,2,opt,name=resource,proto3" json:"resource,omitempty"`
-	// The unit the points' values are in, for the statistic asked: the
-	// metric's descriptor's `unit` under `INCREASE`, its `rate_unit` under
-	// `RATE`. Under `INCREASE` it is `seconds`, `bytes`, `operations`,
-	// `connections`, `requests` or `byte_seconds`. Under `RATE` it is
-	// `bytes/s`, `operations/s`, `connections/s` or `requests/s` for a count
-	// per second; `bytes` for the average bytes stored; `vcpus` for the
+	// The unit the points' values are in, for the statistic asked: the metric's
+	// descriptor's `rate_unit` under `RATE`, its `unit` under every other. Under
+	// `MEAN`, `MIN` and `MAX` it is `credits`. Under `INCREASE` it is `seconds`,
+	// `bytes`, `operations`, `connections`, `requests` or `byte_seconds`. Under
+	// `RATE` it is `bytes/s`, `operations/s`, `connections/s` or `requests/s` for
+	// a count per second; `bytes` for the average bytes stored; `vcpus` for the
 	// average number of busy vCPUs; `connections` for the average number of
-	// connections open at once; `targets` for the average number of healthy
-	// or unhealthy targets, from 0 to 1 on a single target; or `ratio` for a
-	// health check's share of the period, from 0 to 1.
+	// connections open at once; `targets` for the average number of healthy or
+	// unhealthy targets, from 0 to 1 on a single target; or `ratio` for a health
+	// check's share of the period, from 0 to 1.
 	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
 	// The points, one per period that has values, in time order. Empty when
 	// the platform has no values for the resource and metric in the window,
@@ -501,7 +523,8 @@ type QueryTopTimeSeriesRequest struct {
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	// The length of each period, in whole seconds, as in QueryTimeSeries.
 	Period *durationpb.Duration `protobuf:"bytes,5,opt,name=period,proto3" json:"period,omitempty"`
-	// How each point, and each resource's `window_value`, is computed.
+	// How each point, and each resource's `window_value`, is computed. The
+	// metric must be read with it, as in QueryTimeSeries.
 	Statistic QueryTimeSeriesRequest_Statistic `protobuf:"varint,6,opt,name=statistic,proto3,enum=origincloud.observability.v1beta1.QueryTimeSeriesRequest_Statistic" json:"statistic,omitempty"`
 	// How many resources to return, 1 to 10; 0 means 5. A value outside 0 to
 	// 10 is refused with `INVALID_ARGUMENT`.
@@ -597,7 +620,8 @@ type QueryTopTimeSeriesResponse struct {
 	// values in the window.
 	Ranked []*RankedTimeSeries `protobuf:"bytes,1,rep,name=ranked,proto3" json:"ranked,omitempty"`
 	// The sum over all the project's resources of the metric's kind, not
-	// only the ranked ones. Its `resource` is the project's full name,
+	// only the ranked ones, of the statistic asked: under `MIN` the sum of
+	// each resource's lowest value. Its `resource` is the project's full name,
 	// `//resourcemanager.origincloudapis.eu/projects/{project}`. It has no
 	// points when none of them has values in the window.
 	Total         *TimeSeries `protobuf:"bytes,2,opt,name=total,proto3" json:"total,omitempty"`
@@ -657,7 +681,8 @@ type RankedTimeSeries struct {
 	// resource's full name.
 	Series *TimeSeries `protobuf:"bytes,1,opt,name=series,proto3" json:"series,omitempty"`
 	// The metric over the whole window: under `RATE` the average per-second
-	// increase over it, under `INCREASE` the total increase over it.
+	// increase over it, under `INCREASE` the total increase over it, and under
+	// `MEAN`, `MIN` or `MAX` the mean, lowest or highest value collected in it.
 	WindowValue   float64 `protobuf:"fixed64,2,opt,name=window_value,json=windowValue,proto3" json:"window_value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -866,7 +891,7 @@ func (x *ListMetricDescriptorsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// A metric a project can query: what it counts, in which unit, on which
+// A metric a project can query: what it measures, in which unit, on which
 // resource types and with which statistics.
 //
 // (-- api-linter: core::0123::resource-annotation=disabled
@@ -875,17 +900,17 @@ func (x *ListMetricDescriptorsResponse) GetNextPageToken() string {
 //	name: it is no resource of its own. --)
 type MetricDescriptor struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The metric's name, `{service host}/{resource type}/{counter}`, such as
+	// The metric's name, `{service host}/{resource type}/{measure}`, such as
 	// `network.origincloudapis.eu/network_load_balancer/new_connections`: what
 	// QueryTimeSeries takes in `metrics` and answers in each series' `metric`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The metric's name for people, such as `CPU time`.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// What the metric counts, and how to read it.
+	// What the metric measures, and how to read it.
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// The unit of the counter, which a series read with `INCREASE` is in:
-	// `seconds`, `bytes`, `operations`, `connections`, `requests` or
-	// `byte_seconds`.
+	// The unit of the metric's values, which a series read with any statistic
+	// but `RATE` is in: `seconds`, `bytes`, `operations`, `connections`,
+	// `requests` or `byte_seconds` for a counter, `credits` for a gauge.
 	Unit string `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
 	// How the metric's values behave over time.
 	Kind MetricDescriptor_Kind `protobuf:"varint,5,opt,name=kind,proto3,enum=origincloud.observability.v1beta1.MetricDescriptor_Kind" json:"kind,omitempty"`
@@ -910,6 +935,7 @@ type MetricDescriptor struct {
 	// counts: `vcpus`, busy vCPUs; `connections`, connections open at once;
 	// `targets`, healthy or unhealthy targets, from 0 to 1 on a single
 	// target; or `ratio`, a health check's share of the period, from 0 to 1.
+	// Empty for a gauge, which has no rate.
 	RateUnit      string `protobuf:"bytes,9,opt,name=rate_unit,json=rateUnit,proto3" json:"rate_unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1012,7 +1038,7 @@ var File_origincloud_observability_v1beta1_time_series_proto protoreflect.FileDe
 
 const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\n" +
-	"3origincloud/observability/v1beta1/time_series.proto\x12!origincloud.observability.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xba\x04\n" +
+	"3origincloud/observability/v1beta1/time_series.proto\x12!origincloud.observability.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x04\n" +
 	"\x16QueryTimeSeriesRequest\x12K\n" +
 	"\x06parent\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
 	"*resourcemanager.origincloudapis.eu/ProjectR\x06parent\x12(\n" +
@@ -1025,11 +1051,14 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\bend_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x02R\aendTime\x127\n" +
 	"\x06period\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x02R\x06period\x12g\n" +
 	"\tstatistic\x18\a \x01(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x02R\tstatistic\x12)\n" +
-	"\rlabel_filters\x18\b \x03(\tB\x04\xe2A\x01\x01R\flabelFilters\">\n" +
+	"\rlabel_filters\x18\b \x03(\tB\x04\xe2A\x01\x01R\flabelFilters\"Z\n" +
 	"\tStatistic\x12\x19\n" +
 	"\x15STATISTIC_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04RATE\x10\x01\x12\f\n" +
-	"\bINCREASE\x10\x02\"i\n" +
+	"\bINCREASE\x10\x02\x12\b\n" +
+	"\x04MEAN\x10\x03\x12\a\n" +
+	"\x03MIN\x10\x04\x12\a\n" +
+	"\x03MAX\x10\x05\"i\n" +
 	"\x17QueryTimeSeriesResponse\x12N\n" +
 	"\vtime_series\x18\x01 \x03(\v2-.origincloud.observability.v1beta1.TimeSeriesR\n" +
 	"timeSeries\"\xae\x01\n" +
@@ -1068,7 +1097,7 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"\rresource_type\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\fresourceType\"\xab\x01\n" +
 	"\x1dListMetricDescriptorsResponse\x12b\n" +
 	"\x12metric_descriptors\x18\x01 \x03(\v23.origincloud.observability.v1beta1.MetricDescriptorR\x11metricDescriptors\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x83\x04\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8e\x04\n" +
 	"\x10MetricDescriptor\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
@@ -1080,10 +1109,11 @@ const file_origincloud_observability_v1beta1_time_series_proto_rawDesc = "" +
 	"statistics\x18\a \x03(\x0e2C.origincloud.observability.v1beta1.QueryTimeSeriesRequest.StatisticB\x04\xe2A\x01\x03R\n" +
 	"statistics\x120\n" +
 	"\x11billed_per_sample\x18\b \x01(\bB\x04\xe2A\x01\x03R\x0fbilledPerSample\x12!\n" +
-	"\trate_unit\x18\t \x01(\tB\x04\xe2A\x01\x03R\brateUnit\")\n" +
+	"\trate_unit\x18\t \x01(\tB\x04\xe2A\x01\x03R\brateUnit\"4\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\v\n" +
-	"\aCOUNTER\x10\x012\xa2\x05\n" +
+	"\aCOUNTER\x10\x01\x12\t\n" +
+	"\x05GAUGE\x10\x022\xa2\x05\n" +
 	"\rMetricService\x12\xbf\x01\n" +
 	"\x0fQueryTimeSeries\x129.origincloud.observability.v1beta1.QueryTimeSeriesRequest\x1a:.origincloud.observability.v1beta1.QueryTimeSeriesResponse\"5\x82\xd3\xe4\x93\x02/\x12-/v1beta1/{parent=projects/*}/timeSeries:query\x12\xcb\x01\n" +
 	"\x12QueryTopTimeSeries\x12<.origincloud.observability.v1beta1.QueryTopTimeSeriesRequest\x1a=.origincloud.observability.v1beta1.QueryTopTimeSeriesResponse\"8\x82\xd3\xe4\x93\x022\x120/v1beta1/{parent=projects/*}/timeSeries:queryTop\x12\xdb\x01\n" +
