@@ -317,8 +317,16 @@ type InstanceType struct {
 	// started, at its launch or after a stop, as a decimal string. Unset for a
 	// `DEDICATED` type.
 	LaunchCpuCredits *string `protobuf:"bytes,13,opt,name=launch_cpu_credits,json=launchCpuCredits,proto3,oneof" json:"launch_cpu_credits,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The most an instance of the type sends, and the most it receives, across
+	// all its network interfaces together, in megabits per second, whether the
+	// traffic stays in its VPC or not. Unset when the type states no limit.
+	NetworkBandwidthMbit *int32 `protobuf:"varint,14,opt,name=network_bandwidth_mbit,json=networkBandwidthMbit,proto3,oneof" json:"network_bandwidth_mbit,omitempty"`
+	// The rate an instance of the type can burst to above
+	// `network_bandwidth_mbit`, in megabits per second. Unset when it can't
+	// burst.
+	NetworkBurstBandwidthMbit *int32 `protobuf:"varint,15,opt,name=network_burst_bandwidth_mbit,json=networkBurstBandwidthMbit,proto3,oneof" json:"network_burst_bandwidth_mbit,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *InstanceType) Reset() {
@@ -440,6 +448,20 @@ func (x *InstanceType) GetLaunchCpuCredits() string {
 		return *x.LaunchCpuCredits
 	}
 	return ""
+}
+
+func (x *InstanceType) GetNetworkBandwidthMbit() int32 {
+	if x != nil && x.NetworkBandwidthMbit != nil {
+		return *x.NetworkBandwidthMbit
+	}
+	return 0
+}
+
+func (x *InstanceType) GetNetworkBurstBandwidthMbit() int32 {
+	if x != nil && x.NetworkBurstBandwidthMbit != nil {
+		return *x.NetworkBurstBandwidthMbit
+	}
+	return 0
 }
 
 // A stable name for the current public image of an operating system
@@ -1768,7 +1790,7 @@ var File_origincloud_compute_v1beta1_catalog_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\n" +
-	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc4\a\n" +
+	")origincloud/compute/v1beta1/catalog.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8d\t\n" +
 	"\fInstanceType\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12\x18\n" +
@@ -1784,7 +1806,9 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	" \x01(\x05B\x04\xe2A\x01\x03H\x00R\x12baselineCpuPercent\x88\x01\x01\x12:\n" +
 	"\x14cpu_credits_per_hour\x18\v \x01(\tB\x04\xe2A\x01\x03H\x01R\x11cpuCreditsPerHour\x88\x01\x01\x121\n" +
 	"\x0fmax_cpu_credits\x18\f \x01(\tB\x04\xe2A\x01\x03H\x02R\rmaxCpuCredits\x88\x01\x01\x127\n" +
-	"\x12launch_cpu_credits\x18\r \x01(\tB\x04\xe2A\x01\x03H\x03R\x10launchCpuCredits\x88\x01\x01\"R\n" +
+	"\x12launch_cpu_credits\x18\r \x01(\tB\x04\xe2A\x01\x03H\x03R\x10launchCpuCredits\x88\x01\x01\x12?\n" +
+	"\x16network_bandwidth_mbit\x18\x0e \x01(\x05B\x04\xe2A\x01\x03H\x04R\x14networkBandwidthMbit\x88\x01\x01\x12J\n" +
+	"\x1cnetwork_burst_bandwidth_mbit\x18\x0f \x01(\x05B\x04\xe2A\x01\x03H\x05R\x19networkBurstBandwidthMbit\x88\x01\x01\"R\n" +
 	"\x11CpuAllocationMode\x12#\n" +
 	"\x1fCPU_ALLOCATION_MODE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tDEDICATED\x10\x01\x12\t\n" +
@@ -1793,7 +1817,9 @@ const file_origincloud_compute_v1beta1_catalog_proto_rawDesc = "" +
 	"\x15_baseline_cpu_percentB\x17\n" +
 	"\x15_cpu_credits_per_hourB\x12\n" +
 	"\x10_max_cpu_creditsB\x15\n" +
-	"\x13_launch_cpu_credits\"\x9e\x04\n" +
+	"\x13_launch_cpu_creditsB\x19\n" +
+	"\x17_network_bandwidth_mbitB\x1f\n" +
+	"\x1d_network_burst_bandwidth_mbit\"\x9e\x04\n" +
 	"\vImageFamily\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12'\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdisplayName\x12&\n" +
