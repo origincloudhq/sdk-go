@@ -12,9 +12,9 @@ import (
 
 // InstanceTypeClient calls InstanceTypeService.
 //
-// The catalog of instance types: every size the platform publishes, each
-// saying whether an instance can be launched as it right now. Not scoped to
-// an organisation or a project; no permission is needed.
+// The catalog of instance types: the sizes an instance can be launched as,
+// and, by name, the retired ones instances launched as them still carry.
+// Not scoped to an organisation or a project; no permission is needed.
 type InstanceTypeClient struct {
 	service *core.Service
 }
@@ -30,7 +30,9 @@ func (c *InstanceTypeClient) Service() *core.Service {
 	return c.service
 }
 
-// GetInstanceType returns an instance type.
+// GetInstanceType returns an instance type by name, a retired one too, with `available`
+// false: an instance launched as a type that has since been retired
+// resolves its size here.
 func (c *InstanceTypeClient) GetInstanceType(ctx context.Context, req *GetInstanceTypeRequest) (*InstanceType, error) {
 	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
 	if err != nil {
@@ -60,9 +62,8 @@ func (c *InstanceTypeClient) GetInstanceType(ctx context.Context, req *GetInstan
 	return out, nil
 }
 
-// ListInstanceTypes lists every instance type, including those no longer offered, which
-// instances launched as them still report: check `available` before
-// launching as one.
+// ListInstanceTypes lists the instance types an instance can be launched as now. A retired
+// type is left out; reach it by name with `GetInstanceType`.
 func (c *InstanceTypeClient) ListInstanceTypes(ctx context.Context, req *ListInstanceTypesRequest) (*ListInstanceTypesResponse, error) {
 	query, err := core.Query(req)
 	if err != nil {
