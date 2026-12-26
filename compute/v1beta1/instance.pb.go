@@ -453,7 +453,8 @@ type Instance struct {
 	// Changeable at any time before the instance is terminated.
 	ShutdownBehavior ShutdownBehavior `protobuf:"varint,20,opt,name=shutdown_behavior,json=shutdownBehavior,proto3,enum=origincloud.compute.v1beta1.ShutdownBehavior" json:"shutdown_behavior,omitempty"`
 	// The instance's version, which changes whenever its state, state
-	// reason, type, tags, service account or shutdown behavior does. Given
+	// reason, type, tags, service account, shutdown behavior or serial
+	// console switch does. Given
 	// to UpdateInstance, the update is refused with `CONFLICT` unless the
 	// instance is still this version: read it again and retry with the
 	// current one. Left empty, the update applies to whatever version the
@@ -476,8 +477,15 @@ type Instance struct {
 	// was checked against: the one the instance's image implements. 0 for an
 	// instance launched without a block.
 	ImageConfigSchemaVersion int32 `protobuf:"varint,24,opt,name=image_config_schema_version,json=imageConfigSchemaVersion,proto3" json:"image_config_schema_version,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	// Whether interactive access to the instance's serial console is
+	// allowed: a second lock beside the permission to connect, off until it
+	// is switched on for the instance. Interactive access isn't available
+	// yet; until it is, this changes nothing but the instance's record.
+	// Changeable at any time before the instance is terminated, also while
+	// it runs, with no restart. False when left unset at launch.
+	SerialConsoleEnabled bool `protobuf:"varint,25,opt,name=serial_console_enabled,json=serialConsoleEnabled,proto3" json:"serial_console_enabled,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -669,6 +677,13 @@ func (x *Instance) GetImageConfigSchemaVersion() int32 {
 		return x.ImageConfigSchemaVersion
 	}
 	return 0
+}
+
+func (x *Instance) GetSerialConsoleEnabled() bool {
+	if x != nil {
+		return x.SerialConsoleEnabled
+	}
+	return false
 }
 
 // An instance's boot volume.
@@ -1117,7 +1132,8 @@ type LaunchInstanceRequest struct {
 	// clear one. `image` or `image_family` replaces both of the version's,
 	// `size_gib` and `storage_class` of `boot_volume` each replace the
 	// version's own, and `tags`, `network_interfaces` and `local_disks`
-	// replace the version's whole.
+	// replace the version's whole. `serial_console_enabled` is the one field
+	// an override can clear: set to false, it replaces the version's true.
 	LaunchTemplateData *LaunchTemplateData `protobuf:"bytes,2,opt,name=launch_template_data,json=launchTemplateData,proto3" json:"launch_template_data,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of launching a second instance.
@@ -1201,9 +1217,10 @@ type UpdateInstanceRequest struct {
 	// the `etag` it must still have.
 	Instance *Instance `protobuf:"bytes,1,opt,name=instance,proto3" json:"instance,omitempty"`
 	// The fields to change: any of `instance_type`, `tags`,
-	// `service_account` and `shutdown_behavior`. `*` is all four, so an empty
-	// `service_account` under it removes the instance's, and an unspecified
-	// `shutdown_behavior` is `STOP`.
+	// `service_account`, `shutdown_behavior` and `serial_console_enabled`.
+	// `*` is all five, so an empty `service_account` under it removes the
+	// instance's, an unspecified `shutdown_behavior` is `STOP`, and an unset
+	// `serial_console_enabled` switches it off.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
 	// operation instead of changing the instance again.
@@ -1752,7 +1769,7 @@ var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xbe\x0f\n" +
+	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xfa\x0f\n" +
 	"\bInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12U\n" +
 	"\rinstance_type\x18\x03 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
@@ -1791,7 +1808,8 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x0fplacement_group\x18\x16 \x01(\tB3\xe2A\x02\x05\x01\xfaA+\n" +
 	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x12A\n" +
 	"\fimage_config\x18\x17 \x01(\v2\x17.google.protobuf.StructB\x05\xe2A\x02\x05\x01R\vimageConfig\x12C\n" +
-	"\x1bimage_config_schema_version\x18\x18 \x01(\x05B\x04\xe2A\x01\x03R\x18imageConfigSchemaVersion\x1a7\n" +
+	"\x1bimage_config_schema_version\x18\x18 \x01(\x05B\x04\xe2A\x01\x03R\x18imageConfigSchemaVersion\x12:\n" +
+	"\x16serial_console_enabled\x18\x19 \x01(\bB\x04\xe2A\x01\x01R\x14serialConsoleEnabled\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +

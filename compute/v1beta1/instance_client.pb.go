@@ -210,7 +210,8 @@ func (c *InstanceClient) LaunchInstance(ctx context.Context, req *LaunchInstance
 	return core.NewScopedOperation[*Instance](ctx, c.service, out), nil
 }
 
-// UpdateInstance changes an instance's type, tags or service account. A new
+// UpdateInstance changes an instance's type, tags, service account, shutdown behavior
+// or serial console switch. A new
 // `instance_type` needs the
 // instance `STOPPED`, and is refused with `FAILED_PRECONDITION`
 // otherwise; it takes effect at the next start. A larger type is checked

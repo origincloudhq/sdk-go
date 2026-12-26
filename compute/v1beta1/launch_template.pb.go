@@ -907,9 +907,15 @@ type LaunchTemplateData struct {
 	// reads it with. It holds references to secrets, never their values, and
 	// is returned on every read. At most 16 KiB serialized. With a launch
 	// template, a launch's own block replaces the version's whole.
-	ImageConfig   *structpb.Struct `protobuf:"bytes,14,opt,name=image_config,json=imageConfig,proto3" json:"image_config,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ImageConfig *structpb.Struct `protobuf:"bytes,14,opt,name=image_config,json=imageConfig,proto3" json:"image_config,omitempty"`
+	// Whether interactive access to the instance's serial console is
+	// allowed, as `Instance.serial_console_enabled` describes it.
+	// Interactive access isn't available yet. False when left unset. With a
+	// launch template, a launch that sets it, true or false, replaces the
+	// version's.
+	SerialConsoleEnabled *bool `protobuf:"varint,15,opt,name=serial_console_enabled,json=serialConsoleEnabled,proto3,oneof" json:"serial_console_enabled,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *LaunchTemplateData) Reset() {
@@ -1038,6 +1044,13 @@ func (x *LaunchTemplateData) GetImageConfig() *structpb.Struct {
 		return x.ImageConfig
 	}
 	return nil
+}
+
+func (x *LaunchTemplateData) GetSerialConsoleEnabled() bool {
+	if x != nil && x.SerialConsoleEnabled != nil {
+		return *x.SerialConsoleEnabled
+	}
+	return false
 }
 
 // A disk on the machine an instance runs on.
@@ -1382,7 +1395,7 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")compute.origincloudapis.eu/LaunchTemplateR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x98\t\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf4\t\n" +
 	"\x12LaunchTemplateData\x12U\n" +
 	"\rinstance_type\x18\x01 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
 	"'compute.origincloudapis.eu/InstanceTypeR\finstanceType\x12?\n" +
@@ -1407,10 +1420,12 @@ const file_origincloud_compute_v1beta1_launch_template_proto_rawDesc = "" +
 	"\tuser_data\x18\f \x01(\fB\x05\xe2A\x02\x01\x04R\buserData\x12[\n" +
 	"\x0fplacement_group\x18\r \x01(\tB2\xe2A\x01\x01\xfaA+\n" +
 	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x12@\n" +
-	"\fimage_config\x18\x0e \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\vimageConfig\x1a7\n" +
+	"\fimage_config\x18\x0e \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\vimageConfig\x12?\n" +
+	"\x16serial_console_enabled\x18\x0f \x01(\bB\x04\xe2A\x01\x01H\x00R\x14serialConsoleEnabled\x88\x01\x01\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x19\n" +
+	"\x17_serial_console_enabled\"J\n" +
 	"\tLocalDisk\x12\x1f\n" +
 	"\bsize_gib\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\asizeGib\x12\x1c\n" +
 	"\x06device\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06device\"\x8e\x01\n" +
@@ -1527,6 +1542,7 @@ func file_origincloud_compute_v1beta1_launch_template_proto_init() {
 	if File_origincloud_compute_v1beta1_launch_template_proto != nil {
 		return
 	}
+	file_origincloud_compute_v1beta1_launch_template_proto_msgTypes[11].OneofWrappers = []any{}
 	file_origincloud_compute_v1beta1_launch_template_proto_msgTypes[14].OneofWrappers = []any{
 		(*LaunchTemplateNetworkInterface_Spec)(nil),
 		(*LaunchTemplateNetworkInterface_NetworkInterface)(nil),
