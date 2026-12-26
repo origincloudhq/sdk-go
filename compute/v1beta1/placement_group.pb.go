@@ -31,9 +31,10 @@ type PlacementGroup_Strategy int32
 const (
 	// Not set. A create that leaves the strategy unset is refused.
 	PlacementGroup_STRATEGY_UNSPECIFIED PlacementGroup_Strategy = 0
-	// No two instances of the group on the same host. A launch that can't
-	// be placed on a host holding no instance of the group is refused, never
-	// placed anyway.
+	// The group's instances on different hosts wherever one has room. Each
+	// is placed, among the hosts with room for it, on one holding the fewest
+	// other instances of the group: none where possible, beside another only
+	// when every host without one is full.
 	PlacementGroup_SPREAD_HOSTS PlacementGroup_Strategy = 1
 )
 

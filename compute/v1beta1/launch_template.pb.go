@@ -886,11 +886,10 @@ type LaunchTemplateData struct {
 	// the instance into,
 	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/placementGroups/{placement_group}`,
 	// in the launch's zone: a launch in another zone is refused. With a
-	// `SPREAD_HOSTS` group, the instance is placed on a host that holds no
-	// other instance of the group, and the launch is refused with
-	// `RESOURCE_EXHAUSTED`, naming the group, when no such host has room: so
-	// a group holds at most as many running instances as the zone has hosts
-	// for the instance type. Empty for an instance in none.
+	// `SPREAD_HOSTS` group, the instance is placed, among the hosts with room
+	// for it, on one holding the fewest other instances of the group: beside
+	// another only when every host without one is full. The group never causes
+	// the launch to be refused. Empty for an instance in none.
 	PlacementGroup string `protobuf:"bytes,13,opt,name=placement_group,json=placementGroup,proto3" json:"placement_group,omitempty"`
 	// The configuration the image family's schema asks for, as a JSON object:
 	// what an instance launched from one of the family's images is told,
