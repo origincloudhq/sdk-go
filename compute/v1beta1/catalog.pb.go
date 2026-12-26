@@ -297,9 +297,10 @@ type InstanceType struct {
 	// traffic at that rate, which staying under the limit refills; 0 when it
 	// can't burst.
 	StorageBurstBandwidthMbit int32 `protobuf:"varint,8,opt,name=storage_burst_bandwidth_mbit,json=storageBurstBandwidthMbit,proto3" json:"storage_burst_bandwidth_mbit,omitempty"`
-	// Whether an instance can be launched as, or changed to, the type now. A
-	// type listed but not available is no longer offered; instances already
-	// of the type keep running.
+	// Whether an instance can be launched as, or changed to, the type now.
+	// False only for a retired type, which `ListInstanceTypes` leaves out and
+	// `GetInstanceType` still returns; instances already of the type keep
+	// running.
 	Available bool `protobuf:"varint,9,opt,name=available,proto3" json:"available,omitempty"`
 	// The share of each vCPU, in percent, that an instance of the type may use
 	// on average: using exactly this much spends CPU credits as fast as it
@@ -1545,7 +1546,7 @@ func (*ListInstanceTypesRequest) Descriptor() ([]byte, []int) {
 //	aip.dev/not-precedent: a platform-bounded catalog of a few dozen types. --)
 type ListInstanceTypesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every instance type, by kind, then by size.
+	// The instance types on sale, by kind, then by size.
 	InstanceTypes []*InstanceType `protobuf:"bytes,1,rep,name=instance_types,json=instanceTypes,proto3" json:"instance_types,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
