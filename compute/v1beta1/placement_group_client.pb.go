@@ -15,9 +15,10 @@ import (
 // PlacementGroupClient calls PlacementGroupService.
 //
 // Placement groups: instances of a project in one zone that the scheduler
-// places by the group's strategy. With `SPREAD_HOSTS`, no two instances of
-// a group run on the same host, so a host failure takes at most one of
-// them.
+// places by the group's strategy. With `SPREAD_HOSTS`, a group's
+// instances run on different hosts wherever hosts have room, so that a host
+// failure takes as few of them as possible. A group is a preference: it
+// never causes a launch or a start to be refused.
 type PlacementGroupClient struct {
 	service *core.Service
 }
