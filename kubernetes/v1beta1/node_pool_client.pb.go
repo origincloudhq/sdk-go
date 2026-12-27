@@ -15,8 +15,8 @@ import (
 
 // NodePoolClient calls NodePoolService.
 //
-// A cluster's node pools: creating, reading, listing, resizing, labelling
-// and deleting them.
+// A cluster's node pools: creating, reading, listing, resizing, autoscaling,
+// labelling and deleting them.
 type NodePoolClient struct {
 	service *core.Service
 }
@@ -159,8 +159,8 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
 }
 
-// UpdateNodePool changes a node pool's Kubernetes version, its node count, its nodes'
-// labels or its tags. Needs `kubernetes.node_pool.update` on the node pool.
+// UpdateNodePool changes a node pool's Kubernetes version, its node count, its
+// autoscaling, its nodes' labels or its tags. Needs `kubernetes.node_pool.update` on the node pool.
 // The node pool is `UPDATING` while its nodes are added, removed, labelled
 // or upgraded; the operation is done once it is `RUNNING` again, with every
 // node registered in the cluster, or failed once it is `FAILED`.
@@ -169,8 +169,9 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 // new one fails, the operation fails with `FAILED_PRECONDITION`. The node
 // pool stays `UPDATING` and keeps its nodes, `state_reason` names the
 // cause, and the launch is tried again after a minute, then after longer
-// each time, up to 15 minutes. Lower `node_count` to the nodes it has to
-// stop asking for more.
+// each time, up to 15 minutes. Lower `node_count`, or the maximum of its
+// `autoscaling` when that is on, to the nodes it has to stop asking for
+// more.
 //
 // A new `kubernetes_version` upgrades the nodes one by one: a node of the
 // new version is launched beyond the node count, and once it is ready in
@@ -209,6 +210,52 @@ func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePool
 		Path:       "/v1beta1/" + p1,
 		Body:       req.GetNodePool(),
 		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
+}
+
+// ResizeNodePool changes the node count of a node pool whose `autoscaling` is on. This is
+// the cluster autoscaler's method: to change the count yourself, change
+// the minimum or the maximum with `UpdateNodePool`, or turn autoscaling
+// off. Needs `kubernetes.node_pool.resize` on the node pool.
+//
+// It is refused with `FAILED_PRECONDITION`, and changes nothing, when
+// autoscaling is off, when the node pool's count isn't
+// `expected_node_count`, and when `node_count` is outside the minimum and
+// the maximum. Lowering the count only gives up nodes that aren't
+// launched yet: a count below the nodes the pool has launched is refused
+// the same way, so this never removes a node.
+//
+// The operation is done once the node pool is `RUNNING` with its new
+// count, or failed once it is `FAILED`, or with `FAILED_PRECONDITION` when
+// a node can't be launched, as an update's.
+//
+// It answers with an operation to wait on, whose result is the NodePool.
+func (c *NodePoolClient) ResizeNodePool(ctx context.Context, req *ResizeNodePoolRequest) (*core.Operation[*NodePool], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*ResizeNodePoolRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "kubernetes")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/clusters/*/nodePools/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*ResizeNodePoolRequest)
+		req.Name = n1
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":resize",
+		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {
 		return nil, err
