@@ -48,14 +48,15 @@ const (
 	NodePool_RUNNING NodePool_State = 2
 	// Nodes are being added, removed, labelled or upgraded; the nodes it
 	// keeps go on running workloads. `state_reason` says how many aren't
-	// registered in the cluster yet, how far an upgrade is, or why it is
-	// paused.
+	// registered in the cluster yet, how far an upgrade is, why it is
+	// paused, or why no node can be launched and when it is tried again.
 	NodePool_UPDATING NodePool_State = 3
 	// Being deleted.
 	NodePool_DELETING NodePool_State = 4
-	// Its nodes couldn't be launched or removed, or 3 in a row didn't join
-	// the cluster within 20 minutes of their launch; `state_reason` says why.
-	// It can be deleted again.
+	// Its first nodes couldn't be launched, its nodes couldn't be removed,
+	// 3 in a row didn't join the cluster within 20 minutes of their launch,
+	// or the Kubernetes service agent lacks a role binding it needs;
+	// `state_reason` says why. It can be deleted again.
 	NodePool_FAILED NodePool_State = 5
 )
 
@@ -210,7 +211,8 @@ type NodePool struct {
 	// Why the node pool is `FAILED`. While it is `PROVISIONING` or `UPDATING`,
 	// how many of its nodes aren't registered in the cluster yet, when any
 	// aren't, and during an upgrade how many run the new version, or the node
-	// and the cause that pause it. Empty otherwise.
+	// and the cause that pause it. While its nodes can't be launched, the
+	// cause and when it is tried again. Empty otherwise.
 	StateReason string `protobuf:"bytes,11,opt,name=state_reason,json=stateReason,proto3" json:"state_reason,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows. Tags are on the node pool, not on its nodes: they change
