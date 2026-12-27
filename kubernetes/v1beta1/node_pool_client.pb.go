@@ -16,7 +16,7 @@ import (
 // NodePoolClient calls NodePoolService.
 //
 // A cluster's node pools: creating, reading, listing, resizing, autoscaling,
-// labelling and deleting them.
+// labelling and deleting them, and removing nodes of your choice from them.
 type NodePoolClient struct {
 	service *core.Service
 }
@@ -255,6 +255,57 @@ func (c *NodePoolClient) ResizeNodePool(ctx context.Context, req *ResizeNodePool
 	if err := c.service.Call(ctx, core.Request{
 		Method:     http.MethodPost,
 		Path:       "/v1beta1/" + p1 + ":resize",
+		Body:       req,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewScopedOperation[*NodePool](ctx, c.service, out), nil
+}
+
+// RemoveNodes removes the nodes you name from a node pool, and lowers its `node_count`
+// by them: no node is launched in their place. Needs
+// `kubernetes.node_pool.remove_nodes` on the node pool. To lower the count
+// without choosing the nodes, update `node_count` instead.
+//
+// Each node is drained as in any scale-down, and its instance deleted. The
+// node pool is `UPDATING` meanwhile; the operation is done once it is
+// `RUNNING` again with the nodes gone, or failed once it is `FAILED`, or
+// with `FAILED_PRECONDITION` when a node can't be launched, as an update's.
+// Nodes that are being removed already aren't counted again. Nor is one
+// whose instance is already being deleted, or was, for another reason: if it
+// failed, didn't join the cluster, or was deleted outside the node pool, it
+// is still replaced and the count stays. A removal can't be undone; raising
+// the count launches new nodes.
+//
+// An instance that isn't a node of the node pool is refused with
+// `BAD_REQUEST`, and none of the nodes is removed. While the node pool is
+// `DELETING` or `FAILED`, or its nodes are being upgraded, the request is
+// refused with `FAILED_PRECONDITION`, and so is one that would leave an
+// autoscaled node pool fewer nodes than its minimum.
+//
+// It answers with an operation to wait on, whose result is the NodePool.
+func (c *NodePoolClient) RemoveNodes(ctx context.Context, req *RemoveNodesRequest) (*core.Operation[*NodePool], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*RemoveNodesRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "kubernetes")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/regions/*/clusters/*/nodePools/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*RemoveNodesRequest)
+		req.Name = n1
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + ":removeNodes",
 		Body:       req,
 		Idempotent: true,
 	}, out); err != nil {

@@ -849,6 +849,75 @@ func (x *ResizeNodePoolRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for RemoveNodes.
+type RemoveNodesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The node pool to remove nodes from.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The instances of the nodes to remove, at least one, each by its full
+	// name,
+	// `//compute.origincloudapis.eu/projects/{project}/zones/{zone}/instances/{instance}`.
+	// A node's `spec.providerID` in the cluster is
+	// `origincloud://projects/{project}/zones/{zone}/instances/{instance}`.
+	Instances []string `protobuf:"bytes,2,rep,name=instances,proto3" json:"instances,omitempty"`
+	// A UUID; a repeat with the same id returns the first request's
+	// operation instead of removing nodes again.
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveNodesRequest) Reset() {
+	*x = RemoveNodesRequest{}
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveNodesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveNodesRequest) ProtoMessage() {}
+
+func (x *RemoveNodesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveNodesRequest.ProtoReflect.Descriptor instead.
+func (*RemoveNodesRequest) Descriptor() ([]byte, []int) {
+	return file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *RemoveNodesRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RemoveNodesRequest) GetInstances() []string {
+	if x != nil {
+		return x.Instances
+	}
+	return nil
+}
+
+func (x *RemoveNodesRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for DeleteNodePool.
 type DeleteNodePoolRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -863,7 +932,7 @@ type DeleteNodePoolRequest struct {
 
 func (x *DeleteNodePoolRequest) Reset() {
 	*x = DeleteNodePoolRequest{}
-	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[8]
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -875,7 +944,7 @@ func (x *DeleteNodePoolRequest) String() string {
 func (*DeleteNodePoolRequest) ProtoMessage() {}
 
 func (x *DeleteNodePoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[8]
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -888,7 +957,7 @@ func (x *DeleteNodePoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteNodePoolRequest.ProtoReflect.Descriptor instead.
 func (*DeleteNodePoolRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDescGZIP(), []int{8}
+	return file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DeleteNodePoolRequest) GetName() string {
@@ -928,7 +997,7 @@ type NodePool_Autoscaling struct {
 
 func (x *NodePool_Autoscaling) Reset() {
 	*x = NodePool_Autoscaling{}
-	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[9]
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -940,7 +1009,7 @@ func (x *NodePool_Autoscaling) String() string {
 func (*NodePool_Autoscaling) ProtoMessage() {}
 
 func (x *NodePool_Autoscaling) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[9]
+	mi := &file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1080,12 +1149,19 @@ const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"node_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\tnodeCount\x124\n" +
 	"\x13expected_node_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\x11expectedNodeCount\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x89\x01\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd2\x01\n" +
+	"\x12RemoveNodesRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&kubernetes.origincloudapis.eu/NodePoolR\x04name\x12J\n" +
+	"\tinstances\x18\x02 \x03(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#compute.origincloudapis.eu/InstanceR\tinstances\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x89\x01\n" +
 	"\x15DeleteNodePoolRequest\x12C\n" +
 	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&kubernetes.origincloudapis.eu/NodePoolR\x04name\x12+\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x85\f\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId2\x8e\x0e\n" +
 	"\x0fNodePoolService\x12\xb7\x01\n" +
 	"\vGetNodePool\x122.origincloud.kubernetes.v1beta1.GetNodePoolRequest\x1a(.origincloud.kubernetes.v1beta1.NodePool\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=\x12;/v1beta1/{name=projects/*/regions/*/clusters/*/nodePools/*}\x12\xca\x01\n" +
 	"\rListNodePools\x124.origincloud.kubernetes.v1beta1.ListNodePoolsRequest\x1a5.origincloud.kubernetes.v1beta1.ListNodePoolsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1beta1/{parent=projects/*/regions/*/clusters/*}/nodePools\x12\x8a\x02\n" +
@@ -1094,7 +1170,9 @@ const file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc = "" +
 	"\x0eUpdateNodePool\x125.origincloud.kubernetes.v1beta1.UpdateNodePoolRequest\x1a\x1d.google.longrunning.Operation\"\xb0\x01\xcaA=\n" +
 	"\bNodePool\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x15node_pool,update_mask\x82\xd3\xe4\x93\x02R:\tnode_pool2E/v1beta1/{node_pool.name=projects/*/regions/*/clusters/*/nodePools/*}\x12\x9c\x02\n" +
 	"\x0eResizeNodePool\x125.origincloud.kubernetes.v1beta1.ResizeNodePoolRequest\x1a\x1d.google.longrunning.Operation\"\xb3\x01\xcaA=\n" +
-	"\bNodePool\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA#name,node_count,expected_node_count\x82\xd3\xe4\x93\x02G:\x01*\"B/v1beta1/{name=projects/*/regions/*/clusters/*/nodePools/*}:resize\x12\x80\x02\n" +
+	"\bNodePool\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA#name,node_count,expected_node_count\x82\xd3\xe4\x93\x02G:\x01*\"B/v1beta1/{name=projects/*/regions/*/clusters/*/nodePools/*}:resize\x12\x86\x02\n" +
+	"\vRemoveNodes\x122.origincloud.kubernetes.v1beta1.RemoveNodesRequest\x1a\x1d.google.longrunning.Operation\"\xa3\x01\xcaA=\n" +
+	"\bNodePool\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x0ename,instances\x82\xd3\xe4\x93\x02L:\x01*\"G/v1beta1/{name=projects/*/regions/*/clusters/*/nodePools/*}:removeNodes\x12\x80\x02\n" +
 	"\x0eDeleteNodePool\x125.origincloud.kubernetes.v1beta1.DeleteNodePoolRequest\x1a\x1d.google.longrunning.Operation\"\x97\x01\xcaAJ\n" +
 	"\x15google.protobuf.Empty\x121origincloud.longrunning.v1beta1.OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02=*;/v1beta1/{name=projects/*/regions/*/clusters/*/nodePools/*}\x1a \xcaA\x1dkubernetes.origincloudapis.eub\x06proto3"
 
@@ -1111,7 +1189,7 @@ func file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDescGZIP() []byte {
 }
 
 var file_origincloud_kubernetes_v1beta1_node_pool_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_origincloud_kubernetes_v1beta1_node_pool_proto_goTypes = []any{
 	(NodePool_State)(0),             // 0: origincloud.kubernetes.v1beta1.NodePool.State
 	(NodeTaint_Effect)(0),           // 1: origincloud.kubernetes.v1beta1.NodeTaint.Effect
@@ -1123,42 +1201,45 @@ var file_origincloud_kubernetes_v1beta1_node_pool_proto_goTypes = []any{
 	(*CreateNodePoolRequest)(nil),   // 7: origincloud.kubernetes.v1beta1.CreateNodePoolRequest
 	(*UpdateNodePoolRequest)(nil),   // 8: origincloud.kubernetes.v1beta1.UpdateNodePoolRequest
 	(*ResizeNodePoolRequest)(nil),   // 9: origincloud.kubernetes.v1beta1.ResizeNodePoolRequest
-	(*DeleteNodePoolRequest)(nil),   // 10: origincloud.kubernetes.v1beta1.DeleteNodePoolRequest
-	(*NodePool_Autoscaling)(nil),    // 11: origincloud.kubernetes.v1beta1.NodePool.Autoscaling
-	nil,                             // 12: origincloud.kubernetes.v1beta1.NodePool.NodeLabelsEntry
-	nil,                             // 13: origincloud.kubernetes.v1beta1.NodePool.TagsEntry
-	(*timestamppb.Timestamp)(nil),   // 14: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),   // 15: google.protobuf.FieldMask
-	(*durationpb.Duration)(nil),     // 16: google.protobuf.Duration
-	(*longrunningpb.Operation)(nil), // 17: google.longrunning.Operation
+	(*RemoveNodesRequest)(nil),      // 10: origincloud.kubernetes.v1beta1.RemoveNodesRequest
+	(*DeleteNodePoolRequest)(nil),   // 11: origincloud.kubernetes.v1beta1.DeleteNodePoolRequest
+	(*NodePool_Autoscaling)(nil),    // 12: origincloud.kubernetes.v1beta1.NodePool.Autoscaling
+	nil,                             // 13: origincloud.kubernetes.v1beta1.NodePool.NodeLabelsEntry
+	nil,                             // 14: origincloud.kubernetes.v1beta1.NodePool.TagsEntry
+	(*timestamppb.Timestamp)(nil),   // 15: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),   // 16: google.protobuf.FieldMask
+	(*durationpb.Duration)(nil),     // 17: google.protobuf.Duration
+	(*longrunningpb.Operation)(nil), // 18: google.longrunning.Operation
 }
 var file_origincloud_kubernetes_v1beta1_node_pool_proto_depIdxs = []int32{
-	12, // 0: origincloud.kubernetes.v1beta1.NodePool.node_labels:type_name -> origincloud.kubernetes.v1beta1.NodePool.NodeLabelsEntry
+	13, // 0: origincloud.kubernetes.v1beta1.NodePool.node_labels:type_name -> origincloud.kubernetes.v1beta1.NodePool.NodeLabelsEntry
 	3,  // 1: origincloud.kubernetes.v1beta1.NodePool.node_taints:type_name -> origincloud.kubernetes.v1beta1.NodeTaint
 	0,  // 2: origincloud.kubernetes.v1beta1.NodePool.state:type_name -> origincloud.kubernetes.v1beta1.NodePool.State
-	13, // 3: origincloud.kubernetes.v1beta1.NodePool.tags:type_name -> origincloud.kubernetes.v1beta1.NodePool.TagsEntry
-	14, // 4: origincloud.kubernetes.v1beta1.NodePool.create_time:type_name -> google.protobuf.Timestamp
-	11, // 5: origincloud.kubernetes.v1beta1.NodePool.autoscaling:type_name -> origincloud.kubernetes.v1beta1.NodePool.Autoscaling
+	14, // 3: origincloud.kubernetes.v1beta1.NodePool.tags:type_name -> origincloud.kubernetes.v1beta1.NodePool.TagsEntry
+	15, // 4: origincloud.kubernetes.v1beta1.NodePool.create_time:type_name -> google.protobuf.Timestamp
+	12, // 5: origincloud.kubernetes.v1beta1.NodePool.autoscaling:type_name -> origincloud.kubernetes.v1beta1.NodePool.Autoscaling
 	1,  // 6: origincloud.kubernetes.v1beta1.NodeTaint.effect:type_name -> origincloud.kubernetes.v1beta1.NodeTaint.Effect
 	2,  // 7: origincloud.kubernetes.v1beta1.ListNodePoolsResponse.node_pools:type_name -> origincloud.kubernetes.v1beta1.NodePool
 	2,  // 8: origincloud.kubernetes.v1beta1.CreateNodePoolRequest.node_pool:type_name -> origincloud.kubernetes.v1beta1.NodePool
 	2,  // 9: origincloud.kubernetes.v1beta1.UpdateNodePoolRequest.node_pool:type_name -> origincloud.kubernetes.v1beta1.NodePool
-	15, // 10: origincloud.kubernetes.v1beta1.UpdateNodePoolRequest.update_mask:type_name -> google.protobuf.FieldMask
-	16, // 11: origincloud.kubernetes.v1beta1.NodePool.Autoscaling.scale_down_unneeded_duration:type_name -> google.protobuf.Duration
+	16, // 10: origincloud.kubernetes.v1beta1.UpdateNodePoolRequest.update_mask:type_name -> google.protobuf.FieldMask
+	17, // 11: origincloud.kubernetes.v1beta1.NodePool.Autoscaling.scale_down_unneeded_duration:type_name -> google.protobuf.Duration
 	4,  // 12: origincloud.kubernetes.v1beta1.NodePoolService.GetNodePool:input_type -> origincloud.kubernetes.v1beta1.GetNodePoolRequest
 	5,  // 13: origincloud.kubernetes.v1beta1.NodePoolService.ListNodePools:input_type -> origincloud.kubernetes.v1beta1.ListNodePoolsRequest
 	7,  // 14: origincloud.kubernetes.v1beta1.NodePoolService.CreateNodePool:input_type -> origincloud.kubernetes.v1beta1.CreateNodePoolRequest
 	8,  // 15: origincloud.kubernetes.v1beta1.NodePoolService.UpdateNodePool:input_type -> origincloud.kubernetes.v1beta1.UpdateNodePoolRequest
 	9,  // 16: origincloud.kubernetes.v1beta1.NodePoolService.ResizeNodePool:input_type -> origincloud.kubernetes.v1beta1.ResizeNodePoolRequest
-	10, // 17: origincloud.kubernetes.v1beta1.NodePoolService.DeleteNodePool:input_type -> origincloud.kubernetes.v1beta1.DeleteNodePoolRequest
-	2,  // 18: origincloud.kubernetes.v1beta1.NodePoolService.GetNodePool:output_type -> origincloud.kubernetes.v1beta1.NodePool
-	6,  // 19: origincloud.kubernetes.v1beta1.NodePoolService.ListNodePools:output_type -> origincloud.kubernetes.v1beta1.ListNodePoolsResponse
-	17, // 20: origincloud.kubernetes.v1beta1.NodePoolService.CreateNodePool:output_type -> google.longrunning.Operation
-	17, // 21: origincloud.kubernetes.v1beta1.NodePoolService.UpdateNodePool:output_type -> google.longrunning.Operation
-	17, // 22: origincloud.kubernetes.v1beta1.NodePoolService.ResizeNodePool:output_type -> google.longrunning.Operation
-	17, // 23: origincloud.kubernetes.v1beta1.NodePoolService.DeleteNodePool:output_type -> google.longrunning.Operation
-	18, // [18:24] is the sub-list for method output_type
-	12, // [12:18] is the sub-list for method input_type
+	10, // 17: origincloud.kubernetes.v1beta1.NodePoolService.RemoveNodes:input_type -> origincloud.kubernetes.v1beta1.RemoveNodesRequest
+	11, // 18: origincloud.kubernetes.v1beta1.NodePoolService.DeleteNodePool:input_type -> origincloud.kubernetes.v1beta1.DeleteNodePoolRequest
+	2,  // 19: origincloud.kubernetes.v1beta1.NodePoolService.GetNodePool:output_type -> origincloud.kubernetes.v1beta1.NodePool
+	6,  // 20: origincloud.kubernetes.v1beta1.NodePoolService.ListNodePools:output_type -> origincloud.kubernetes.v1beta1.ListNodePoolsResponse
+	18, // 21: origincloud.kubernetes.v1beta1.NodePoolService.CreateNodePool:output_type -> google.longrunning.Operation
+	18, // 22: origincloud.kubernetes.v1beta1.NodePoolService.UpdateNodePool:output_type -> google.longrunning.Operation
+	18, // 23: origincloud.kubernetes.v1beta1.NodePoolService.ResizeNodePool:output_type -> google.longrunning.Operation
+	18, // 24: origincloud.kubernetes.v1beta1.NodePoolService.RemoveNodes:output_type -> google.longrunning.Operation
+	18, // 25: origincloud.kubernetes.v1beta1.NodePoolService.DeleteNodePool:output_type -> google.longrunning.Operation
+	19, // [19:26] is the sub-list for method output_type
+	12, // [12:19] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -1169,14 +1250,14 @@ func file_origincloud_kubernetes_v1beta1_node_pool_proto_init() {
 	if File_origincloud_kubernetes_v1beta1_node_pool_proto != nil {
 		return
 	}
-	file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[9].OneofWrappers = []any{}
+	file_origincloud_kubernetes_v1beta1_node_pool_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc), len(file_origincloud_kubernetes_v1beta1_node_pool_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
