@@ -165,6 +165,13 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 // or upgraded; the operation is done once it is `RUNNING` again, with every
 // node registered in the cluster, or failed once it is `FAILED`.
 //
+// When a node can't be launched, for a quota or for missing capacity, or a
+// new one fails, the operation fails with `FAILED_PRECONDITION`. The node
+// pool stays `UPDATING` and keeps its nodes, `state_reason` names the
+// cause, and the launch is tried again after a minute, then after longer
+// each time, up to 15 minutes. Lower `node_count` to the nodes it has to
+// stop asking for more.
+//
 // A new `kubernetes_version` upgrades the nodes one by one: a node of the
 // new version is launched beyond the node count, and once it is ready in
 // the cluster, one old node is drained and its instance deleted. When a
