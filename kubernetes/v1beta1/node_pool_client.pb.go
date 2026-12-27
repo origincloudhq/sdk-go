@@ -182,6 +182,11 @@ func (c *NodePoolClient) CreateNodePool(ctx context.Context, req *CreateNodePool
 // says what holds it up, and no further node is replaced. It goes on by
 // itself once the cause is resolved. An upgrade can't be undone.
 //
+// While `upgrade` is set, running or paused, the cluster autoscaler doesn't
+// scale the node pool. `autoscaling` can still be changed: the operation
+// is done at once, and a node count outside a new minimum or maximum moves
+// to the nearest of them once the upgrade is done.
+//
 // It answers with an operation to wait on, whose result is the NodePool.
 func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePoolRequest) (*core.Operation[*NodePool], error) {
 	if req.GetRequestId() == "" {
@@ -223,7 +228,8 @@ func (c *NodePoolClient) UpdateNodePool(ctx context.Context, req *UpdateNodePool
 // off. Needs `kubernetes.node_pool.resize` on the node pool.
 //
 // It is refused with `FAILED_PRECONDITION`, and changes nothing, when
-// autoscaling is off, when the node pool's count isn't
+// autoscaling is off, while the node pool is being upgraded, also when the
+// upgrade is paused, when the node pool's count isn't
 // `expected_node_count`, and when `node_count` is outside the minimum and
 // the maximum. Lowering the count only gives up nodes that aren't
 // launched yet: a count below the nodes the pool has launched is refused
