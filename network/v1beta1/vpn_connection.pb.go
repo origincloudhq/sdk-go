@@ -213,7 +213,8 @@ type VpnConnection struct {
 	// connection of any VPN gateway of the VPC, and may not be the default route
 	// (an all-zero address with prefix length 0) or either half of it (the
 	// lower or the upper half of the IPv4 space, prefix length 1), which the
-	// VPC's internet routing holds.
+	// VPC's internet routing holds. Nor may it be, or lie in, the range
+	// reserved for the platform's own services; a wider prefix may hold it.
 	RemotePrefixes []string `protobuf:"bytes,5,rep,name=remote_prefixes,json=remotePrefixes,proto3" json:"remote_prefixes,omitempty"`
 	// The IPsec algorithms of an `IPSEC` connection; `MODERN` when not set.
 	// Refused on a `WIREGUARD` connection.

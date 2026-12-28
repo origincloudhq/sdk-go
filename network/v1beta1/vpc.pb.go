@@ -47,9 +47,10 @@ type Vpc struct {
 	// it in equal sizes.
 	Ipv4CidrBlock string `protobuf:"bytes,3,opt,name=ipv4_cidr_block,json=ipv4CidrBlock,proto3" json:"ipv4_cidr_block,omitempty"`
 	// The private IPv6 range, unique local space (RFC 4193) from `/48` to
-	// `/60`, overlapping none of the organization's other VPCs. A globally
-	// routable `/56` from the zone's pool when left empty. Each subnet gets a
-	// range 16 bits longer: a `/64` of a `/48`, a `/72` of a `/56`.
+	// `/60`, overlapping none of the organization's other VPCs, nor the range
+	// reserved for the platform's own services. A globally routable `/56` from
+	// the zone's pool when left empty. Each subnet gets a range 16 bits longer:
+	// a `/64` of a `/48`, a `/72` of a `/56`.
 	Ipv6CidrBlock string `protobuf:"bytes,4,opt,name=ipv6_cidr_block,json=ipv6CidrBlock,proto3" json:"ipv6_cidr_block,omitempty"`
 	// The prefix length of every subnet's IPv4 range.
 	SubnetIpv4PrefixLength int32 `protobuf:"varint,5,opt,name=subnet_ipv4_prefix_length,json=subnetIpv4PrefixLength,proto3" json:"subnet_ipv4_prefix_length,omitempty"`
