@@ -37,8 +37,9 @@ type Route struct {
 	// target: to an internet gateway, the IPv4 default route, written with an
 	// all-zero address and prefix length 0, or the IPv6 one, `::/0`; to a NAT
 	// gateway, the IPv4 default route only; to a VPN gateway, any IPv4 block
-	// but the default that doesn't overlap the VPC's own IPv4 range. Any other
-	// is refused with `INVALID_ARGUMENT`, and so is exactly the `/32` of a
+	// but the default that doesn't overlap the VPC's own IPv4 range and neither
+	// is nor lies in the range reserved for the platform's own services. Any
+	// other is refused with `INVALID_ARGUMENT`, and so is exactly the `/32` of a
 	// gateway endpoint service's address, which only the endpoint's own route
 	// takes. A wider block holding that address is taken, and loses to the
 	// endpoint's route as the shorter prefix.
