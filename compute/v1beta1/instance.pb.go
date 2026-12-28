@@ -484,8 +484,14 @@ type Instance struct {
 	// Changeable at any time before the instance is terminated, also while
 	// it runs, with no restart. False when left unset at launch.
 	SerialConsoleEnabled bool `protobuf:"varint,25,opt,name=serial_console_enabled,json=serialConsoleEnabled,proto3" json:"serial_console_enabled,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// The full name of the resource an Origin Cloud service runs the instance
+	// for, such as the database it is a server of,
+	// `//database.origincloudapis.eu/projects/{project}/regions/{region}/databases/{database}`.
+	// Empty for every instance a service doesn't run. Set by LaunchInstance,
+	// and never changed.
+	Owner         string `protobuf:"bytes,26,opt,name=owner,proto3" json:"owner,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -684,6 +690,13 @@ func (x *Instance) GetSerialConsoleEnabled() bool {
 		return x.SerialConsoleEnabled
 	}
 	return false
+}
+
+func (x *Instance) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
 }
 
 // An instance's boot volume.
@@ -1148,8 +1161,13 @@ type LaunchInstanceRequest struct {
 	// image, key pair or subnet is gone is refused naming that field of
 	// `launch_template_data`.
 	LaunchTemplate string `protobuf:"bytes,4,opt,name=launch_template,json=launchTemplate,proto3" json:"launch_template,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The full name of the resource the instance is launched for, in the
+	// instance's region. Only an Origin Cloud service sets it, for a resource
+	// of its own such as a database; from anyone else it is refused with
+	// `INVALID_ARGUMENT`. The instance shows it as its `owner`.
+	Owner         string `protobuf:"bytes,5,opt,name=owner,proto3" json:"owner,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LaunchInstanceRequest) Reset() {
@@ -1206,6 +1224,13 @@ func (x *LaunchInstanceRequest) GetRequestId() string {
 func (x *LaunchInstanceRequest) GetLaunchTemplate() string {
 	if x != nil {
 		return x.LaunchTemplate
+	}
+	return ""
+}
+
+func (x *LaunchInstanceRequest) GetOwner() string {
+	if x != nil {
+		return x.Owner
 	}
 	return ""
 }
@@ -1769,7 +1794,7 @@ var File_origincloud_compute_v1beta1_instance_proto protoreflect.FileDescriptor
 
 const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xfa\x0f\n" +
+	"*origincloud/compute/v1beta1/instance.proto\x12\x1borigincloud.compute.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a.origincloud/compute/v1beta1/health_check.proto\x1a1origincloud/compute/v1beta1/launch_template.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\x9c\x10\n" +
 	"\bInstance\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12U\n" +
 	"\rinstance_type\x18\x03 \x01(\tB0\xe2A\x01\x02\xfaA)\n" +
@@ -1809,7 +1834,10 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	")compute.origincloudapis.eu/PlacementGroupR\x0eplacementGroup\x12A\n" +
 	"\fimage_config\x18\x17 \x01(\v2\x17.google.protobuf.StructB\x05\xe2A\x02\x05\x01R\vimageConfig\x12C\n" +
 	"\x1bimage_config_schema_version\x18\x18 \x01(\x05B\x04\xe2A\x01\x03R\x18imageConfigSchemaVersion\x12:\n" +
-	"\x16serial_console_enabled\x18\x19 \x01(\bB\x04\xe2A\x01\x01R\x14serialConsoleEnabled\x1a7\n" +
+	"\x16serial_console_enabled\x18\x19 \x01(\bB\x04\xe2A\x01\x01R\x14serialConsoleEnabled\x12 \n" +
+	"\x05owner\x18\x1a \x01(\tB\n" +
+	"\xe2A\x01\x03\xfaA\x03\n" +
+	"\x01*R\x05owner\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +
@@ -1893,14 +1921,17 @@ const file_origincloud_compute_v1beta1_instance_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\x12#compute.origincloudapis.eu/InstanceR\x06parent\x12G\n" +
 	"\binstance\x18\x02 \x01(\v2%.origincloud.compute.v1beta1.InstanceB\x04\xe2A\x01\x02R\binstance\x12+\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xd0\x02\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xf2\x02\n" +
 	"\x15LaunchInstanceRequest\x12D\n" +
 	"\x06parent\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\x12#compute.origincloudapis.eu/InstanceR\x06parent\x12g\n" +
 	"\x14launch_template_data\x18\x02 \x01(\v2/.origincloud.compute.v1beta1.LaunchTemplateDataB\x04\xe2A\x01\x01R\x12launchTemplateData\x12+\n" +
 	"\n" +
 	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\x12[\n" +
 	"\x0flaunch_template\x18\x04 \x01(\tB2\xe2A\x01\x01\xfaA+\n" +
-	")compute.origincloudapis.eu/LaunchTemplateR\x0elaunchTemplate\"\xd0\x01\n" +
+	")compute.origincloudapis.eu/LaunchTemplateR\x0elaunchTemplate\x12 \n" +
+	"\x05owner\x18\x05 \x01(\tB\n" +
+	"\xe2A\x01\x01\xfaA\x03\n" +
+	"\x01*R\x05owner\"\xd0\x01\n" +
 	"\x15UpdateInstanceRequest\x12G\n" +
 	"\binstance\x18\x01 \x01(\v2%.origincloud.compute.v1beta1.InstanceB\x04\xe2A\x01\x02R\binstance\x12A\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
