@@ -404,6 +404,59 @@ func (c *InstanceClient) GetInstanceUserData(ctx context.Context, req *GetInstan
 	return out, nil
 }
 
+// GetInstanceSerialOutput returns a piece of what an instance's guest wrote to its first serial
+// port, `ttyS0`: the boot loader's, the kernel's and cloud-init's output,
+// and anything else the guest prints there. It is recorded whether or not
+// anyone reads it, from the moment the instance starts.
+//
+// Each start of the instance begins a new recording, and so does a move
+// to another host. A reboot from inside the guest doesn't. The current
+// recording is kept while the instance runs, and the one before it for 24
+// hours after it ended; the last 768 KiB to 1 MiB of each are kept, older
+// output drops out. A stopped instance's last recording stays readable
+// for 24 hours. A terminated instance's output can't be read.
+//
+// To follow the output, ask again with `offset` set to the answer's
+// `next_offset` and the same `recording`. Once the recording has an
+// `end_time` and nothing is left to read, ask without a recording to see
+// the next one.
+//
+// What a guest prints is the guest's: it can hold passwords and keys, and
+// terminal control sequences. Needs `compute.instance.get_serial_output`
+// on the instance, which no viewer role holds. At most 60 requests a
+// minute per instance; more are refused with `RESOURCE_EXHAUSTED`, HTTP
+// 429 and the reason `RATE_LIMITED`, saying how long to wait. If the
+// instance's host doesn't answer, the call fails with
+// `SERVICE_UNAVAILABLE`, retryable, never with empty contents.
+func (c *InstanceClient) GetInstanceSerialOutput(ctx context.Context, req *GetInstanceSerialOutputRequest) (*InstanceSerialOutput, error) {
+	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/zones/*/instances/*/serialOutput")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*GetInstanceSerialOutputRequest)
+		req.Name = n1
+	}
+	query, err := core.Query(req, "name")
+	if err != nil {
+		return nil, err
+	}
+	out := new(InstanceSerialOutput)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodGet,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SetInstanceUserData replaces an instance's user data, or removes it when `user_data` is
 // empty. Only a `STOPPED` instance's user data changes; any other state
 // is refused with `FAILED_PRECONDITION`. The guest is served the new
