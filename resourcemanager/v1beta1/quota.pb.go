@@ -43,6 +43,16 @@ type OrganizationQuota struct {
 	MaxHostedZones int64 `protobuf:"varint,8,opt,name=max_hosted_zones,json=maxHostedZones,proto3" json:"max_hosted_zones,omitempty"`
 	// The most DNS record sets, summed over every hosted zone.
 	MaxRecordSets int64 `protobuf:"varint,9,opt,name=max_record_sets,json=maxRecordSets,proto3" json:"max_record_sets,omitempty"`
+	// The most managed databases, in every state until they are gone.
+	// Checked for each region on its own.
+	MaxDatabases int64 `protobuf:"varint,10,opt,name=max_databases,json=maxDatabases,proto3" json:"max_databases,omitempty"`
+	// The most vCPUs of managed databases, summed over all their nodes: a
+	// database with a standby counts twice. Checked for each region on its own.
+	MaxDatabaseVcpu int64 `protobuf:"varint,11,opt,name=max_database_vcpu,json=maxDatabaseVcpu,proto3" json:"max_database_vcpu,omitempty"`
+	// The most GiB of managed databases' storage, summed over all their nodes:
+	// a database with a standby counts twice. Checked for each region on its
+	// own.
+	MaxDatabaseStorageGib int64 `protobuf:"varint,12,opt,name=max_database_storage_gib,json=maxDatabaseStorageGib,proto3" json:"max_database_storage_gib,omitempty"`
 	// How much of each limit the organization's projects use together.
 	Usage         *QuotaUsage `protobuf:"bytes,7,opt,name=usage,proto3" json:"usage,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -135,6 +145,27 @@ func (x *OrganizationQuota) GetMaxRecordSets() int64 {
 	return 0
 }
 
+func (x *OrganizationQuota) GetMaxDatabases() int64 {
+	if x != nil {
+		return x.MaxDatabases
+	}
+	return 0
+}
+
+func (x *OrganizationQuota) GetMaxDatabaseVcpu() int64 {
+	if x != nil {
+		return x.MaxDatabaseVcpu
+	}
+	return 0
+}
+
+func (x *OrganizationQuota) GetMaxDatabaseStorageGib() int64 {
+	if x != nil {
+		return x.MaxDatabaseStorageGib
+	}
+	return 0
+}
+
 func (x *OrganizationQuota) GetUsage() *QuotaUsage {
 	if x != nil {
 		return x.Usage
@@ -170,6 +201,17 @@ type ProjectQuota struct {
 	// The most DNS record sets, summed over the project's hosted zones; unset
 	// means no budget.
 	MaxRecordSets *int64 `protobuf:"varint,9,opt,name=max_record_sets,json=maxRecordSets,proto3,oneof" json:"max_record_sets,omitempty"`
+	// The most managed databases, in every state until they are gone; unset
+	// means no budget. Checked for each region on its own.
+	MaxDatabases *int64 `protobuf:"varint,10,opt,name=max_databases,json=maxDatabases,proto3,oneof" json:"max_databases,omitempty"`
+	// The most vCPUs of managed databases, summed over all their nodes: a
+	// database with a standby counts twice; unset means no budget. Checked for
+	// each region on its own.
+	MaxDatabaseVcpu *int64 `protobuf:"varint,11,opt,name=max_database_vcpu,json=maxDatabaseVcpu,proto3,oneof" json:"max_database_vcpu,omitempty"`
+	// The most GiB of managed databases' storage, summed over all their nodes:
+	// a database with a standby counts twice; unset means no budget. Checked
+	// for each region on its own.
+	MaxDatabaseStorageGib *int64 `protobuf:"varint,12,opt,name=max_database_storage_gib,json=maxDatabaseStorageGib,proto3,oneof" json:"max_database_storage_gib,omitempty"`
 	// How much of each budget the project uses.
 	Usage         *QuotaUsage `protobuf:"bytes,7,opt,name=usage,proto3" json:"usage,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -262,6 +304,27 @@ func (x *ProjectQuota) GetMaxRecordSets() int64 {
 	return 0
 }
 
+func (x *ProjectQuota) GetMaxDatabases() int64 {
+	if x != nil && x.MaxDatabases != nil {
+		return *x.MaxDatabases
+	}
+	return 0
+}
+
+func (x *ProjectQuota) GetMaxDatabaseVcpu() int64 {
+	if x != nil && x.MaxDatabaseVcpu != nil {
+		return *x.MaxDatabaseVcpu
+	}
+	return 0
+}
+
+func (x *ProjectQuota) GetMaxDatabaseStorageGib() int64 {
+	if x != nil && x.MaxDatabaseStorageGib != nil {
+		return *x.MaxDatabaseStorageGib
+	}
+	return 0
+}
+
 func (x *ProjectQuota) GetUsage() *QuotaUsage {
 	if x != nil {
 		return x.Usage
@@ -271,7 +334,8 @@ func (x *ProjectQuota) GetUsage() *QuotaUsage {
 
 // How many of each kind of resource are held. Counted continuously, so a
 // resource just created or deleted can take up to half a minute to show;
-// a limit is enforced on the exact count.
+// a limit is enforced on the exact count. Managed databases aren't counted
+// here yet: a create past one of their limits is refused naming the usage.
 type QuotaUsage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Instances that aren't terminated.
@@ -377,7 +441,7 @@ var File_origincloud_resourcemanager_v1beta1_quota_proto protoreflect.FileDescri
 
 const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"\n" +
-	"/origincloud/resourcemanager/v1beta1/quota.proto\x12#origincloud.resourcemanager.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xa5\x04\n" +
+	"/origincloud/resourcemanager/v1beta1/quota.proto\x12#origincloud.resourcemanager.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc1\x05\n" +
 	"\x11OrganizationQuota\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12)\n" +
 	"\rmax_instances\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\fmaxInstances\x12\x1f\n" +
@@ -386,9 +450,13 @@ const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"\bmax_vpcs\x18\x05 \x01(\x03B\x04\xe2A\x01\x03R\amaxVpcs\x12*\n" +
 	"\x0emax_public_ips\x18\x06 \x01(\x03B\x04\xe2A\x01\x03R\fmaxPublicIps\x12.\n" +
 	"\x10max_hosted_zones\x18\b \x01(\x03B\x04\xe2A\x01\x03R\x0emaxHostedZones\x12,\n" +
-	"\x0fmax_record_sets\x18\t \x01(\x03B\x04\xe2A\x01\x03R\rmaxRecordSets\x12K\n" +
+	"\x0fmax_record_sets\x18\t \x01(\x03B\x04\xe2A\x01\x03R\rmaxRecordSets\x12)\n" +
+	"\rmax_databases\x18\n" +
+	" \x01(\x03B\x04\xe2A\x01\x03R\fmaxDatabases\x120\n" +
+	"\x11max_database_vcpu\x18\v \x01(\x03B\x04\xe2A\x01\x03R\x0fmaxDatabaseVcpu\x12=\n" +
+	"\x18max_database_storage_gib\x18\f \x01(\x03B\x04\xe2A\x01\x03R\x15maxDatabaseStorageGib\x12K\n" +
 	"\x05usage\x18\a \x01(\v2/.origincloud.resourcemanager.v1beta1.QuotaUsageB\x04\xe2A\x01\x03R\x05usage:\x85\x01\xeaA\x81\x01\n" +
-	"4resourcemanager.origincloudapis.eu/OrganizationQuota\x12\"organizations/{organization}/quota*\x12organizationQuotas2\x11organizationQuota\"\xa3\x05\n" +
+	"4resourcemanager.origincloudapis.eu/OrganizationQuota\x12\"organizations/{organization}/quota*\x12organizationQuotas2\x11organizationQuota\"\x93\a\n" +
 	"\fProjectQuota\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12.\n" +
 	"\rmax_instances\x18\x02 \x01(\x03B\x04\xe2A\x01\x01H\x00R\fmaxInstances\x88\x01\x01\x12$\n" +
@@ -397,7 +465,11 @@ const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"\bmax_vpcs\x18\x05 \x01(\x03B\x04\xe2A\x01\x01H\x03R\amaxVpcs\x88\x01\x01\x12/\n" +
 	"\x0emax_public_ips\x18\x06 \x01(\x03B\x04\xe2A\x01\x01H\x04R\fmaxPublicIps\x88\x01\x01\x123\n" +
 	"\x10max_hosted_zones\x18\b \x01(\x03B\x04\xe2A\x01\x01H\x05R\x0emaxHostedZones\x88\x01\x01\x121\n" +
-	"\x0fmax_record_sets\x18\t \x01(\x03B\x04\xe2A\x01\x01H\x06R\rmaxRecordSets\x88\x01\x01\x12K\n" +
+	"\x0fmax_record_sets\x18\t \x01(\x03B\x04\xe2A\x01\x01H\x06R\rmaxRecordSets\x88\x01\x01\x12.\n" +
+	"\rmax_databases\x18\n" +
+	" \x01(\x03B\x04\xe2A\x01\x01H\aR\fmaxDatabases\x88\x01\x01\x125\n" +
+	"\x11max_database_vcpu\x18\v \x01(\x03B\x04\xe2A\x01\x01H\bR\x0fmaxDatabaseVcpu\x88\x01\x01\x12B\n" +
+	"\x18max_database_storage_gib\x18\f \x01(\x03B\x04\xe2A\x01\x01H\tR\x15maxDatabaseStorageGib\x88\x01\x01\x12K\n" +
 	"\x05usage\x18\a \x01(\v2/.origincloud.resourcemanager.v1beta1.QuotaUsageB\x04\xe2A\x01\x03R\x05usage:k\xeaAh\n" +
 	"/resourcemanager.origincloudapis.eu/ProjectQuota\x12\x18projects/{project}/quota*\rprojectQuotas2\fprojectQuotaB\x10\n" +
 	"\x0e_max_instancesB\v\n" +
@@ -406,7 +478,10 @@ const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"\t_max_vpcsB\x11\n" +
 	"\x0f_max_public_ipsB\x13\n" +
 	"\x11_max_hosted_zonesB\x12\n" +
-	"\x10_max_record_sets\"\xa9\x02\n" +
+	"\x10_max_record_setsB\x10\n" +
+	"\x0e_max_databasesB\x14\n" +
+	"\x12_max_database_vcpuB\x1b\n" +
+	"\x19_max_database_storage_gib\"\xa9\x02\n" +
 	"\n" +
 	"QuotaUsage\x12\"\n" +
 	"\tinstances\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\tinstances\x12\x18\n" +
