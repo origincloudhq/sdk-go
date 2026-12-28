@@ -50,7 +50,8 @@ type PriceList struct {
 	// `kms_request`, `network_vpn_data_processed`, `network_vpn_connection`,
 	// `network_load_balancer`, `health_check`, `objectstorage_storage`,
 	// `objectstorage_request_write`, `objectstorage_request_read`,
-	// `objectstorage_egress`, `kubernetes_cluster`.
+	// `objectstorage_egress`, `kubernetes_cluster`, `database_node`,
+	// `database_storage`.
 	Families      []*PriceFamily `protobuf:"bytes,4,rep,name=families,proto3" json:"families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
