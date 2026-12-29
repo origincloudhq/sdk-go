@@ -5,8 +5,8 @@
 // source: origincloud/observability/v1beta1/time_series.proto
 
 // The metrics the platform collects for a project's compute instances,
-// health checks, volumes, network interfaces, network load balancers and
-// Object Storage buckets.
+// health checks, volumes, network interfaces, network load balancers,
+// Object Storage buckets and managed databases.
 
 package observabilityv1beta1
 
@@ -178,8 +178,10 @@ type QueryTimeSeriesRequest struct {
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}`,
 	// a target,
 	// `//network.origincloudapis.eu/projects/{project}/regions/{region}/targetGroups/{target_group}/targets/{target}`,
-	// or a bucket,
-	// `//objectstorage.origincloudapis.eu/projects/{project}/regions/{region}/buckets/{bucket}`.
+	// a bucket,
+	// `//objectstorage.origincloudapis.eu/projects/{project}/regions/{region}/buckets/{bucket}`,
+	// or a database,
+	// `//database.origincloudapis.eu/projects/{project}/regions/{region}/databases/{database}`.
 	// More than 20, one named twice, or one outside `parent` is refused with
 	// `INVALID_ARGUMENT`. In REST, repeat the query parameter: `resources=…&resources=…`.
 	Resources []string `protobuf:"bytes,2,rep,name=resources,proto3" json:"resources,omitempty"`
