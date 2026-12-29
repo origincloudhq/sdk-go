@@ -39,7 +39,15 @@ type Permission struct {
 	// One sentence on what holding it lets you do, and any consequence its
 	// name doesn't show, such as that reading an instance's user data can
 	// reveal the secrets passed in it.
-	Description   string `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
+	Description string `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
+	// The condition keys that a call needing this permission can have a value
+	// for, such as `compute.instance`, the instance that a network interface is
+	// attached to. A condition on a role binding can compare them, and
+	// `TestIamPermissionsRequest.context` can give them a value.
+	// ListConditionKeys says what each is. The keys that every call has,
+	// `request.time` among them, aren't listed here. Empty for a permission
+	// without a key of its own.
+	ConditionKeys []string `protobuf:"bytes,8,rep,name=condition_keys,json=conditionKeys,proto3" json:"condition_keys,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -114,6 +122,13 @@ func (x *Permission) GetDescription() string {
 		return x.Description
 	}
 	return ""
+}
+
+func (x *Permission) GetConditionKeys() []string {
+	if x != nil {
+		return x.ConditionKeys
+	}
+	return nil
 }
 
 // The request for GetPermission.
@@ -279,8 +294,19 @@ type TestIamPermissionsRequest struct {
 	// project answers for it. The resource need not exist. Empty to test on
 	// `resource` itself.
 	FullResourceName string `protobuf:"bytes,3,opt,name=full_resource_name,json=fullResourceName,proto3" json:"full_resource_name,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// What to say of the call to test: a value for each condition key, by the
+	// key as `Permission.condition_keys` writes it, such as the full name of an
+	// instance for `compute.instance`. The answer is then what a call with
+	// these values is allowed. A permission is tested only with its own
+	// `condition_keys`, so one request can test permissions with different
+	// keys. `BAD_REQUEST` when a key isn't one ListConditionKeys lists, when a
+	// value isn't of the key's type, or when a key starts with `request.`:
+	// those are facts about the call itself, and `request.time` is the time of
+	// the test. A resource named here need not exist, and the answer doesn't
+	// say whether it does. Empty to test a call without any of these values.
+	Context       map[string]string `protobuf:"bytes,4,rep,name=context,proto3" json:"context,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TestIamPermissionsRequest) Reset() {
@@ -334,6 +360,13 @@ func (x *TestIamPermissionsRequest) GetFullResourceName() string {
 	return ""
 }
 
+func (x *TestIamPermissionsRequest) GetContext() map[string]string {
+	if x != nil {
+		return x.Context
+	}
+	return nil
+}
+
 // The response for TestIamPermissions.
 type TestIamPermissionsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -385,7 +418,7 @@ var File_origincloud_iam_v1beta1_permission_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_permission_proto_rawDesc = "" +
 	"\n" +
-	"(origincloud/iam/v1beta1/permission.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xae\x02\n" +
+	"(origincloud/iam/v1beta1/permission.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xdb\x02\n" +
 	"\n" +
 	"Permission\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1e\n" +
@@ -393,7 +426,8 @@ const file_origincloud_iam_v1beta1_permission_proto_rawDesc = "" +
 	"\rresource_type\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\fresourceType\x12\x1c\n" +
 	"\x06action\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x06action\x12\x1a\n" +
 	"\x05title\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x05title\x12&\n" +
-	"\vdescription\x18\a \x01(\tB\x04\xe2A\x01\x03R\vdescription:Y\xeaAV\n" +
+	"\vdescription\x18\a \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12+\n" +
+	"\x0econdition_keys\x18\b \x03(\tB\x04\xe2A\x01\x03R\rconditionKeys:Y\xeaAV\n" +
 	"!iam.origincloudapis.eu/Permission\x12\x18permissions/{permission}*\vpermissions2\n" +
 	"permission\"V\n" +
 	"\x14GetPermissionRequest\x12>\n" +
@@ -401,7 +435,7 @@ const file_origincloud_iam_v1beta1_permission_proto_rawDesc = "" +
 	"!iam.origincloudapis.eu/PermissionR\x04name\"\x18\n" +
 	"\x16ListPermissionsRequest\"`\n" +
 	"\x17ListPermissionsResponse\x12E\n" +
-	"\vpermissions\x18\x01 \x03(\v2#.origincloud.iam.v1beta1.PermissionR\vpermissions\"\xa5\x01\n" +
+	"\vpermissions\x18\x01 \x03(\v2#.origincloud.iam.v1beta1.PermissionR\vpermissions\"\xc2\x02\n" +
 	"\x19TestIamPermissionsRequest\x12&\n" +
 	"\bresource\x18\x01 \x01(\tB\n" +
 	"\xe2A\x01\x02\xfaA\x03\n" +
@@ -409,7 +443,11 @@ const file_origincloud_iam_v1beta1_permission_proto_rawDesc = "" +
 	"\vpermissions\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\vpermissions\x128\n" +
 	"\x12full_resource_name\x18\x03 \x01(\tB\n" +
 	"\xe2A\x01\x01\xfaA\x03\n" +
-	"\x01*R\x10fullResourceName\">\n" +
+	"\x01*R\x10fullResourceName\x12_\n" +
+	"\acontext\x18\x04 \x03(\v2?.origincloud.iam.v1beta1.TestIamPermissionsRequest.ContextEntryB\x04\xe2A\x01\x01R\acontext\x1a:\n" +
+	"\fContextEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\">\n" +
 	"\x1aTestIamPermissionsResponse\x12 \n" +
 	"\vpermissions\x18\x01 \x03(\tR\vpermissions2\x91\x04\n" +
 	"\x11PermissionService\x12\x91\x01\n" +
@@ -429,7 +467,7 @@ func file_origincloud_iam_v1beta1_permission_proto_rawDescGZIP() []byte {
 	return file_origincloud_iam_v1beta1_permission_proto_rawDescData
 }
 
-var file_origincloud_iam_v1beta1_permission_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_origincloud_iam_v1beta1_permission_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_origincloud_iam_v1beta1_permission_proto_goTypes = []any{
 	(*Permission)(nil),                 // 0: origincloud.iam.v1beta1.Permission
 	(*GetPermissionRequest)(nil),       // 1: origincloud.iam.v1beta1.GetPermissionRequest
@@ -437,20 +475,22 @@ var file_origincloud_iam_v1beta1_permission_proto_goTypes = []any{
 	(*ListPermissionsResponse)(nil),    // 3: origincloud.iam.v1beta1.ListPermissionsResponse
 	(*TestIamPermissionsRequest)(nil),  // 4: origincloud.iam.v1beta1.TestIamPermissionsRequest
 	(*TestIamPermissionsResponse)(nil), // 5: origincloud.iam.v1beta1.TestIamPermissionsResponse
+	nil,                                // 6: origincloud.iam.v1beta1.TestIamPermissionsRequest.ContextEntry
 }
 var file_origincloud_iam_v1beta1_permission_proto_depIdxs = []int32{
 	0, // 0: origincloud.iam.v1beta1.ListPermissionsResponse.permissions:type_name -> origincloud.iam.v1beta1.Permission
-	1, // 1: origincloud.iam.v1beta1.PermissionService.GetPermission:input_type -> origincloud.iam.v1beta1.GetPermissionRequest
-	2, // 2: origincloud.iam.v1beta1.PermissionService.ListPermissions:input_type -> origincloud.iam.v1beta1.ListPermissionsRequest
-	4, // 3: origincloud.iam.v1beta1.PermissionService.TestIamPermissions:input_type -> origincloud.iam.v1beta1.TestIamPermissionsRequest
-	0, // 4: origincloud.iam.v1beta1.PermissionService.GetPermission:output_type -> origincloud.iam.v1beta1.Permission
-	3, // 5: origincloud.iam.v1beta1.PermissionService.ListPermissions:output_type -> origincloud.iam.v1beta1.ListPermissionsResponse
-	5, // 6: origincloud.iam.v1beta1.PermissionService.TestIamPermissions:output_type -> origincloud.iam.v1beta1.TestIamPermissionsResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	6, // 1: origincloud.iam.v1beta1.TestIamPermissionsRequest.context:type_name -> origincloud.iam.v1beta1.TestIamPermissionsRequest.ContextEntry
+	1, // 2: origincloud.iam.v1beta1.PermissionService.GetPermission:input_type -> origincloud.iam.v1beta1.GetPermissionRequest
+	2, // 3: origincloud.iam.v1beta1.PermissionService.ListPermissions:input_type -> origincloud.iam.v1beta1.ListPermissionsRequest
+	4, // 4: origincloud.iam.v1beta1.PermissionService.TestIamPermissions:input_type -> origincloud.iam.v1beta1.TestIamPermissionsRequest
+	0, // 5: origincloud.iam.v1beta1.PermissionService.GetPermission:output_type -> origincloud.iam.v1beta1.Permission
+	3, // 6: origincloud.iam.v1beta1.PermissionService.ListPermissions:output_type -> origincloud.iam.v1beta1.ListPermissionsResponse
+	5, // 7: origincloud.iam.v1beta1.PermissionService.TestIamPermissions:output_type -> origincloud.iam.v1beta1.TestIamPermissionsResponse
+	5, // [5:8] is the sub-list for method output_type
+	2, // [2:5] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_iam_v1beta1_permission_proto_init() }
@@ -464,7 +504,7 @@ func file_origincloud_iam_v1beta1_permission_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_iam_v1beta1_permission_proto_rawDesc), len(file_origincloud_iam_v1beta1_permission_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
