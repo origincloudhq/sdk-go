@@ -4,9 +4,11 @@
 package computev1beta1
 
 import (
+	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	context "context"
 	core "go.origincloud.eu/sdk/core"
 	proto "google.golang.org/protobuf/proto"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	iter "iter"
 	http "net/http"
 )
@@ -14,9 +16,10 @@ import (
 // NetworkInterfaceAttachmentClient calls NetworkInterfaceAttachmentService.
 //
 // Network interface attachments: which network interfaces of the network
-// service an instance has, and the place each one takes on the instance. An
-// instance gets its attachment when it is launched and keeps it until it is
-// terminated, also while it is stopped.
+// service an instance has, and the place each one takes on the instance.
+// Creating one attaches an existing interface, deleting it detaches the
+// interface. An instance gets its primary interface's attachment when it is
+// launched and keeps it until it is terminated, also while it is stopped.
 type NetworkInterfaceAttachmentClient struct {
 	service *core.Service
 }
@@ -118,4 +121,88 @@ func (c *NetworkInterfaceAttachmentClient) AllNetworkInterfaceAttachments(ctx co
 			req.PageToken = page.GetNextPageToken()
 		}
 	}
+}
+
+// CreateNetworkInterfaceAttachment attaches an `AVAILABLE` network interface to a `STOPPED` instance in the
+// same project and zone. The operation is done once the interface is
+// reserved for the instance, which has it from its next start on. It needs
+// `compute.instance.attach_network_interface` on the instance and
+// `network.interface.attach` on the interface.
+//
+// An instance has at most one network interface today, the primary one it
+// was launched with, so attaching another is refused.
+//
+// It answers with an operation to wait on, whose result is the NetworkInterfaceAttachment.
+func (c *NetworkInterfaceAttachmentClient) CreateNetworkInterfaceAttachment(ctx context.Context, req *CreateNetworkInterfaceAttachmentRequest) (*core.Operation[*NetworkInterfaceAttachment], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*CreateNetworkInterfaceAttachmentRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("parent", req.GetParent(), "compute")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("parent", n1, "projects/*/zones/*/instances/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetParent() {
+		req = proto.Clone(req).(*CreateNetworkInterfaceAttachmentRequest)
+		req.Parent = n1
+	}
+	query, err := core.Query(req, "parent", "networkInterfaceAttachment")
+	if err != nil {
+		return nil, err
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodPost,
+		Path:       "/v1beta1/" + p1 + "/networkInterfaceAttachments",
+		Body:       req.GetNetworkInterfaceAttachment(),
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewScopedOperation[*NetworkInterfaceAttachment](ctx, c.service, out), nil
+}
+
+// DeleteNetworkInterfaceAttachment detaches a network interface from a `STOPPED` instance; the interface is
+// kept and is `AVAILABLE` again. The primary interface can't be detached:
+// it goes with the instance. Deleting an attachment that is
+// `RELEASE_ABANDONED` tries the release again. The operation is done once
+// the interface is released.
+//
+// It answers with an operation to wait on, which has no result.
+func (c *NetworkInterfaceAttachmentClient) DeleteNetworkInterfaceAttachment(ctx context.Context, req *DeleteNetworkInterfaceAttachmentRequest) (*core.Operation[*emptypb.Empty], error) {
+	if req.GetRequestId() == "" {
+		req = proto.Clone(req).(*DeleteNetworkInterfaceAttachmentRequest)
+		req.RequestId = core.NewRequestID()
+	}
+	n1, err := c.service.RelativeName("name", req.GetName(), "compute")
+	if err != nil {
+		return nil, err
+	}
+	p1, err := core.PathValue("name", n1, "projects/*/zones/*/instances/*/networkInterfaceAttachments/*")
+	if err != nil {
+		return nil, err
+	}
+	if n1 != req.GetName() {
+		req = proto.Clone(req).(*DeleteNetworkInterfaceAttachmentRequest)
+		req.Name = n1
+	}
+	query, err := core.Query(req, "name")
+	if err != nil {
+		return nil, err
+	}
+	out := new(longrunningpb.Operation)
+	if err := c.service.Call(ctx, core.Request{
+		Method:     http.MethodDelete,
+		Path:       "/v1beta1/" + p1,
+		Query:      query,
+		Idempotent: true,
+	}, out); err != nil {
+		return nil, err
+	}
+	return core.NewScopedOperation[*emptypb.Empty](ctx, c.service, out), nil
 }
