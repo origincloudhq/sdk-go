@@ -79,6 +79,81 @@ func (NetworkInterface_State) EnumDescriptor() ([]byte, []int) {
 	return file_origincloud_network_v1beta1_network_interface_proto_rawDescGZIP(), []int{0, 0}
 }
 
+// Where the attachment that holds the interface is, as the compute
+// service's `NetworkInterfaceAttachment` has it in its `state`.
+type NetworkInterface_AttachmentState int32
+
+const (
+	// Not set: the interface has no attachment, or its state isn't known
+	// here for a moment.
+	NetworkInterface_ATTACHMENT_STATE_UNSPECIFIED NetworkInterface_AttachmentState = 0
+	// The attachment is `CREATING`.
+	NetworkInterface_ATTACHMENT_CREATING NetworkInterface_AttachmentState = 1
+	// The attachment is `ATTACHING`.
+	NetworkInterface_ATTACHMENT_ATTACHING NetworkInterface_AttachmentState = 2
+	// The attachment is `ATTACHED`.
+	NetworkInterface_ATTACHMENT_ATTACHED NetworkInterface_AttachmentState = 3
+	// The attachment is `DETACHING`.
+	NetworkInterface_ATTACHMENT_DETACHING NetworkInterface_AttachmentState = 4
+	// The attachment is `RELEASING`.
+	NetworkInterface_ATTACHMENT_RELEASING NetworkInterface_AttachmentState = 5
+	// The attachment is `RELEASE_ABANDONED`: the interface may stay held.
+	NetworkInterface_ATTACHMENT_RELEASE_ABANDONED NetworkInterface_AttachmentState = 6
+	// The attachment is `FAILED`.
+	NetworkInterface_ATTACHMENT_FAILED NetworkInterface_AttachmentState = 7
+)
+
+// Enum value maps for NetworkInterface_AttachmentState.
+var (
+	NetworkInterface_AttachmentState_name = map[int32]string{
+		0: "ATTACHMENT_STATE_UNSPECIFIED",
+		1: "ATTACHMENT_CREATING",
+		2: "ATTACHMENT_ATTACHING",
+		3: "ATTACHMENT_ATTACHED",
+		4: "ATTACHMENT_DETACHING",
+		5: "ATTACHMENT_RELEASING",
+		6: "ATTACHMENT_RELEASE_ABANDONED",
+		7: "ATTACHMENT_FAILED",
+	}
+	NetworkInterface_AttachmentState_value = map[string]int32{
+		"ATTACHMENT_STATE_UNSPECIFIED": 0,
+		"ATTACHMENT_CREATING":          1,
+		"ATTACHMENT_ATTACHING":         2,
+		"ATTACHMENT_ATTACHED":          3,
+		"ATTACHMENT_DETACHING":         4,
+		"ATTACHMENT_RELEASING":         5,
+		"ATTACHMENT_RELEASE_ABANDONED": 6,
+		"ATTACHMENT_FAILED":            7,
+	}
+)
+
+func (x NetworkInterface_AttachmentState) Enum() *NetworkInterface_AttachmentState {
+	p := new(NetworkInterface_AttachmentState)
+	*p = x
+	return p
+}
+
+func (x NetworkInterface_AttachmentState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NetworkInterface_AttachmentState) Descriptor() protoreflect.EnumDescriptor {
+	return file_origincloud_network_v1beta1_network_interface_proto_enumTypes[1].Descriptor()
+}
+
+func (NetworkInterface_AttachmentState) Type() protoreflect.EnumType {
+	return &file_origincloud_network_v1beta1_network_interface_proto_enumTypes[1]
+}
+
+func (x NetworkInterface_AttachmentState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use NetworkInterface_AttachmentState.Descriptor instead.
+func (NetworkInterface_AttachmentState) EnumDescriptor() ([]byte, []int) {
+	return file_origincloud_network_v1beta1_network_interface_proto_rawDescGZIP(), []int{0, 1}
+}
+
 // A network interface: private addresses in one subnet, filtered by security
 // groups.
 type NetworkInterface struct {
@@ -123,9 +198,14 @@ type NetworkInterface struct {
 	Creator string `protobuf:"bytes,11,opt,name=creator,proto3" json:"creator,omitempty"`
 	// Labels of your own, at most 50. The `origin:name` tag is the name the
 	// console shows.
-	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Tags map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The full name of the network interface attachment that holds the
+	// interface, on the compute service; empty while there is none.
+	Attachment string `protobuf:"bytes,13,opt,name=attachment,proto3" json:"attachment,omitempty"`
+	// Where that attachment is; unset while there is none.
+	AttachmentState NetworkInterface_AttachmentState `protobuf:"varint,14,opt,name=attachment_state,json=attachmentState,proto3,enum=origincloud.network.v1beta1.NetworkInterface_AttachmentState" json:"attachment_state,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *NetworkInterface) Reset() {
@@ -233,6 +313,20 @@ func (x *NetworkInterface) GetTags() map[string]string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *NetworkInterface) GetAttachment() string {
+	if x != nil {
+		return x.Attachment
+	}
+	return ""
+}
+
+func (x *NetworkInterface) GetAttachmentState() NetworkInterface_AttachmentState {
+	if x != nil {
+		return x.AttachmentState
+	}
+	return NetworkInterface_ATTACHMENT_STATE_UNSPECIFIED
 }
 
 // The request for GetNetworkInterface.
@@ -608,7 +702,7 @@ var File_origincloud_network_v1beta1_network_interface_proto protoreflect.FileDe
 
 const file_origincloud_network_v1beta1_network_interface_proto_rawDesc = "" +
 	"\n" +
-	"3origincloud/network/v1beta1/network_interface.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xf3\a\n" +
+	"3origincloud/network/v1beta1/network_interface.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb2\v\n" +
 	"\x10NetworkInterface\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12C\n" +
 	"\x06subnet\x18\x03 \x01(\tB+\xe2A\x02\x02\x05\xfaA#\n" +
@@ -627,14 +721,28 @@ const file_origincloud_network_v1beta1_network_interface_proto_rawDesc = "" +
 	"\acreator\x18\v \x01(\tB\n" +
 	"\xe2A\x01\x03\xfaA\x03\n" +
 	"\x01*R\acreator\x12Q\n" +
-	"\x04tags\x18\f \x03(\v27.origincloud.network.v1beta1.NetworkInterface.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x1a7\n" +
+	"\x04tags\x18\f \x03(\v27.origincloud.network.v1beta1.NetworkInterface.TagsEntryB\x04\xe2A\x01\x01R\x04tags\x12^\n" +
+	"\n" +
+	"attachment\x18\r \x01(\tB>\xe2A\x01\x03\xfaA7\n" +
+	"5compute.origincloudapis.eu/NetworkInterfaceAttachmentR\n" +
+	"attachment\x12n\n" +
+	"\x10attachment_state\x18\x0e \x01(\x0e2=.origincloud.network.v1beta1.NetworkInterface.AttachmentStateB\x04\xe2A\x01\x03R\x0fattachmentState\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\";\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tAVAILABLE\x10\x01\x12\f\n" +
-	"\bATTACHED\x10\x02:\x9d\x01\xeaA\x99\x01\n" +
+	"\bATTACHED\x10\x02\"\xec\x01\n" +
+	"\x0fAttachmentState\x12 \n" +
+	"\x1cATTACHMENT_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13ATTACHMENT_CREATING\x10\x01\x12\x18\n" +
+	"\x14ATTACHMENT_ATTACHING\x10\x02\x12\x17\n" +
+	"\x13ATTACHMENT_ATTACHED\x10\x03\x12\x18\n" +
+	"\x14ATTACHMENT_DETACHING\x10\x04\x12\x18\n" +
+	"\x14ATTACHMENT_RELEASING\x10\x05\x12 \n" +
+	"\x1cATTACHMENT_RELEASE_ABANDONED\x10\x06\x12\x15\n" +
+	"\x11ATTACHMENT_FAILED\x10\a:\x9d\x01\xeaA\x99\x01\n" +
 	"+network.origincloudapis.eu/NetworkInterface\x12Eprojects/{project}/zones/{zone}/networkInterfaces/{network_interface}*\x11networkInterfaces2\x10networkInterfaceB\x17\n" +
 	"\x15_source_address_check\"f\n" +
 	"\x1aGetNetworkInterfaceRequest\x12H\n" +
@@ -689,45 +797,47 @@ func file_origincloud_network_v1beta1_network_interface_proto_rawDescGZIP() []by
 	return file_origincloud_network_v1beta1_network_interface_proto_rawDescData
 }
 
-var file_origincloud_network_v1beta1_network_interface_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_origincloud_network_v1beta1_network_interface_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_origincloud_network_v1beta1_network_interface_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_origincloud_network_v1beta1_network_interface_proto_goTypes = []any{
 	(NetworkInterface_State)(0),           // 0: origincloud.network.v1beta1.NetworkInterface.State
-	(*NetworkInterface)(nil),              // 1: origincloud.network.v1beta1.NetworkInterface
-	(*GetNetworkInterfaceRequest)(nil),    // 2: origincloud.network.v1beta1.GetNetworkInterfaceRequest
-	(*ListNetworkInterfacesRequest)(nil),  // 3: origincloud.network.v1beta1.ListNetworkInterfacesRequest
-	(*ListNetworkInterfacesResponse)(nil), // 4: origincloud.network.v1beta1.ListNetworkInterfacesResponse
-	(*CreateNetworkInterfaceRequest)(nil), // 5: origincloud.network.v1beta1.CreateNetworkInterfaceRequest
-	(*UpdateNetworkInterfaceRequest)(nil), // 6: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest
-	(*DeleteNetworkInterfaceRequest)(nil), // 7: origincloud.network.v1beta1.DeleteNetworkInterfaceRequest
-	nil,                                   // 8: origincloud.network.v1beta1.NetworkInterface.TagsEntry
-	(*timestamppb.Timestamp)(nil),         // 9: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),         // 10: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),       // 11: google.longrunning.Operation
+	(NetworkInterface_AttachmentState)(0), // 1: origincloud.network.v1beta1.NetworkInterface.AttachmentState
+	(*NetworkInterface)(nil),              // 2: origincloud.network.v1beta1.NetworkInterface
+	(*GetNetworkInterfaceRequest)(nil),    // 3: origincloud.network.v1beta1.GetNetworkInterfaceRequest
+	(*ListNetworkInterfacesRequest)(nil),  // 4: origincloud.network.v1beta1.ListNetworkInterfacesRequest
+	(*ListNetworkInterfacesResponse)(nil), // 5: origincloud.network.v1beta1.ListNetworkInterfacesResponse
+	(*CreateNetworkInterfaceRequest)(nil), // 6: origincloud.network.v1beta1.CreateNetworkInterfaceRequest
+	(*UpdateNetworkInterfaceRequest)(nil), // 7: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest
+	(*DeleteNetworkInterfaceRequest)(nil), // 8: origincloud.network.v1beta1.DeleteNetworkInterfaceRequest
+	nil,                                   // 9: origincloud.network.v1beta1.NetworkInterface.TagsEntry
+	(*timestamppb.Timestamp)(nil),         // 10: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),         // 11: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),       // 12: google.longrunning.Operation
 }
 var file_origincloud_network_v1beta1_network_interface_proto_depIdxs = []int32{
 	0,  // 0: origincloud.network.v1beta1.NetworkInterface.state:type_name -> origincloud.network.v1beta1.NetworkInterface.State
-	9,  // 1: origincloud.network.v1beta1.NetworkInterface.create_time:type_name -> google.protobuf.Timestamp
-	8,  // 2: origincloud.network.v1beta1.NetworkInterface.tags:type_name -> origincloud.network.v1beta1.NetworkInterface.TagsEntry
-	1,  // 3: origincloud.network.v1beta1.ListNetworkInterfacesResponse.network_interfaces:type_name -> origincloud.network.v1beta1.NetworkInterface
-	1,  // 4: origincloud.network.v1beta1.CreateNetworkInterfaceRequest.network_interface:type_name -> origincloud.network.v1beta1.NetworkInterface
-	1,  // 5: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest.network_interface:type_name -> origincloud.network.v1beta1.NetworkInterface
-	10, // 6: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 7: origincloud.network.v1beta1.NetworkInterfaceService.GetNetworkInterface:input_type -> origincloud.network.v1beta1.GetNetworkInterfaceRequest
-	3,  // 8: origincloud.network.v1beta1.NetworkInterfaceService.ListNetworkInterfaces:input_type -> origincloud.network.v1beta1.ListNetworkInterfacesRequest
-	5,  // 9: origincloud.network.v1beta1.NetworkInterfaceService.CreateNetworkInterface:input_type -> origincloud.network.v1beta1.CreateNetworkInterfaceRequest
-	6,  // 10: origincloud.network.v1beta1.NetworkInterfaceService.UpdateNetworkInterface:input_type -> origincloud.network.v1beta1.UpdateNetworkInterfaceRequest
-	7,  // 11: origincloud.network.v1beta1.NetworkInterfaceService.DeleteNetworkInterface:input_type -> origincloud.network.v1beta1.DeleteNetworkInterfaceRequest
-	1,  // 12: origincloud.network.v1beta1.NetworkInterfaceService.GetNetworkInterface:output_type -> origincloud.network.v1beta1.NetworkInterface
-	4,  // 13: origincloud.network.v1beta1.NetworkInterfaceService.ListNetworkInterfaces:output_type -> origincloud.network.v1beta1.ListNetworkInterfacesResponse
-	11, // 14: origincloud.network.v1beta1.NetworkInterfaceService.CreateNetworkInterface:output_type -> google.longrunning.Operation
-	11, // 15: origincloud.network.v1beta1.NetworkInterfaceService.UpdateNetworkInterface:output_type -> google.longrunning.Operation
-	11, // 16: origincloud.network.v1beta1.NetworkInterfaceService.DeleteNetworkInterface:output_type -> google.longrunning.Operation
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	10, // 1: origincloud.network.v1beta1.NetworkInterface.create_time:type_name -> google.protobuf.Timestamp
+	9,  // 2: origincloud.network.v1beta1.NetworkInterface.tags:type_name -> origincloud.network.v1beta1.NetworkInterface.TagsEntry
+	1,  // 3: origincloud.network.v1beta1.NetworkInterface.attachment_state:type_name -> origincloud.network.v1beta1.NetworkInterface.AttachmentState
+	2,  // 4: origincloud.network.v1beta1.ListNetworkInterfacesResponse.network_interfaces:type_name -> origincloud.network.v1beta1.NetworkInterface
+	2,  // 5: origincloud.network.v1beta1.CreateNetworkInterfaceRequest.network_interface:type_name -> origincloud.network.v1beta1.NetworkInterface
+	2,  // 6: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest.network_interface:type_name -> origincloud.network.v1beta1.NetworkInterface
+	11, // 7: origincloud.network.v1beta1.UpdateNetworkInterfaceRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 8: origincloud.network.v1beta1.NetworkInterfaceService.GetNetworkInterface:input_type -> origincloud.network.v1beta1.GetNetworkInterfaceRequest
+	4,  // 9: origincloud.network.v1beta1.NetworkInterfaceService.ListNetworkInterfaces:input_type -> origincloud.network.v1beta1.ListNetworkInterfacesRequest
+	6,  // 10: origincloud.network.v1beta1.NetworkInterfaceService.CreateNetworkInterface:input_type -> origincloud.network.v1beta1.CreateNetworkInterfaceRequest
+	7,  // 11: origincloud.network.v1beta1.NetworkInterfaceService.UpdateNetworkInterface:input_type -> origincloud.network.v1beta1.UpdateNetworkInterfaceRequest
+	8,  // 12: origincloud.network.v1beta1.NetworkInterfaceService.DeleteNetworkInterface:input_type -> origincloud.network.v1beta1.DeleteNetworkInterfaceRequest
+	2,  // 13: origincloud.network.v1beta1.NetworkInterfaceService.GetNetworkInterface:output_type -> origincloud.network.v1beta1.NetworkInterface
+	5,  // 14: origincloud.network.v1beta1.NetworkInterfaceService.ListNetworkInterfaces:output_type -> origincloud.network.v1beta1.ListNetworkInterfacesResponse
+	12, // 15: origincloud.network.v1beta1.NetworkInterfaceService.CreateNetworkInterface:output_type -> google.longrunning.Operation
+	12, // 16: origincloud.network.v1beta1.NetworkInterfaceService.UpdateNetworkInterface:output_type -> google.longrunning.Operation
+	12, // 17: origincloud.network.v1beta1.NetworkInterfaceService.DeleteNetworkInterface:output_type -> google.longrunning.Operation
+	13, // [13:18] is the sub-list for method output_type
+	8,  // [8:13] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_network_v1beta1_network_interface_proto_init() }
@@ -741,7 +851,7 @@ func file_origincloud_network_v1beta1_network_interface_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_network_v1beta1_network_interface_proto_rawDesc), len(file_origincloud_network_v1beta1_network_interface_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
