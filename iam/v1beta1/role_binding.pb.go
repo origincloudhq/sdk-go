@@ -293,12 +293,12 @@ type Clause struct {
 	// value for the key. The keys:
 	//   - `request.time`: when the call is made. Every permission has it. Takes
 	//     `BEFORE` and `AFTER`.
-	//   - `compute.instance`: the instance a network interface is attached to.
-	//     `network.interface.attach` has it. Takes `EQUALS` and
-	//     `UNDER`.
+	//   - `compute.instance`: the instance a network interface is attached to,
+	//     or that runs as a service account. `network.interface.attach` and
+	//     `iam.service_account.act_as` have it. Takes `EQUALS` and `UNDER`.
 	//   - `compute.instance.owner.database`: the database that instance is run
-	//     for, if it is run for one. `network.interface.attach` has it. Takes
-	//     `EQUALS` and `UNDER`.
+	//     for, if it is run for one. `network.interface.attach` and
+	//     `iam.service_account.act_as` have it. Takes `EQUALS` and `UNDER`.
 	//   - `network.interface`: the network interface attached to an instance.
 	//     `compute.instance.attach_network_interface` has it. Takes
 	//     `EQUALS` and `UNDER`.
