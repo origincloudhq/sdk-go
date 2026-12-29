@@ -9,7 +9,7 @@
 // A role is a predefined, named set of permissions; a role binding grants
 // one to a user, a service account or a platform service agent,
 // organization-wide or in one project, optionally only on a list of
-// resources there.
+// resources there, or only under a condition.
 // An organization's audit log records each change to who may do what in it.
 
 package iamv1beta1
@@ -88,9 +88,11 @@ func (RoleBinding_State) EnumDescriptor() ([]byte, []int) {
 }
 
 // One role granted to one member, on its parent: an organization, or one
-// of its projects. Optionally only on a list of resources there. Only
-// its list of resources can be changed, with UpdateRoleBinding; to change
-// anything else, delete the binding and create another.
+// of its projects. Optionally only on a list of resources there, and only
+// under a condition. Only its list of resources and its condition's clauses
+// can be changed, with UpdateRoleBinding; to change anything else, delete
+// the binding and create another. Copy a binding with its `condition`:
+// without it, the copy grants more.
 type RoleBinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The binding's resource name, under the place it grants on:
@@ -137,8 +139,14 @@ type RoleBinding struct {
 	// parent. Each entry must be a resource in the binding's parent, of a
 	// kind that can be listed. Never set on a pending binding. A resource deleted after the binding was created stays listed,
 	// and the binding covers a resource created later under the same name.
-	// The one field UpdateRoleBinding changes.
-	Resources     []string `protobuf:"bytes,10,rep,name=resources,proto3" json:"resources,omitempty"`
+	// UpdateRoleBinding can change it.
+	Resources []string `protobuf:"bytes,10,rep,name=resources,proto3" json:"resources,omitempty"`
+	// What has to hold for the binding to grant. Absent: it grants whatever
+	// the call. Never set on a pending binding. UpdateRoleBinding can replace
+	// its clauses, and never adds or removes the condition itself. Whatever it
+	// says, it never grants what leaves its member access after the call, such
+	// as creating a key or a project: that needs a binding without a condition.
+	Condition     *Condition `protobuf:"bytes,11,opt,name=condition,proto3" json:"condition,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -222,6 +230,151 @@ func (x *RoleBinding) GetResources() []string {
 	return nil
 }
 
+func (x *RoleBinding) GetCondition() *Condition {
+	if x != nil {
+		return x.Condition
+	}
+	return nil
+}
+
+// What has to hold for a role binding to grant: all of its clauses. A
+// clause whose key the call has no value for doesn't hold.
+type Condition struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The clauses, 1 to 10, no two alike. Answered sorted by key, operator
+	// and values. There is no "or" between them: that is two bindings.
+	Clauses       []*Clause `protobuf:"bytes,1,rep,name=clauses,proto3" json:"clauses,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Condition) Reset() {
+	*x = Condition{}
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Condition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Condition) ProtoMessage() {}
+
+func (x *Condition) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Condition.ProtoReflect.Descriptor instead.
+func (*Condition) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Condition) GetClauses() []*Clause {
+	if x != nil {
+		return x.Clauses
+	}
+	return nil
+}
+
+// One comparison of a fact about the call with the values listed.
+type Clause struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The condition key: which fact about the call is compared. Each key has
+	// one type of value. Every permission of the binding's role must have a
+	// value for the key. The keys:
+	//   - `request.time`: when the call is made. Every permission has it. Takes
+	//     `BEFORE` and `AFTER`.
+	//   - `compute.instance`: the instance a network interface is attached to.
+	//     `network.interface.attach` has it. Takes `EQUALS` and
+	//     `UNDER`.
+	//   - `compute.instance.owner.database`: the database that instance is run
+	//     for, if it is run for one. `network.interface.attach` has it. Takes
+	//     `EQUALS` and `UNDER`.
+	//   - `network.interface`: the network interface attached to an instance.
+	//     `compute.instance.attach_network_interface` has it. Takes
+	//     `EQUALS` and `UNDER`.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// How the key's value is compared with `values`: one of the operators the
+	// key takes.
+	//   - `EQUALS`: it is one of `values`, 1 to 100 full resource names of the
+	//     key's type.
+	//   - `UNDER`: it is a resource in one of the projects in `values`, 1 to 100
+	//     full names, `//resourcemanager.origincloudapis.eu/projects/{project}`.
+	//   - `BEFORE`: it is earlier than the one time in `values`.
+	//   - `AFTER`: it is the one time in `values` or later.
+	//
+	// `OPERATOR_UNSPECIFIED` is refused on create and update. It is answered
+	// for a comparison this version of the API doesn't know: such a binding
+	// grants nothing.
+	Operator ConditionKey_Operator `protobuf:"varint,2,opt,name=operator,proto3,enum=origincloud.iam.v1beta1.ConditionKey_Operator" json:"operator,omitempty"`
+	// What the key's value is compared with, each listed once. For a key of a
+	// resource, full names, spelled as the resource's own name is. For a time,
+	// RFC 3339 in UTC and whole seconds, such as `2027-04-01T00:00:00Z`.
+	Values        []string `protobuf:"bytes,3,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Clause) Reset() {
+	*x = Clause{}
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Clause) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Clause) ProtoMessage() {}
+
+func (x *Clause) ProtoReflect() protoreflect.Message {
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Clause.ProtoReflect.Descriptor instead.
+func (*Clause) Descriptor() ([]byte, []int) {
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Clause) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *Clause) GetOperator() ConditionKey_Operator {
+	if x != nil {
+		return x.Operator
+	}
+	return ConditionKey_OPERATOR_UNSPECIFIED
+}
+
+func (x *Clause) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
 // The request for GetRoleBinding.
 type GetRoleBindingRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -233,7 +386,7 @@ type GetRoleBindingRequest struct {
 
 func (x *GetRoleBindingRequest) Reset() {
 	*x = GetRoleBindingRequest{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[1]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -245,7 +398,7 @@ func (x *GetRoleBindingRequest) String() string {
 func (*GetRoleBindingRequest) ProtoMessage() {}
 
 func (x *GetRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[1]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -258,7 +411,7 @@ func (x *GetRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*GetRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{1}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetRoleBindingRequest) GetName() string {
@@ -319,7 +472,7 @@ type ListRoleBindingsRequest struct {
 
 func (x *ListRoleBindingsRequest) Reset() {
 	*x = ListRoleBindingsRequest{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[2]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -331,7 +484,7 @@ func (x *ListRoleBindingsRequest) String() string {
 func (*ListRoleBindingsRequest) ProtoMessage() {}
 
 func (x *ListRoleBindingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[2]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -344,7 +497,7 @@ func (x *ListRoleBindingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoleBindingsRequest.ProtoReflect.Descriptor instead.
 func (*ListRoleBindingsRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{2}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListRoleBindingsRequest) GetParent() string {
@@ -402,7 +555,7 @@ type ListRoleBindingsResponse struct {
 
 func (x *ListRoleBindingsResponse) Reset() {
 	*x = ListRoleBindingsResponse{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[3]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -414,7 +567,7 @@ func (x *ListRoleBindingsResponse) String() string {
 func (*ListRoleBindingsResponse) ProtoMessage() {}
 
 func (x *ListRoleBindingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[3]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -427,7 +580,7 @@ func (x *ListRoleBindingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoleBindingsResponse.ProtoReflect.Descriptor instead.
 func (*ListRoleBindingsResponse) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{3}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListRoleBindingsResponse) GetRoleBindings() []*RoleBinding {
@@ -452,7 +605,7 @@ type CreateRoleBindingRequest struct {
 	// `projects/{project}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The binding to create: its member and role, and optionally its list
-	// of resources.
+	// of resources and its condition.
 	RoleBinding *RoleBinding `protobuf:"bytes,2,opt,name=role_binding,json=roleBinding,proto3" json:"role_binding,omitempty"`
 	// A UUID. A repeat of the request with the same `request_id` within a
 	// day returns the binding the first request created, as it is now,
@@ -464,7 +617,7 @@ type CreateRoleBindingRequest struct {
 
 func (x *CreateRoleBindingRequest) Reset() {
 	*x = CreateRoleBindingRequest{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[4]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -476,7 +629,7 @@ func (x *CreateRoleBindingRequest) String() string {
 func (*CreateRoleBindingRequest) ProtoMessage() {}
 
 func (x *CreateRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[4]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -489,7 +642,7 @@ func (x *CreateRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*CreateRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{4}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateRoleBindingRequest) GetParent() string {
@@ -516,10 +669,10 @@ func (x *CreateRoleBindingRequest) GetRequestId() string {
 // The request for UpdateRoleBinding.
 type UpdateRoleBindingRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The binding to change, by its `name`, with the list of resources to
-	// limit it to in `resources`. Its other fields are ignored.
+	// The binding to change, by its `name`, with the new value of each field
+	// `update_mask` names. Its other fields are ignored.
 	RoleBinding *RoleBinding `protobuf:"bytes,1,opt,name=role_binding,json=roleBinding,proto3" json:"role_binding,omitempty"`
-	// The fields to change: `resources`, the only field that can.
+	// The fields to change: `resources`, `condition` or both.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// A UUID. A repeat of the request with the same `request_id` within a
 	// day answers with the binding as it is now, instead of changing it
@@ -531,7 +684,7 @@ type UpdateRoleBindingRequest struct {
 
 func (x *UpdateRoleBindingRequest) Reset() {
 	*x = UpdateRoleBindingRequest{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[5]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -543,7 +696,7 @@ func (x *UpdateRoleBindingRequest) String() string {
 func (*UpdateRoleBindingRequest) ProtoMessage() {}
 
 func (x *UpdateRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[5]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -556,7 +709,7 @@ func (x *UpdateRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{5}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UpdateRoleBindingRequest) GetRoleBinding() *RoleBinding {
@@ -594,7 +747,7 @@ type DeleteRoleBindingRequest struct {
 
 func (x *DeleteRoleBindingRequest) Reset() {
 	*x = DeleteRoleBindingRequest{}
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[6]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -606,7 +759,7 @@ func (x *DeleteRoleBindingRequest) String() string {
 func (*DeleteRoleBindingRequest) ProtoMessage() {}
 
 func (x *DeleteRoleBindingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[6]
+	mi := &file_origincloud_iam_v1beta1_role_binding_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -619,7 +772,7 @@ func (x *DeleteRoleBindingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleBindingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRoleBindingRequest) Descriptor() ([]byte, []int) {
-	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{6}
+	return file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DeleteRoleBindingRequest) GetName() string {
@@ -640,7 +793,7 @@ var File_origincloud_iam_v1beta1_role_binding_proto protoreflect.FileDescriptor
 
 const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"\n" +
-	"*origincloud/iam/v1beta1/role_binding.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf2\x04\n" +
+	"*origincloud/iam/v1beta1/role_binding.proto\x12\x17origincloud.iam.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a+origincloud/iam/v1beta1/condition_key.proto\"\xba\x05\n" +
 	"\vRoleBinding\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12#\n" +
 	"\x06member\x18\x03 \x01(\tB\v\xe2A\x02\x02\x05\xfaA\x03\n" +
@@ -655,14 +808,21 @@ const file_origincloud_iam_v1beta1_role_binding_proto_rawDesc = "" +
 	"\x05state\x18\b \x01(\x0e2*.origincloud.iam.v1beta1.RoleBinding.StateB\x04\xe2A\x01\x03R\x05state\x12)\n" +
 	"\tresources\x18\n" +
 	" \x03(\tB\v\xe2A\x02\x01\x06\xfaA\x03\n" +
-	"\x01*R\tresources\"7\n" +
+	"\x01*R\tresources\x12F\n" +
+	"\tcondition\x18\v \x01(\v2\".origincloud.iam.v1beta1.ConditionB\x04\xe2A\x01\x01R\tcondition\"7\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\v\n" +
 	"\aPENDING\x10\x02:\xad\x01\xeaA\xa9\x01\n" +
 	"\"iam.origincloudapis.eu/RoleBinding\x128organizations/{organization}/roleBindings/{role_binding}\x12.projects/{project}/roleBindings/{role_binding}*\froleBindings2\vroleBindingJ\x04\b\x05\x10\x06J\x04\b\t\x10\n" +
-	"R\aprojectR\x0fservice_account\"X\n" +
+	"R\aprojectR\x0fservice_account\"M\n" +
+	"\tCondition\x12@\n" +
+	"\aclauses\x18\x01 \x03(\v2\x1f.origincloud.iam.v1beta1.ClauseB\x05\xe2A\x02\x02\x06R\aclauses\"\x91\x01\n" +
+	"\x06Clause\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12P\n" +
+	"\boperator\x18\x02 \x01(\x0e2..origincloud.iam.v1beta1.ConditionKey.OperatorB\x04\xe2A\x01\x02R\boperator\x12\x1d\n" +
+	"\x06values\x18\x03 \x03(\tB\x05\xe2A\x02\x02\x06R\x06values\"X\n" +
 	"\x15GetRoleBindingRequest\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"iam.origincloudapis.eu/RoleBindingR\x04name\"\xd8\x02\n" +
@@ -718,42 +878,48 @@ func file_origincloud_iam_v1beta1_role_binding_proto_rawDescGZIP() []byte {
 }
 
 var file_origincloud_iam_v1beta1_role_binding_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_origincloud_iam_v1beta1_role_binding_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_origincloud_iam_v1beta1_role_binding_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_origincloud_iam_v1beta1_role_binding_proto_goTypes = []any{
 	(RoleBinding_State)(0),           // 0: origincloud.iam.v1beta1.RoleBinding.State
 	(*RoleBinding)(nil),              // 1: origincloud.iam.v1beta1.RoleBinding
-	(*GetRoleBindingRequest)(nil),    // 2: origincloud.iam.v1beta1.GetRoleBindingRequest
-	(*ListRoleBindingsRequest)(nil),  // 3: origincloud.iam.v1beta1.ListRoleBindingsRequest
-	(*ListRoleBindingsResponse)(nil), // 4: origincloud.iam.v1beta1.ListRoleBindingsResponse
-	(*CreateRoleBindingRequest)(nil), // 5: origincloud.iam.v1beta1.CreateRoleBindingRequest
-	(*UpdateRoleBindingRequest)(nil), // 6: origincloud.iam.v1beta1.UpdateRoleBindingRequest
-	(*DeleteRoleBindingRequest)(nil), // 7: origincloud.iam.v1beta1.DeleteRoleBindingRequest
-	(*timestamppb.Timestamp)(nil),    // 8: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),    // 9: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),            // 10: google.protobuf.Empty
+	(*Condition)(nil),                // 2: origincloud.iam.v1beta1.Condition
+	(*Clause)(nil),                   // 3: origincloud.iam.v1beta1.Clause
+	(*GetRoleBindingRequest)(nil),    // 4: origincloud.iam.v1beta1.GetRoleBindingRequest
+	(*ListRoleBindingsRequest)(nil),  // 5: origincloud.iam.v1beta1.ListRoleBindingsRequest
+	(*ListRoleBindingsResponse)(nil), // 6: origincloud.iam.v1beta1.ListRoleBindingsResponse
+	(*CreateRoleBindingRequest)(nil), // 7: origincloud.iam.v1beta1.CreateRoleBindingRequest
+	(*UpdateRoleBindingRequest)(nil), // 8: origincloud.iam.v1beta1.UpdateRoleBindingRequest
+	(*DeleteRoleBindingRequest)(nil), // 9: origincloud.iam.v1beta1.DeleteRoleBindingRequest
+	(*timestamppb.Timestamp)(nil),    // 10: google.protobuf.Timestamp
+	(ConditionKey_Operator)(0),       // 11: origincloud.iam.v1beta1.ConditionKey.Operator
+	(*fieldmaskpb.FieldMask)(nil),    // 12: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),            // 13: google.protobuf.Empty
 }
 var file_origincloud_iam_v1beta1_role_binding_proto_depIdxs = []int32{
-	8,  // 0: origincloud.iam.v1beta1.RoleBinding.create_time:type_name -> google.protobuf.Timestamp
+	10, // 0: origincloud.iam.v1beta1.RoleBinding.create_time:type_name -> google.protobuf.Timestamp
 	0,  // 1: origincloud.iam.v1beta1.RoleBinding.state:type_name -> origincloud.iam.v1beta1.RoleBinding.State
-	1,  // 2: origincloud.iam.v1beta1.ListRoleBindingsResponse.role_bindings:type_name -> origincloud.iam.v1beta1.RoleBinding
-	1,  // 3: origincloud.iam.v1beta1.CreateRoleBindingRequest.role_binding:type_name -> origincloud.iam.v1beta1.RoleBinding
-	1,  // 4: origincloud.iam.v1beta1.UpdateRoleBindingRequest.role_binding:type_name -> origincloud.iam.v1beta1.RoleBinding
-	9,  // 5: origincloud.iam.v1beta1.UpdateRoleBindingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 6: origincloud.iam.v1beta1.RoleBindingService.GetRoleBinding:input_type -> origincloud.iam.v1beta1.GetRoleBindingRequest
-	3,  // 7: origincloud.iam.v1beta1.RoleBindingService.ListRoleBindings:input_type -> origincloud.iam.v1beta1.ListRoleBindingsRequest
-	5,  // 8: origincloud.iam.v1beta1.RoleBindingService.CreateRoleBinding:input_type -> origincloud.iam.v1beta1.CreateRoleBindingRequest
-	7,  // 9: origincloud.iam.v1beta1.RoleBindingService.DeleteRoleBinding:input_type -> origincloud.iam.v1beta1.DeleteRoleBindingRequest
-	6,  // 10: origincloud.iam.v1beta1.RoleBindingService.UpdateRoleBinding:input_type -> origincloud.iam.v1beta1.UpdateRoleBindingRequest
-	1,  // 11: origincloud.iam.v1beta1.RoleBindingService.GetRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
-	4,  // 12: origincloud.iam.v1beta1.RoleBindingService.ListRoleBindings:output_type -> origincloud.iam.v1beta1.ListRoleBindingsResponse
-	1,  // 13: origincloud.iam.v1beta1.RoleBindingService.CreateRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
-	10, // 14: origincloud.iam.v1beta1.RoleBindingService.DeleteRoleBinding:output_type -> google.protobuf.Empty
-	1,  // 15: origincloud.iam.v1beta1.RoleBindingService.UpdateRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	2,  // 2: origincloud.iam.v1beta1.RoleBinding.condition:type_name -> origincloud.iam.v1beta1.Condition
+	3,  // 3: origincloud.iam.v1beta1.Condition.clauses:type_name -> origincloud.iam.v1beta1.Clause
+	11, // 4: origincloud.iam.v1beta1.Clause.operator:type_name -> origincloud.iam.v1beta1.ConditionKey.Operator
+	1,  // 5: origincloud.iam.v1beta1.ListRoleBindingsResponse.role_bindings:type_name -> origincloud.iam.v1beta1.RoleBinding
+	1,  // 6: origincloud.iam.v1beta1.CreateRoleBindingRequest.role_binding:type_name -> origincloud.iam.v1beta1.RoleBinding
+	1,  // 7: origincloud.iam.v1beta1.UpdateRoleBindingRequest.role_binding:type_name -> origincloud.iam.v1beta1.RoleBinding
+	12, // 8: origincloud.iam.v1beta1.UpdateRoleBindingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	4,  // 9: origincloud.iam.v1beta1.RoleBindingService.GetRoleBinding:input_type -> origincloud.iam.v1beta1.GetRoleBindingRequest
+	5,  // 10: origincloud.iam.v1beta1.RoleBindingService.ListRoleBindings:input_type -> origincloud.iam.v1beta1.ListRoleBindingsRequest
+	7,  // 11: origincloud.iam.v1beta1.RoleBindingService.CreateRoleBinding:input_type -> origincloud.iam.v1beta1.CreateRoleBindingRequest
+	9,  // 12: origincloud.iam.v1beta1.RoleBindingService.DeleteRoleBinding:input_type -> origincloud.iam.v1beta1.DeleteRoleBindingRequest
+	8,  // 13: origincloud.iam.v1beta1.RoleBindingService.UpdateRoleBinding:input_type -> origincloud.iam.v1beta1.UpdateRoleBindingRequest
+	1,  // 14: origincloud.iam.v1beta1.RoleBindingService.GetRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
+	6,  // 15: origincloud.iam.v1beta1.RoleBindingService.ListRoleBindings:output_type -> origincloud.iam.v1beta1.ListRoleBindingsResponse
+	1,  // 16: origincloud.iam.v1beta1.RoleBindingService.CreateRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
+	13, // 17: origincloud.iam.v1beta1.RoleBindingService.DeleteRoleBinding:output_type -> google.protobuf.Empty
+	1,  // 18: origincloud.iam.v1beta1.RoleBindingService.UpdateRoleBinding:output_type -> origincloud.iam.v1beta1.RoleBinding
+	14, // [14:19] is the sub-list for method output_type
+	9,  // [9:14] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_origincloud_iam_v1beta1_role_binding_proto_init() }
@@ -761,13 +927,14 @@ func file_origincloud_iam_v1beta1_role_binding_proto_init() {
 	if File_origincloud_iam_v1beta1_role_binding_proto != nil {
 		return
 	}
+	file_origincloud_iam_v1beta1_condition_key_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_origincloud_iam_v1beta1_role_binding_proto_rawDesc), len(file_origincloud_iam_v1beta1_role_binding_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
