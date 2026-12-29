@@ -90,6 +90,11 @@ func (c *PermissionClient) ListPermissions(ctx context.Context, req *ListPermiss
 // resources only as far as bindings on the whole project go: name the
 // resource in `full_resource_name` to have it answered as a call on that
 // resource is. A permission the catalog doesn't name is never held.
+//
+// A permission held only through a role binding with a condition is in the
+// answer only when the condition holds for `context`, at the time of the
+// test. A condition on any key but `request.time` that `context` has no
+// value for doesn't hold.
 func (c *PermissionClient) TestIamPermissions(ctx context.Context, req *TestIamPermissionsRequest) (*TestIamPermissionsResponse, error) {
 	n1, err := c.service.RelativeName("resource", req.GetResource(), "*")
 	if err != nil {
