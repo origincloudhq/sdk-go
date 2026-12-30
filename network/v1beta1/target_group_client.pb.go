@@ -122,9 +122,9 @@ func (c *TargetGroupClient) AllTargetGroups(ctx context.Context, req *ListTarget
 
 // CreateTargetGroup creates a target group in a VPC of the same project and region.
 // Refused with `INVALID_ARGUMENT` naming the field for a value out of its
-// range or a missing target selector, and once the project's or organization's `max_target_groups`
-// quota is used up, 20 by default. The operation is done once the change
-// is recorded.
+// range or a missing target selector, and with `RESOURCE_EXHAUSTED` once the
+// project's or organization's `max_target_groups` quota is used up, 20 by
+// default. The operation is done once the change is recorded.
 //
 // It answers with an operation to wait on, whose result is the TargetGroup.
 func (c *TargetGroupClient) CreateTargetGroup(ctx context.Context, req *CreateTargetGroupRequest) (*core.Operation[*TargetGroup], error) {

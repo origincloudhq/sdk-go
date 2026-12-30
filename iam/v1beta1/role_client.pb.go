@@ -189,8 +189,8 @@ func (c *RoleClient) AllRoles(ctx context.Context, req *ListRolesRequest) iter.S
 
 // CreateRole creates a custom role in an organization or a project, under the id
 // `role_id`. Refused with `CONFLICT` when the parent has a role of that
-// id, a deleted one within its 7 days included, and with `BAD_REQUEST`
-// (field `quota`) when the parent already has 300 custom roles, deleted
+// id, a deleted one within its 7 days included, and with
+// `QUOTA_EXCEEDED` when the parent already has 300 custom roles, deleted
 // ones within their 7 days included. Needs `iam.role.create` on the
 // parent.
 func (c *RoleClient) CreateRole(ctx context.Context, req *CreateRoleRequest) (*Role, error) {

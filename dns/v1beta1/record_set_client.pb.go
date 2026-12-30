@@ -127,9 +127,9 @@ func (c *RecordSetClient) AllRecordSets(ctx context.Context, req *ListRecordSets
 // record set of that name and type, or when a CNAME would share its name.
 // Refused with `BAD_REQUEST` for a name outside the zone, a value its
 // type doesn't take, an alias to a Floating IP or a network load balancer
-// outside the zone's project, an alias to a network load balancer in a
-// private zone, or once the project's or organization's quota of record
-// sets is used up.
+// outside the zone's project, or an alias to a network load balancer in a
+// private zone, and with `QUOTA_EXCEEDED` once the project's or
+// organization's quota of record sets is used up.
 // An alias to a resource that was created moments ago may be refused with
 // `SERVICE_UNAVAILABLE`, retryable.
 func (c *RecordSetClient) CreateRecordSet(ctx context.Context, req *CreateRecordSetRequest) (*RecordSet, error) {

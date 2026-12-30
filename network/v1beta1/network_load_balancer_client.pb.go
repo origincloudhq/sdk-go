@@ -126,10 +126,10 @@ func (c *NetworkLoadBalancerClient) AllNetworkLoadBalancers(ctx context.Context,
 // associated with a network interface or held by a NAT gateway, a VPN
 // connection or another network load balancer. An internal part takes an
 // address of its subnet. Refused with `INVALID_ARGUMENT` naming the field for
-// a value out of its range, and once the project's or organization's
-// `max_load_balancers` quota is used up, 10 by default. The operation is done
-// once the change is recorded; the network load balancer is `PROVISIONING`
-// until it serves.
+// a value out of its range, and with `RESOURCE_EXHAUSTED` once the project's
+// or organization's `max_load_balancers` quota is used up, 10 by default. The
+// operation is done once the change is recorded; the network load balancer is
+// `PROVISIONING` until it serves.
 //
 // It answers with an operation to wait on, whose result is the NetworkLoadBalancer.
 func (c *NetworkLoadBalancerClient) CreateNetworkLoadBalancer(ctx context.Context, req *CreateNetworkLoadBalancerRequest) (*core.Operation[*NetworkLoadBalancer], error) {
@@ -351,7 +351,7 @@ func (c *ListenerClient) AllListeners(ctx context.Context, req *ListListenersReq
 // same protocol and port is refused with `FAILED_PRECONDITION`. A network
 // load balancer holds at most 10 listeners by default, as the
 // `max_listeners_per_load_balancer` quota sets; more are refused with
-// `INVALID_ARGUMENT`. The operation is done once the change is recorded.
+// `RESOURCE_EXHAUSTED`. The operation is done once the change is recorded.
 //
 // It answers with an operation to wait on, whose result is the Listener.
 func (c *ListenerClient) CreateListener(ctx context.Context, req *CreateListenerRequest) (*core.Operation[*Listener], error) {
