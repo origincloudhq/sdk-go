@@ -42,7 +42,7 @@ type Instance_State int32
 const (
 	// Not set.
 	Instance_STATE_UNSPECIFIED Instance_State = 0
-	// Its boot volume and network interface are being created; it starts
+	// Its boot volume and network interfaces are being created; it starts
 	// on its own once they are ready.
 	Instance_INITIALIZING Instance_State = 1
 	// Being placed on a machine and booted.
@@ -391,10 +391,12 @@ type Instance struct {
 	// The boot volume: its size and storage class at launch, and the volume.
 	// The image's size on the default storage class when left out.
 	BootVolume *BootVolume `protobuf:"bytes,8,opt,name=boot_volume,json=bootVolume,proto3" json:"boot_volume,omitempty"`
-	// The network interfaces' full names, in device order, the boot
-	// interface first; exactly one today. Each is an existing interface in the instance's
-	// project and zone that nothing else holds, created with the network
-	// service: its subnet and security groups are the instance's.
+	// The network interfaces' full names, in the order of their
+	// `device_index`, the primary first: at least one, and at most the
+	// instance type's `max_network_interfaces`. Each is an existing interface
+	// in the instance's project and zone that nothing else holds, created
+	// with the network service, and is named once. Interfaces in different
+	// VPCs whose address ranges overlap are refused.
 	// Terminating the instance releases it, and it stays. An instance
 	// launched from a recipe with an interface spec, or before interfaces
 	// were named at launch, shows the interface created for it once it
@@ -1072,7 +1074,7 @@ type CreateInstanceRequest struct {
 	// The zone to launch the instance in, `projects/{project}/zones/{zone}`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The instance to launch: its type, its image or image family, its key
-	// pair and its network interface, and optionally its login user, boot
+	// pair and its network interfaces, and optionally its login user, boot
 	// volume and tags.
 	Instance *Instance `protobuf:"bytes,2,opt,name=instance,proto3" json:"instance,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
