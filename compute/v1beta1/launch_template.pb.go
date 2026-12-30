@@ -858,8 +858,12 @@ type LaunchTemplateData struct {
 	// Labels of your own for the instance, at most 50. The `origin:name` tag
 	// is the name the console shows.
 	Tags map[string]string `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// The instance's network interfaces, in device order, the boot interface
-	// first; at most one today. Left empty, the instance gets one interface
+	// The instance's network interfaces, in the order of their
+	// `device_index`, the primary first: at most the instance type's
+	// `max_network_interfaces`. New ones and existing ones can be mixed; an
+	// existing one is named once. A launch is refused for interfaces in
+	// different VPCs whose address ranges overlap, and checks the number
+	// against the type it launches. Left empty, the instance gets one interface
 	// created from an empty spec: in the project's default subnet, with the
 	// VPC's default security group.
 	NetworkInterfaces []*LaunchTemplateNetworkInterface `protobuf:"bytes,9,rep,name=network_interfaces,json=networkInterfaces,proto3" json:"network_interfaces,omitempty"`
