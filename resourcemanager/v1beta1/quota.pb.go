@@ -334,8 +334,7 @@ func (x *ProjectQuota) GetUsage() *QuotaUsage {
 
 // How many of each kind of resource are held. Counted continuously, so a
 // resource just created or deleted can take up to half a minute to show;
-// a limit is enforced on the exact count. Managed databases aren't counted
-// here yet: a create past one of their limits is refused naming the usage.
+// a limit is enforced on the exact count.
 type QuotaUsage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Instances that aren't terminated.
@@ -353,9 +352,21 @@ type QuotaUsage struct {
 	HostedZones *int64 `protobuf:"varint,6,opt,name=hosted_zones,json=hostedZones,proto3,oneof" json:"hosted_zones,omitempty"`
 	// DNS record sets; unset while they can't be counted, the other figures
 	// answered all the same.
-	RecordSets    *int64 `protobuf:"varint,7,opt,name=record_sets,json=recordSets,proto3,oneof" json:"record_sets,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RecordSets *int64 `protobuf:"varint,7,opt,name=record_sets,json=recordSets,proto3,oneof" json:"record_sets,omitempty"`
+	// Managed databases, in every state until they are gone, summed over every
+	// region; unset while they can't be counted, the other figures answered all
+	// the same.
+	Databases *int64 `protobuf:"varint,8,opt,name=databases,proto3,oneof" json:"databases,omitempty"`
+	// vCPUs of managed databases, summed over all their nodes in every region:
+	// a database with a standby counts twice; unset while they can't be
+	// counted, the other figures answered all the same.
+	DatabaseVcpu *int64 `protobuf:"varint,9,opt,name=database_vcpu,json=databaseVcpu,proto3,oneof" json:"database_vcpu,omitempty"`
+	// GiB of managed databases' storage, summed over all their nodes in every
+	// region: a database with a standby counts twice; unset while it can't be
+	// counted, the other figures answered all the same.
+	DatabaseStorageGib *int64 `protobuf:"varint,10,opt,name=database_storage_gib,json=databaseStorageGib,proto3,oneof" json:"database_storage_gib,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *QuotaUsage) Reset() {
@@ -437,6 +448,27 @@ func (x *QuotaUsage) GetRecordSets() int64 {
 	return 0
 }
 
+func (x *QuotaUsage) GetDatabases() int64 {
+	if x != nil && x.Databases != nil {
+		return *x.Databases
+	}
+	return 0
+}
+
+func (x *QuotaUsage) GetDatabaseVcpu() int64 {
+	if x != nil && x.DatabaseVcpu != nil {
+		return *x.DatabaseVcpu
+	}
+	return 0
+}
+
+func (x *QuotaUsage) GetDatabaseStorageGib() int64 {
+	if x != nil && x.DatabaseStorageGib != nil {
+		return *x.DatabaseStorageGib
+	}
+	return 0
+}
+
 var File_origincloud_resourcemanager_v1beta1_quota_proto protoreflect.FileDescriptor
 
 const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
@@ -481,7 +513,7 @@ const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"\x10_max_record_setsB\x10\n" +
 	"\x0e_max_databasesB\x14\n" +
 	"\x12_max_database_vcpuB\x1b\n" +
-	"\x19_max_database_storage_gib\"\xa9\x02\n" +
+	"\x19_max_database_storage_gib\"\xf8\x03\n" +
 	"\n" +
 	"QuotaUsage\x12\"\n" +
 	"\tinstances\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\tinstances\x12\x18\n" +
@@ -493,9 +525,17 @@ const file_origincloud_resourcemanager_v1beta1_quota_proto_rawDesc = "" +
 	"public_ips\x18\x05 \x01(\x03B\x04\xe2A\x01\x03R\tpublicIps\x12,\n" +
 	"\fhosted_zones\x18\x06 \x01(\x03B\x04\xe2A\x01\x03H\x00R\vhostedZones\x88\x01\x01\x12*\n" +
 	"\vrecord_sets\x18\a \x01(\x03B\x04\xe2A\x01\x03H\x01R\n" +
-	"recordSets\x88\x01\x01B\x0f\n" +
+	"recordSets\x88\x01\x01\x12'\n" +
+	"\tdatabases\x18\b \x01(\x03B\x04\xe2A\x01\x03H\x02R\tdatabases\x88\x01\x01\x12.\n" +
+	"\rdatabase_vcpu\x18\t \x01(\x03B\x04\xe2A\x01\x03H\x03R\fdatabaseVcpu\x88\x01\x01\x12;\n" +
+	"\x14database_storage_gib\x18\n" +
+	" \x01(\x03B\x04\xe2A\x01\x03H\x04R\x12databaseStorageGib\x88\x01\x01B\x0f\n" +
 	"\r_hosted_zonesB\x0e\n" +
-	"\f_record_setsb\x06proto3"
+	"\f_record_setsB\f\n" +
+	"\n" +
+	"_databasesB\x10\n" +
+	"\x0e_database_vcpuB\x17\n" +
+	"\x15_database_storage_gibb\x06proto3"
 
 var (
 	file_origincloud_resourcemanager_v1beta1_quota_proto_rawDescOnce sync.Once
