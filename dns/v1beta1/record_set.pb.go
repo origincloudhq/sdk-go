@@ -395,8 +395,8 @@ type AliasRecordData_FloatingIp struct {
 
 type AliasRecordData_NetworkLoadBalancer struct {
 	// The full name of the network load balancer whose addresses the record
-	// set answers with: those of its zonal parts that are healthy now, as its
-	// own `dns_name` answers. Only in a public zone. The record set's TTL is
+	// set answers with: those of its zonal parts that are healthy now, or of
+	// all of them while none is, as its own `dns_name` answers. Only in a public zone. The record set's TTL is
 	// 60 seconds, whatever `ttl` says, so that a zone that stops serving
 	// leaves resolvers' caches within about a minute and a half.
 	NetworkLoadBalancer string `protobuf:"bytes,2,opt,name=network_load_balancer,json=networkLoadBalancer,proto3,oneof"`

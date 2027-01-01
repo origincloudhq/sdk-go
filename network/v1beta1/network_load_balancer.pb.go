@@ -209,8 +209,8 @@ type NetworkLoadBalancer struct {
 	// part is added, removed or changed later.
 	ZonalParts []*ZonalPart `protobuf:"bytes,4,rep,name=zonal_parts,json=zonalParts,proto3" json:"zonal_parts,omitempty"`
 	// The name the network load balancer is reached by, which answers with the
-	// address of each zonal part that has a healthy target. Empty until the
-	// name is published.
+	// address of each zonal part that has a healthy target, or of every zonal
+	// part while none has one. Empty until the name is published.
 	// (-- api-linter: core::0122::name-suffix=disabled
 	//
 	//	aip.dev/not-precedent: a domain name, not a resource name. --)
