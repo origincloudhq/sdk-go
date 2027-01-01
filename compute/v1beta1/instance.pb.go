@@ -776,7 +776,8 @@ type InterfaceAddresses struct {
 	NetworkInterface string `protobuf:"bytes,1,opt,name=network_interface,json=networkInterface,proto3" json:"network_interface,omitempty"`
 	// Its private IPv4 address.
 	Ipv4Address string `protobuf:"bytes,2,opt,name=ipv4_address,json=ipv4Address,proto3" json:"ipv4_address,omitempty"`
-	// Its IPv6 address.
+	// Its IPv6 address. Empty for an interface that has IPv4 alone, which an
+	// Origin Cloud service can make.
 	Ipv6Address   string `protobuf:"bytes,3,opt,name=ipv6_address,json=ipv6Address,proto3" json:"ipv6_address,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

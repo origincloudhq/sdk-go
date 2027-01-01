@@ -180,7 +180,9 @@ type NetworkInterface struct {
 	SourceAddressCheck *bool `protobuf:"varint,5,opt,name=source_address_check,json=sourceAddressCheck,proto3,oneof" json:"source_address_check,omitempty"`
 	// The interface's private IPv4 address.
 	Ipv4Address string `protobuf:"bytes,6,opt,name=ipv4_address,json=ipv4Address,proto3" json:"ipv4_address,omitempty"`
-	// The interface's IPv6 address.
+	// The interface's IPv6 address. Empty for an interface that has IPv4 alone,
+	// which an Origin Cloud service can make. Every interface you create has
+	// one.
 	Ipv6Address string `protobuf:"bytes,7,opt,name=ipv6_address,json=ipv6Address,proto3" json:"ipv6_address,omitempty"`
 	// Whether the interface is in use.
 	State NetworkInterface_State `protobuf:"varint,8,opt,name=state,proto3,enum=origincloud.network.v1beta1.NetworkInterface_State" json:"state,omitempty"`
