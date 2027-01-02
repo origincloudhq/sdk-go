@@ -188,7 +188,8 @@ type NetworkInterface struct {
 	State NetworkInterface_State `protobuf:"varint,8,opt,name=state,proto3,enum=origincloud.network.v1beta1.NetworkInterface_State" json:"state,omitempty"`
 	// The full name of the instance the interface is attached to, on the
 	// compute service; empty while it is
-	// `AVAILABLE`. An instance attaches interfaces when it is launched.
+	// `AVAILABLE`, and always when `managed_by` is set. An instance attaches
+	// interfaces when it is launched.
 	Instance string `protobuf:"bytes,9,opt,name=instance,proto3" json:"instance,omitempty"`
 	// When the network interface was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -202,12 +203,32 @@ type NetworkInterface struct {
 	// console shows.
 	Tags map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The full name of the network interface attachment that holds the
-	// interface, on the compute service; empty while there is none.
+	// interface, on the compute service; empty while there is none, and always
+	// when `managed_by` is set.
 	Attachment string `protobuf:"bytes,13,opt,name=attachment,proto3" json:"attachment,omitempty"`
 	// Where that attachment is; unset while there is none.
 	AttachmentState NetworkInterface_AttachmentState `protobuf:"varint,14,opt,name=attachment_state,json=attachmentState,proto3,enum=origincloud.network.v1beta1.NetworkInterface_AttachmentState" json:"attachment_state,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The full name of the consent to place the interface in the subnet. Only
+	// Origin Cloud's own services name one, for an interface they place in your
+	// network: a request of anyone else's that sets it is refused with
+	// `INVALID_ARGUMENT`. A consent makes one interface: a repeated create
+	// returns that interface, whatever its `request_id`, and is refused with
+	// `FAILED_PRECONDITION` once the interface is deleted. It is never returned.
+	Consent string `protobuf:"bytes,15,opt,name=consent,proto3" json:"consent,omitempty"`
+	// The full name of the resource an Origin Cloud service placed the
+	// interface for, such as a managed database. Empty for every other
+	// interface. While it is set, `instance` and `attachment` stay empty: what
+	// the interface is attached to belongs to the service.
+	//
+	// (-- api-linter: core::0140::prepositions=disabled
+	//
+	//	aip.dev/not-precedent: "managed by" is what the resource does. --)
+	ManagedBy string `protobuf:"bytes,16,opt,name=managed_by,json=managedBy,proto3" json:"managed_by,omitempty"`
+	// The TCP ports the service answers on, when `managed_by` is set. Nothing
+	// else gets in, whatever the security groups allow.
+	ServicePorts  []int32 `protobuf:"varint,17,rep,packed,name=service_ports,json=servicePorts,proto3" json:"service_ports,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *NetworkInterface) Reset() {
@@ -329,6 +350,27 @@ func (x *NetworkInterface) GetAttachmentState() NetworkInterface_AttachmentState
 		return x.AttachmentState
 	}
 	return NetworkInterface_ATTACHMENT_STATE_UNSPECIFIED
+}
+
+func (x *NetworkInterface) GetConsent() string {
+	if x != nil {
+		return x.Consent
+	}
+	return ""
+}
+
+func (x *NetworkInterface) GetManagedBy() string {
+	if x != nil {
+		return x.ManagedBy
+	}
+	return ""
+}
+
+func (x *NetworkInterface) GetServicePorts() []int32 {
+	if x != nil {
+		return x.ServicePorts
+	}
+	return nil
 }
 
 // The request for GetNetworkInterface.
@@ -521,7 +563,8 @@ type CreateNetworkInterfaceRequest struct {
 	// check and tags.
 	NetworkInterface *NetworkInterface `protobuf:"bytes,2,opt,name=network_interface,json=networkInterface,proto3" json:"network_interface,omitempty"`
 	// A UUID; a repeat with the same id returns the first request's
-	// operation instead of creating a second network interface.
+	// operation instead of creating a second network interface. With a
+	// `consent`, the consent alone decides what a repeat is.
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -704,7 +747,7 @@ var File_origincloud_network_v1beta1_network_interface_proto protoreflect.FileDe
 
 const file_origincloud_network_v1beta1_network_interface_proto_rawDesc = "" +
 	"\n" +
-	"3origincloud/network/v1beta1/network_interface.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb2\v\n" +
+	"3origincloud/network/v1beta1/network_interface.proto\x12\x1borigincloud.network.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a0origincloud/longrunning/v1beta1/operations.proto\"\xb0\f\n" +
 	"\x10NetworkInterface\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12C\n" +
 	"\x06subnet\x18\x03 \x01(\tB+\xe2A\x02\x02\x05\xfaA#\n" +
@@ -728,7 +771,14 @@ const file_origincloud_network_v1beta1_network_interface_proto_rawDesc = "" +
 	"attachment\x18\r \x01(\tB>\xe2A\x01\x03\xfaA7\n" +
 	"5compute.origincloudapis.eu/NetworkInterfaceAttachmentR\n" +
 	"attachment\x12n\n" +
-	"\x10attachment_state\x18\x0e \x01(\x0e2=.origincloud.network.v1beta1.NetworkInterface.AttachmentStateB\x04\xe2A\x01\x03R\x0fattachmentState\x1a7\n" +
+	"\x10attachment_state\x18\x0e \x01(\x0e2=.origincloud.network.v1beta1.NetworkInterface.AttachmentStateB\x04\xe2A\x01\x03R\x0fattachmentState\x12%\n" +
+	"\aconsent\x18\x0f \x01(\tB\v\xe2A\x02\x04\x01\xfaA\x03\n" +
+	"\x01*R\aconsent\x12)\n" +
+	"\n" +
+	"managed_by\x18\x10 \x01(\tB\n" +
+	"\xe2A\x01\x03\xfaA\x03\n" +
+	"\x01*R\tmanagedBy\x12*\n" +
+	"\rservice_ports\x18\x11 \x03(\x05B\x05\xe2A\x02\x03\x06R\fservicePorts\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\";\n" +
